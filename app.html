@@ -1941,13 +1941,62 @@ function MyMeasurables({ company, onSave, me }) {
 }
 
 // ─── NAVIGATOR ────────────────────────────────────────────────────────
+// Visual-only helpers. They receive the same value / onChange the page already used.
 function NavSection({ label, children }) {
   return (
-    <div className="card" style={{ marginBottom: 16 }}>
-      <div style={{ background: C.surface3, color: C.text, border: `1px solid ${C.border}`, fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.base, padding: "8px 16px", borderRadius: C.radius.control, marginBottom: 16, display: "inline-block" }}>{label}</div>
+    <section className="nav-card">
+      <div className="nav-card-head">{label}</div>
       {children}
+    </section>
+  );
+}
+
+// Free-text field that grows with its content (no inner scrollbar, no drag handle).
+function NavText({ value, onChange, placeholder }) {
+  const ref = React.useRef(null);
+  const fit = () => { const el = ref.current; if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; };
+  React.useLayoutEffect(fit, [value]);
+  useEffect(() => { window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, []);
+  return <textarea ref={ref} rows={1} className="nav-in nav-ta" placeholder={placeholder} value={value} onChange={onChange} />;
+}
+
+// Money field: "$" inside the box; commas only while NOT editing. Saved value is the raw typed text, unchanged.
+function NavMoney({ value, onChange, placeholder }) {
+  const [editing, setEditing] = useState(false);
+  const raw = value == null ? "" : String(value);
+  const t = raw.trim();
+  const hasDollar = t.startsWith("$");
+  // Commas only for a plain number (digits, optional one decimal point, optional leading "$"); never while editing.
+  const shown = (!editing && /^\$?\s*\d+(\.\d+)?$/.test(t))
+    ? t.replace(/^(\$?\s*)(\d+)/, (m, pre, d) => pre + d.replace(/\B(?=(\d{3})+(?!\d))/g, ","))
+    : raw;
+  return (
+    <div className="nav-money">
+      {!hasDollar && <span className="nav-money-sign" aria-hidden="true">$</span>}
+      <input className={"nav-in nav-money-in" + (hasDollar ? " nav-money-nosign" : "")} placeholder={placeholder} value={shown} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={onChange} />
     </div>
   );
+}
+
+function NavStyles() {
+  return <style>{`
+    .nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;max-width:1400px;align-items:start}
+    .nav-card{background:${C.surface2};border:1px solid ${C.border};border-radius:6px;padding:16px;box-shadow:none;min-width:0}
+    .nav-card-head{font-family:${C.fontUI};font-size:14px;font-weight:600;color:${C.text};padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid ${C.border}}
+    .nav-field{margin-bottom:12px;min-width:0}
+    .nav-field:last-child{margin-bottom:0}
+    .nav-label{display:block;font-family:${C.fontUI};font-size:12px;font-weight:400;color:${C.textMuted};margin-bottom:4px;text-transform:none}
+    .nav-in{display:block;width:100%;font-family:${C.fontUI};font-size:14px;line-height:20px;min-height:36px;padding:8px 10px;border:1px solid ${C.inputBorder};border-radius:6px;background:${C.inputBg};color:${C.text}}
+    .nav-in::placeholder{color:#9AA1AE;opacity:1}
+    .nav-in:focus,.nav-in:focus-visible{border-color:#e43531;box-shadow:none;outline:2px solid #e43531;outline-offset:1px}
+    .nav-ta{resize:none;overflow:hidden}
+    .nav-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+    .nav-row .nav-field{margin-bottom:0}
+    .nav-money{position:relative}
+    .nav-money-sign{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:${C.fontMono};font-size:14px;color:${C.textMuted};pointer-events:none}
+    .nav-in.nav-money-in{padding-left:24px;font-family:${C.fontMono};font-variant-numeric:tabular-nums}
+    .nav-in.nav-money-in.nav-money-nosign{padding-left:10px}
+  `}</style>;
 }
 
 function Navigator({ company, onSave, navigatorId, navigatorName }) {
@@ -1975,77 +2024,74 @@ function Navigator({ company, onSave, navigatorId, navigatorName }) {
   return (
     <Layout title={navigatorName} subtitle="Your company's operating blueprint"
       action={<button className="btn-primary" onClick={save}>{saved ? "✓ Saved" : "Save Navigator"}</button>}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
-        <div>
-          <NavSection label="Core Values">
-            {[0, 1, 2].map(i => (
-              <div key={i} className="field">
-                <label className="label">Value {i + 1}</label>
-                <input placeholder={`Core value ${i + 1}`} value={(nav.coreValues || [])[i] || ""} onChange={e => setCV(i, e.target.value)} />
-              </div>
-            ))}
-          </NavSection>
+      <NavStyles />
+      <div className="nav-grid">
+        <NavSection label="Core Values">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="nav-field">
+              <label className="nav-label">Value {i + 1}</label>
+              <NavText placeholder={`Core value ${i + 1}`} value={(nav.coreValues || [])[i] || ""} onChange={e => setCV(i, e.target.value)} />
+            </div>
+          ))}
+        </NavSection>
 
-          <NavSection label="Top Focus">
-            <div className="field">
-              <label className="label">Purpose — Why we exist</label>
-              <input placeholder="Our purpose..." value={nav.purpose || ""} onChange={e => set("purpose", e.target.value)} />
-            </div>
-            <div className="field">
-              <label className="label">Our Avenue — How we deliver</label>
-              <input placeholder="Through..." value={nav.avenue || ""} onChange={e => set("avenue", e.target.value)} />
-            </div>
-          </NavSection>
+        <NavSection label="Top Focus">
+          <div className="nav-field">
+            <label className="nav-label">Purpose — Why we exist</label>
+            <NavText placeholder="Our purpose..." value={nav.purpose || ""} onChange={e => set("purpose", e.target.value)} />
+          </div>
+          <div className="nav-field">
+            <label className="nav-label">Our Avenue — How we deliver</label>
+            <NavText placeholder="Through..." value={nav.avenue || ""} onChange={e => set("avenue", e.target.value)} />
+          </div>
+        </NavSection>
 
-          <NavSection label="Major Motivator">
-            <div className="field">
-              <label className="label">What drives us</label>
-              <textarea placeholder="Our major motivator is..." value={nav.majorMotivator || ""} onChange={e => set("majorMotivator", e.target.value)} />
-            </div>
-          </NavSection>
-        </div>
+        <NavSection label="Major Motivator">
+          <div className="nav-field">
+            <label className="nav-label">What drives us</label>
+            <NavText placeholder="Our major motivator is..." value={nav.majorMotivator || ""} onChange={e => set("majorMotivator", e.target.value)} />
+          </div>
+        </NavSection>
 
-        <div>
-          <NavSection label="Marketing Strategy">
-            <div className="field">
-              <label className="label">Target Market</label>
-              <input placeholder="We serve..." value={nav.targetMarket || ""} onChange={e => set("targetMarket", e.target.value)} />
-            </div>
-            <div className="field">
-              <label className="label">Why We're Different</label>
-              <input placeholder="Unlike others, we..." value={nav.different || ""} onChange={e => set("different", e.target.value)} />
-            </div>
-            <div className="field">
-              <label className="label">Proof</label>
-              <input placeholder="We can prove this by..." value={nav.proof || ""} onChange={e => set("proof", e.target.value)} />
-            </div>
-            <div className="field">
-              <label className="label">Our Promise</label>
-              <input placeholder="We guarantee..." value={nav.promise || ""} onChange={e => set("promise", e.target.value)} />
-            </div>
-          </NavSection>
+        <NavSection label="Marketing Strategy">
+          <div className="nav-field">
+            <label className="nav-label">Target Market</label>
+            <NavText placeholder="We serve..." value={nav.targetMarket || ""} onChange={e => set("targetMarket", e.target.value)} />
+          </div>
+          <div className="nav-field">
+            <label className="nav-label">Why We're Different</label>
+            <NavText placeholder="Unlike others, we..." value={nav.different || ""} onChange={e => set("different", e.target.value)} />
+          </div>
+          <div className="nav-field">
+            <label className="nav-label">Proof</label>
+            <NavText placeholder="We can prove this by..." value={nav.proof || ""} onChange={e => set("proof", e.target.value)} />
+          </div>
+          <div className="nav-field">
+            <label className="nav-label">Our Promise</label>
+            <NavText placeholder="We guarantee..." value={nav.promise || ""} onChange={e => set("promise", e.target.value)} />
+          </div>
+        </NavSection>
 
-          <NavSection label="2 Year Target">
-            <div className="grid2">
-              <div className="field">
-                <label className="label">Future Date</label>
-                <input type="date" value={nav.futureDate || ""} onChange={e => set("futureDate", e.target.value)} />
-              </div>
-              <div className="field">
-                <label className="label">Revenue Goal</label>
-                <input placeholder="$0,000,000" value={nav.revenue || ""} onChange={e => set("revenue", e.target.value)} />
-              </div>
+        <NavSection label="2 Year Target">
+          <div className="nav-row">
+            <div className="nav-field">
+              <label className="nav-label">Future Date</label>
+              <input type="date" className="nav-in" value={nav.futureDate || ""} onChange={e => set("futureDate", e.target.value)} />
             </div>
-            <div className="field">
-              <label className="label">Profit Goal</label>
-              <input placeholder="$0,000,000" value={nav.profit || ""} onChange={e => set("profit", e.target.value)} />
+            <div className="nav-field">
+              <label className="nav-label">Revenue Goal</label>
+              <NavMoney placeholder="0,000,000" value={nav.revenue || ""} onChange={e => set("revenue", e.target.value)} />
             </div>
-            <div className="field">
-              <label className="label">What Does It Look Like?</label>
-              <textarea placeholder="In 2 years, we will..." value={nav.whatLooksLike || ""} onChange={e => set("whatLooksLike", e.target.value)} />
+            <div className="nav-field">
+              <label className="nav-label">Profit Goal</label>
+              <NavMoney placeholder="0,000,000" value={nav.profit || ""} onChange={e => set("profit", e.target.value)} />
             </div>
-          </NavSection>
-        </div>
+          </div>
+          <div className="nav-field">
+            <label className="nav-label">What Does It Look Like?</label>
+            <NavText placeholder="In 2 years, we will..." value={nav.whatLooksLike || ""} onChange={e => set("whatLooksLike", e.target.value)} />
+          </div>
+        </NavSection>
       </div>
     </Layout>
   );
