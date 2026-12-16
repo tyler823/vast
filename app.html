@@ -1964,13 +1964,16 @@ function NavText({ value, onChange, placeholder }) {
 function NavMoney({ value, onChange, placeholder }) {
   const [editing, setEditing] = useState(false);
   const raw = value == null ? "" : String(value);
-  const shown = (!editing && /^\d+(\.\d+)?$/.test(raw.trim()))
-    ? raw.trim().replace(/^(\d+)/, m => m.replace(/\B(?=(\d{3})+(?!\d))/g, ","))
+  const t = raw.trim();
+  const hasDollar = t.startsWith("$");
+  // Commas only for a plain number (digits, optional one decimal point, optional leading "$"); never while editing.
+  const shown = (!editing && /^\$?\s*\d+(\.\d+)?$/.test(t))
+    ? t.replace(/^(\$?\s*)(\d+)/, (m, pre, d) => pre + d.replace(/\B(?=(\d{3})+(?!\d))/g, ","))
     : raw;
   return (
     <div className="nav-money">
-      <span className="nav-money-sign" aria-hidden="true">$</span>
-      <input className="nav-in nav-money-in" placeholder={placeholder} value={shown} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={onChange} />
+      {!hasDollar && <span className="nav-money-sign" aria-hidden="true">$</span>}
+      <input className={"nav-in nav-money-in" + (hasDollar ? " nav-money-nosign" : "")} placeholder={placeholder} value={shown} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={onChange} />
     </div>
   );
 }
@@ -1992,6 +1995,7 @@ function NavStyles() {
     .nav-money{position:relative}
     .nav-money-sign{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:${C.fontMono};font-size:14px;color:${C.textMuted};pointer-events:none}
     .nav-in.nav-money-in{padding-left:24px;font-family:${C.fontMono};font-variant-numeric:tabular-nums}
+    .nav-in.nav-money-in.nav-money-nosign{padding-left:10px}
   `}</style>;
 }
 
