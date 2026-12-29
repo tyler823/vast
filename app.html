@@ -601,16 +601,14 @@ const weekKeyFromDate = (d) => {
   const week = 1 + Math.round(((date - week1) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
   return `${date.getFullYear()}-W${String(week).padStart(2,"0")}`;
 };
-const weekLabel = (key) => {
-  // Parse YYYY-Www back to a readable "Mon DD" label for the week's Monday
-  const [yr, wPart] = key.split("-W");
-  const weekNum = parseInt(wPart, 10);
-  const jan1 = new Date(parseInt(yr, 10), 0, 1);
-  const daysOffset = (weekNum - 1) * 7 - jan1.getDay() + 1;
-  const monday = new Date(jan1);
-  monday.setDate(jan1.getDate() + daysOffset);
-  return monday.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// "YYYY-Www" → that week's Monday. January 4 is always in ISO week 1.
+const weekMonday = (key) => {
+  const [yr, wPart] = String(key).split("-W");
+  const monday = new Date(parseInt(yr, 10), 0, 4);
+  monday.setDate(4 - ((monday.getDay() + 6) % 7) + (parseInt(wPart, 10) - 1) * 7);
+  return monday;
 };
+const weekLabel = (key) => weekMonday(key).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // Generate week keys from a start date to an end date (inclusive)
 const weeksInRange = (startDate, endDate) => {
   const keys = [];
