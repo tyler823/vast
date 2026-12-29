@@ -5846,6 +5846,12 @@ function rptTaskSource(company, year, q, today) {
   const p = rptPeriod(year, q);
   if (p.start > today) return { label, tasks: null, note: "This quarter hasn't started yet.", future: true, period: p };
   if (year === today.getFullYear() && q === rptQuarterOf(today)) {
+    // Quarter already closed early: the live list belongs to the next quarter,
+    // so use this quarter's archive when there is exactly one.
+    if (rptParseQ(company.currentQuarter) && !rptSameLabel(company.currentQuarter, label)) {
+      const closed = toArray(company.quarterHistory).filter(h => h && rptSameLabel(h.quarter, label));
+      if (closed.length === 1) return { label, tasks: toArray(closed[0].tasks).filter(Boolean), source: "archive", note: null, period: p };
+    }
     const named = company.currentQuarter && !rptSameLabel(company.currentQuarter, label) ? `Showing your current quarterly tasks (the quarter is named “${company.currentQuarter}” in Settings).` : null;
     return { label, tasks: toArray(company.quarterlyTasks).filter(Boolean), source: "current", note: named, period: p };
   }
