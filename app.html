@@ -562,6 +562,56 @@ const makeSTYLE = (C) => `
     .hd-rate-row{flex-wrap:wrap}
     .hd-wrap{flex:1 1 100%;flex-shrink:1;justify-content:flex-start!important}
   }
+  /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
+  .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
+  .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+  .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
+  .tr-switch{display:inline-flex;border:1px solid var(--c-border-strong);border-radius:${C.radius.control}px;overflow:hidden}
+  .tr-switch button{background:var(--c-surface2);color:var(--c-text);border:none;border-radius:0;padding:4px 10px;min-height:28px;font-size:${C.fs.sm}px}
+  .tr-switch button.on{background:var(--c-text);color:var(--c-surface2)}
+  .tr-switch button:disabled{opacity:0.6}
+  .tr-av{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--c-text);color:var(--c-surface2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .tr-av.sm{width:22px;height:22px;font-size:10px}
+  .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .tr-name{display:block;font-weight:600;line-height:1.3}
+  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
+  .tr-link:hover{text-decoration:underline}
+  .tr-table .dt td{white-space:nowrap}
+  .tr-table .dt tr.tr-on td{background:var(--c-sel-bg)}
+  .tr-val{display:inline-flex;align-items:center;gap:8px}
+  .tr-sub{color:var(--c-text-muted);font-weight:400}
+  .tr-none{color:var(--c-text-muted)}
+  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;font-family:${C.fontUI}}
+  .tr-since{display:block;font-weight:400;line-height:1.2}
+  .tr-table .dt th{height:auto;padding-top:8px;padding-bottom:8px}
+  .tr-who{margin:16px 0 8px}
+  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+  .tr-metric{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--c-border);min-height:40px}
+  .tr-metric:last-child{border-bottom:none}
+  .tr-mname{flex:1;min-width:0;overflow-wrap:anywhere}
+  .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
+  .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
+  .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
+  .tr-c.m{border:1.5px solid var(--c-red);color:var(--c-red)}
+  .tr-c.b{border-style:dashed}
+  .tr-count{width:76px;text-align:right;flex-shrink:0}
+  .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
+  .tr-key .tr-c{margin-left:6px}
+  .tr-top{border-top:1px solid var(--c-border)}
+  @media(max-width:1100px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:768px){
+    .tr-hint{margin-left:0}
+    .tr-switch button{min-height:44px}
+    .tr-metric{flex-wrap:wrap}
+    .tr-mname{flex-basis:calc(100% - 100px)}
+    .tr-strip{order:3;flex-wrap:wrap}
+    .tr-table .dt thead{display:none}
+    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-border)}
+    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:4px 12px}
+    .tr-table .dt td[data-l]::before{content:attr(data-l);color:var(--c-text-muted);font-size:${C.fs.sm}px}
+    .tr-table .tr-small{flex-basis:100%;text-align:right}
+    .tr-link{min-height:44px!important}
+  }
 `;
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -590,6 +640,12 @@ const nextQuarterLabel = (label) => {
   const p = parseQuarterLabel(label) || { q: Math.ceil((new Date().getMonth() + 1) / 3), year: new Date().getFullYear() };
   return p.q === 4 ? `Q1 ${p.year + 1}` : `Q${p.q + 1} ${p.year}`;
 };
+// "2027-01-01" is a calendar day, not a moment: read it as local midnight
+// (new Date("2027-01-01") is the evening of Dec 31 in US time zones).
+const parseLocalDate = (v) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v);
+};
 const sameQuarterLabel = (a, b) => String(a || "").trim().replace(/\s+/g, " ").toLowerCase() === String(b || "").trim().replace(/\s+/g, " ").toLowerCase();
 const weekKey = () => weekKeyFromDate(new Date());
 const weekKeyFromDate = (d) => {
@@ -601,16 +657,14 @@ const weekKeyFromDate = (d) => {
   const week = 1 + Math.round(((date - week1) / 86400000 - 3 + ((week1.getDay() + 6) % 7)) / 7);
   return `${date.getFullYear()}-W${String(week).padStart(2,"0")}`;
 };
-const weekLabel = (key) => {
-  // Parse YYYY-Www back to a readable "Mon DD" label for the week's Monday
-  const [yr, wPart] = key.split("-W");
-  const weekNum = parseInt(wPart, 10);
-  const jan1 = new Date(parseInt(yr, 10), 0, 1);
-  const daysOffset = (weekNum - 1) * 7 - jan1.getDay() + 1;
-  const monday = new Date(jan1);
-  monday.setDate(jan1.getDate() + daysOffset);
-  return monday.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+// "YYYY-Www" → that week's Monday. January 4 is always in ISO week 1.
+const weekMonday = (key) => {
+  const [yr, wPart] = String(key).split("-W");
+  const monday = new Date(parseInt(yr, 10), 0, 4);
+  monday.setDate(4 - ((monday.getDay() + 6) % 7) + (parseInt(wPart, 10) - 1) * 7);
+  return monday;
 };
+const weekLabel = (key) => weekMonday(key).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // Generate week keys from a start date to an end date (inclusive)
 const weeksInRange = (startDate, endDate) => {
   const keys = [];
@@ -1340,8 +1394,8 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
     : "—";
 
   // Quarter progress
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : null;
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : null;
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : null;
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : null;
   const today = new Date();
   today.setHours(0,0,0,0);
   const qTotal = qStart && qEnd ? Math.max(1, Math.round((qEnd - qStart) / 86400000)) : 90;
@@ -1589,6 +1643,23 @@ function HlAdded({ h, older }) {
   );
 }
 
+// ── The goal each quarter was judged on ──
+// A measurable's target / quarterlyGoal are the CURRENT goal. When a quarter is
+// closed by a Quarterly or Annual Meeting its goal is kept in
+//   goalPeriods: { "2026-Q4": { target, operator, quarterlyGoal, rollup } }
+// so changing the goal later never re-judges old weeks. No entry for a quarter →
+// the earliest later entry; none → the current goal.
+const goalPeriodKey = (year, q) => `${year}-Q${q}`;
+function goalForPeriod(m, key) {
+  const gp = m && m.goalPeriods;
+  if (!gp || typeof gp !== "object") return m;
+  const pick = gp[key] || gp[Object.keys(gp).filter(k => /^\d{4}-Q[1-4]$/.test(k) && k > key).sort()[0]];
+  return pick ? { ...m, target: pick.target, operator: pick.operator, quarterlyGoal: pick.quarterlyGoal, rollup: pick.rollup } : m;
+}
+// The quarter a week belongs to = the quarter that contains its Thursday.
+const weekPeriodKey = (wk) => { const d = weekMonday(wk); d.setDate(d.getDate() + 3); return goalPeriodKey(d.getFullYear(), Math.floor(d.getMonth() / 3) + 1); };
+const goalForWeek = (m, wk) => m && m.goalPeriods ? goalForPeriod(m, weekPeriodKey(wk)) : m;
+
 // ── Goal tracking (shared by the meeting recap and Reports) ──
 // A week belongs to the period that contains its Thursday (same rule as Reports).
 function goalWeeks(start, end) {
@@ -1635,7 +1706,7 @@ const goalStatusWord = (g) => g.complete ? (g.good ? "Hit goal" : "Missed goal")
 function recapScorecardLines(company, huddleId) {
   const ms = toArray(company.scorecard && company.scorecard.measurables).filter(m => m && m.id && (m.huddleId === huddleId || !m.huddleId));
   if (!ms.length) return [];
-  const qs = company.quarterStart ? new Date(company.quarterStart) : null, qe = company.quarterEnd ? new Date(company.quarterEnd) : null;
+  const qs = company.quarterStart ? parseLocalDate(company.quarterStart) : null, qe = company.quarterEnd ? parseLocalDate(company.quarterEnd) : null;
   const all = goalWeeks(qs, qe), cur = weekKey();
   if (!all.length) return [];
   const sofar = all.filter(w => w <= cur);
@@ -1647,8 +1718,8 @@ function recapScorecardLines(company, huddleId) {
     const op = m.operator || "gte";
     const fmt = (v) => fmtMeasure(String(String(m.unit || "").trim() === "$" ? Math.round(v) : Math.round(v * 10) / 10), m.unit);
     const t = parseFloat(m.target);
-    const judged = sofar.filter(w => rptMeets((entries[w] || {})[m.id], m) != null).length;
-    const hits = sofar.filter(w => rptMeets((entries[w] || {})[m.id], m) === true).length;
+    const judged = sofar.filter(w => rptMeets((entries[w] || {})[m.id], goalForWeek(m, w)) != null).length;
+    const hits = sofar.filter(w => rptMeets((entries[w] || {})[m.id], goalForWeek(m, w)) === true).length;
     const thisRaw = (entries[cur] || {})[m.id];
     const thisHit = rptMeets(thisRaw, m);
     body.push(`  ${m.name}${m.owner ? ` (${m.owner})` : ""} — weekly goal ${OPS[op] || "≥"} ${isNaN(t) ? "not set" : fmt(t)}`);
@@ -1778,8 +1849,8 @@ function MyMeasurables({ company, onSave, me }) {
   });
 
   // Build last 3 weeks + current for context
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
   const allWeeks = weeksInRange(qStart, qEnd);
   // Show up to 4 weeks: last 2 past, current, next 1
   const curIdx = allWeeks.indexOf(curWk);
@@ -1865,7 +1936,7 @@ function MyMeasurables({ company, onSave, me }) {
                       </td>
                       {displayWeeks.map(wk => {
                         const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, m);
+                        const met = meetsGoal(val, goalForWeek(m, wk));
                         const isCur = wk === curWk;
                         return (
                           <td key={wk} style={{ textAlign: "center", padding: "8px 4px", borderTop: `1px solid ${C.border}`, background: isCur ? C.selBg : "transparent" }}>
@@ -1906,7 +1977,7 @@ function MyMeasurables({ company, onSave, me }) {
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {displayWeeks.map(wk => {
                         const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, m);
+                        const met = meetsGoal(val, goalForWeek(m, wk));
                         const isCur = wk === curWk;
                         return (
                           <div key={wk} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "4px 8px", borderRadius: C.radius.control, background: isCur ? C.selBg : "transparent" }}>
@@ -2814,8 +2885,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             const measurables = allMeasurables.filter(m => (m.huddleId === huddleId || !m.huddleId));
             const entries = company.scorecard?.entries || {};
             // Build week list for this quarter
-            const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-            const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+            const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+            const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
             const weeks = weeksInRange(qStart, qEnd);
             const curWk = weekKey();
             // Rolling window: by default show only the latest 6 weeks up to and
@@ -2903,7 +2974,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                           <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
                           {displayWeeks.map(wk => {
                             const val = entries[wk]?.[m.id] ?? "";
-                            const met = meetsGoal(val, m);
+                            const met = meetsGoal(val, goalForWeek(m, wk));
                             const isCur = wk === curWk;
                             return (
                               <td key={wk} className="sc-cell" style={{ background: isCur ? C.selBg : "transparent", boxShadow: isCur ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
@@ -3907,7 +3978,7 @@ function Tasks({ company, onSave, onAdd }) {
     <Layout title="Quarterly Tasks" subtitle={(() => {
       const q = company.currentQuarter || "This Quarter";
       if (!company.quarterEnd) return q;
-      const end = new Date(company.quarterEnd);
+      const end = parseLocalDate(company.quarterEnd);
       const remaining = Math.max(0, Math.round((end - new Date()) / 86400000));
       return `${q} · ${remaining} day${remaining !== 1 ? "s" : ""} remaining`;
     })()}
@@ -4216,8 +4287,8 @@ function Scorecard({ company, onSave, onAdd }) {
   };
 
   // All weeks in the current quarter
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
   const weeks = weeksInRange(qStart, qEnd);
   // Desktop table shows a rolling window of the 9 most recent weeks ending at the
   // current week (rightmost). Display-only — `weeks` itself is never mutated and
@@ -4298,7 +4369,7 @@ function Scorecard({ company, onSave, onAdd }) {
                       if (op === "eq")  return v === t;
                       return null;
                     };
-                    const onTarget = checkTarget(val, m);
+                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
                         <td key={w} className="sc-cell" style={{ background: isCurrentWeek ? C.selBg : "transparent", boxShadow: isCurrentWeek ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
                           <ScorecardCell
@@ -4376,7 +4447,7 @@ function Scorecard({ company, onSave, onAdd }) {
                       if (op === "eq")  return v === t;
                       return null;
                     };
-                    const onTarget = checkTarget(val, m);
+                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
                         <div key={w} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: `1px solid ${C.border}` }}>
                           <span style={{ fontSize: C.fs.sm, fontWeight: isCurrentWeek ? 600 : 600, color: isCurrentWeek ? C.text : C.textMuted }}>
@@ -5601,7 +5672,7 @@ function Settings({ company, onSave, session }) {
               </div>
             </div>
             {quarterStart && quarterEnd && (() => {
-              const s = new Date(quarterStart), e2 = new Date(quarterEnd), t = new Date();
+              const s = parseLocalDate(quarterStart), e2 = parseLocalDate(quarterEnd), t = new Date();
               const total = Math.max(1, Math.round((e2 - s) / 86400000));
               const remaining = Math.max(0, Math.round((e2 - t) / 86400000));
               const elapsed = Math.min(100, Math.round(((t - s) / 86400000 / total) * 100));
@@ -5842,6 +5913,12 @@ function rptTaskSource(company, year, q, today) {
   const p = rptPeriod(year, q);
   if (p.start > today) return { label, tasks: null, note: "This quarter hasn't started yet.", future: true, period: p };
   if (year === today.getFullYear() && q === rptQuarterOf(today)) {
+    // Quarter already closed early: the live list belongs to the next quarter,
+    // so use this quarter's archive when there is exactly one.
+    if (rptParseQ(company.currentQuarter) && !rptSameLabel(company.currentQuarter, label)) {
+      const closed = toArray(company.quarterHistory).filter(h => h && rptSameLabel(h.quarter, label));
+      if (closed.length === 1) return { label, tasks: toArray(closed[0].tasks).filter(Boolean), source: "archive", note: null, period: p };
+    }
     const named = company.currentQuarter && !rptSameLabel(company.currentQuarter, label) ? `Showing your current quarterly tasks (the quarter is named “${company.currentQuarter}” in Settings).` : null;
     return { label, tasks: toArray(company.quarterlyTasks).filter(Boolean), source: "current", note: named, period: p };
   }
@@ -5886,12 +5963,17 @@ function rptCompute(company, year, q) {
   let deletedValues = 0;
   weeks.forEach(w => { const e = entries[w] || {}; Object.keys(e).forEach(id => { if (!liveIds.has(id) && e[id] !== "" && e[id] != null) deletedValues++; }); });
   const scRows = measurables.map(m => {
-    const op = m.operator || "gte";
-    const target = parseFloat(m.target);
-    const pts = weeks.map(w => {
+    // Each week is judged on the goal its quarter had. In a year view that goal
+    // can change between quarters; then there is no single goal line to show.
+    const gms = weeks.map(w => goalForWeek(m, w));
+    const gm = gms.length ? gms[gms.length - 1] : goalForPeriod(m, goalPeriodKey(year, q || 4));
+    const op = gm.operator || "gte";
+    const goalChanged = gms.some(g => String(g.target ?? "") !== String(gm.target ?? "") || (g.operator || "gte") !== op);
+    const target = goalChanged ? NaN : parseFloat(gm.target);
+    const pts = weeks.map((w, i) => {
       const raw = (entries[w] || {})[m.id];
       const v = raw === "" || raw == null ? NaN : parseFloat(raw);
-      return { week: w, value: isNaN(v) ? null : v, hit: rptMeets(raw, m) };
+      return { week: w, value: isNaN(v) ? null : v, hit: rptMeets(raw, gms[i]) };
     });
     const vals = pts.filter(p => p.value != null);
     const hit = pts.filter(p => p.hit === true).length;
@@ -5900,23 +5982,34 @@ function rptCompute(company, year, q) {
     const score = (v) => op === "lte" || op === "lt" ? -v : op === "eq" && !isNaN(target) ? -Math.abs(v - target) : v;
     let best = null, worst = null;
     vals.forEach(p => { if (!best || score(p.value) > score(best.value)) best = p; if (!worst || score(p.value) < score(worst.value)) worst = p; });
-    return { m, owner: m.owner || "Unassigned", goal: m.target !== undefined && m.target !== "" ? `${RPT_OPS[op] || "≥"} ${fmtMeasure(m.target, m.unit)}` : "No goal", target: isNaN(target) ? null : target,
-      pts, hit, missed, pct: rptPct(hit, hit + missed), avg, avgHit: avg == null ? null : rptMeets(avg, m), best, worst, entered: vals.length };
+    return { m, owner: m.owner || "Unassigned", goal: goalChanged ? "changed during the year" : gm.target !== undefined && gm.target !== "" ? `${RPT_OPS[op] || "≥"} ${fmtMeasure(gm.target, m.unit)}` : "No goal", target: isNaN(target) ? null : target,
+      pts, hit, missed, pct: rptPct(hit, hit + missed), avg, avgHit: avg == null || goalChanged ? null : rptMeets(avg, gm), best, worst, entered: vals.length };
   });
   const scHit = scRows.reduce((a, r) => a + r.hit, 0), scMissed = scRows.reduce((a, r) => a + r.missed, 0);
   // Goal tracking for the period (quarter or year), plus each quarter in a year view.
   const allWeeks = goalWeeks(start, end);
   const goalRows = isFuture ? [] : measurables.map(m => {
-    const qg = parseFloat(m.quarterlyGoal);
-    const sumRoll = (m.rollup || "sum") === "sum";
+    const gm = goalForPeriod(m, goalPeriodKey(year, q || 4));
+    const qg = parseFloat(gm.quarterlyGoal);
+    const sumRoll = (gm.rollup || "sum") === "sum";
     const periodGoal = isNaN(qg) ? null : q ? qg : sumRoll ? qg * 4 : qg;
-    const track = goalTrack(m, entries, allWeeks, weeks, periodGoal);
-    const byQ = q ? null : [1, 2, 3, 4].map(qq => {
+    const quarters = q ? null : [1, 2, 3, 4].map(qq => {
       const pp = rptPeriod(year, qq);
-      const aw = goalWeeks(pp.start, pp.end), sf = aw.filter(w => w <= curWk);
-      return sf.length ? goalTrack(m, entries, aw, sf, isNaN(qg) ? null : qg) : null;
+      const g = goalForPeriod(m, goalPeriodKey(year, qq)), n = parseFloat(g.quarterlyGoal);
+      return { g, goal: isNaN(n) ? null : n, weeks: goalWeeks(pp.start, pp.end) };
     });
-    return { m, owner: m.owner || "Unassigned", track, byQ };
+    let track;
+    if (quarters && sumRoll && m.goalPeriods) {
+      // Year goal = the four quarters' goals added up (blank = weekly goal × weeks).
+      const total = quarters.reduce((a, x) => a + (x.goal != null ? x.goal : parseFloat(x.g.target) * x.weeks.length), 0);
+      track = goalTrack(isNaN(total) ? { ...gm, target: "" } : gm, entries, allWeeks, weeks, total);
+      track.auto = quarters.some(x => x.goal == null);
+    } else track = goalTrack(gm, entries, allWeeks, weeks, periodGoal);
+    const byQ = quarters && quarters.map(x => {
+      const sf = x.weeks.filter(w => w <= curWk);
+      return sf.length ? goalTrack(x.g, entries, x.weeks, sf, x.goal) : null;
+    });
+    return { m: gm, owner: m.owner || "Unassigned", track, byQ };
   });
 
   // ── Quarterly tasks (one source per quarter in the period)
@@ -6244,7 +6337,7 @@ function RptGoals({ r }) {
       </div>
       <div className="rpt-foot" style={{ marginTop: 6 }}>
         Sum: total so far vs the goal; "Should be by now" = goal × share of the {label.toLowerCase()}'s weeks gone ({r.scorecard.weeks.length} of {r.scorecard.allWeeks}). Average / Latest: compared with the goal.
-        {" "}* = no quarterly goal entered, so the weekly goal is used (× weeks in the period for Sum).{isYear ? " Year goal for Sum = quarterly goal × 4." : ""} Goals are the measurable's current settings.
+        {" "}* = no quarterly goal entered, so the weekly goal is used (× weeks in the period for Sum).{isYear ? " Year goal for Sum = the four quarters' goals added up." : ""} Each quarter uses the goal saved when it was closed, or the current goal if none was saved.
       </div>
     </div>
   );
@@ -6291,7 +6384,7 @@ function RptScorecard({ r }) {
         </div>
       )}
       {sc.deletedValues > 0 && <RptNote>{sc.deletedValues} value{sc.deletedValues === 1 ? "" : "s"} from deleted measurables not shown.</RptNote>}
-      <div className="rpt-foot">Weeks are judged against each measurable's current goal. A week belongs to the quarter that contains its Thursday.</div>
+      <div className="rpt-foot">Weeks are judged against the goal saved when their quarter was closed, or the current goal if none was saved. A week belongs to the quarter that contains its Thursday.</div>
     </RptSection>
   );
 }
@@ -6465,6 +6558,212 @@ function RptHeadlinesIssues({ r }) {
   );
 }
 
+// ── Results for each person (read-only, no writes) ──
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoToLocalDay = (iso) => { if (!iso) return null; const d = new Date(iso); return isNaN(d) ? null : ymd(d); };
+// periodStart / periodEnd: the quarter or year. closeDate: the day the period was
+// closed (or today / the period's last day). Counts only what was really saved.
+//   metric marks, one letter per week: g = on goal, m = missed, b = blank, n = number but no goal
+function teamResults(company, periodStart, periodEnd, closeDate) {
+  const startDay = ymd(periodStart), endDay = ymd(periodEnd), closeDay = ymd(closeDate);
+  const lastDay = closeDay < endDay ? closeDay : endDay;
+  const today = new Date();
+  const people = {};
+  const members = toArray(company.members).filter(m => m && m.name);
+  const person = (name) => people[name] = people[name] || (() => {
+    const mem = members.find(m => m.name === name && !m.inactive) || members.find(m => m.name === name);
+    return { name, id: mem ? mem.id : null, role: (mem && mem.role) || "", active: !!mem && !mem.inactive, tasks: [], metrics: [], todos: { onTime: 0, late: 0, notDone: 0, noDate: 0 }, huddles: { attended: 0, held: 0 } };
+  })();
+  activeMembers(company).forEach(m => { if (m.name) person(m.name); });
+
+  // Quarterly tasks: each quarter from the same source Reports uses.
+  const firstQ = periodStart.getFullYear() * 4 + Math.floor(periodStart.getMonth() / 3);
+  const lastQ = periodEnd.getFullYear() * 4 + Math.floor(periodEnd.getMonth() / 3);
+  const missingTasks = [];
+  for (let n = firstQ; n <= lastQ; n++) {
+    const src = rptTaskSource(company, Math.floor(n / 4), n % 4 + 1, today);
+    if (!src.tasks) { if (!src.future) missingTasks.push(src.label); continue; }
+    src.tasks.forEach(t => { const who = String(t.who || "").trim(); if (who) person(who).tasks.push({ title: t.title || "(untitled)", status: t.status || "on", quarter: src.label }); });
+  }
+
+  // Weekly metrics, each week judged on the goal its quarter had.
+  const closeWk = weekKeyFromDate(closeDate);
+  const weeks = goalWeeks(periodStart, periodEnd).filter(w => w <= closeWk);
+  const entries = (company.scorecard && company.scorecard.entries) || {};
+  if (weeks.length) toArray(company.scorecard && company.scorecard.measurables).forEach(m => {
+    const who = m && m.id && String(m.owner || "").trim();
+    if (!who) return;
+    const marks = weeks.map(w => {
+      const raw = (entries[w] || {})[m.id];
+      if (raw === "" || raw == null || isNaN(parseFloat(raw))) return "b";
+      const hit = rptMeets(raw, goalForWeek(m, w));
+      return hit === true ? "g" : hit === false ? "m" : "n";
+    }).join("");
+    person(who).metrics.push({ id: m.id, name: m.name || "(unnamed)", marks });
+  });
+
+  // To-dos with a due date inside the period, up to the closing day.
+  let firstDone = null;
+  toArray(company.todos).forEach(t => {
+    if (!t) return;
+    const doneDay = t.done ? isoToLocalDay(t.completedAt) : null;
+    if (doneDay && (!firstDone || doneDay < firstDone)) firstDone = doneDay;
+    const due = /^\d{4}-\d{2}-\d{2}/.test(String(t.dueDate || "")) ? String(t.dueDate).slice(0, 10) : null;
+    if (!due || due < startDay || due > lastDay) return;
+    const k = !t.done ? "notDone" : !doneDay ? "noDate" : doneDay <= due ? "onTime" : "late";
+    toArray(getAssignees(t)).forEach(n => { const who = String(n || "").trim(); if (who) person(who).todos[k]++; });
+  });
+
+  // Huddles that saved who was there, for the huddles each person belongs to.
+  let firstAttend = null;
+  const huddles = toArray(company.huddles).filter(Boolean);
+  const held = [];
+  rptMeetings(company).forEach(m => {
+    const day = isoToLocalDay(m.date);
+    if (!day || m.attendees == null) return;
+    if (!firstAttend || day < firstAttend) firstAttend = day;
+    if (day >= startDay && day <= lastDay) held.push(m);
+  });
+  held.forEach(m => {
+    const h = huddles.find(x => x.id === m.huddleId);
+    if (!h) return;
+    const ids = toArray(h.memberIds), names = toArray(m.attendees);
+    Object.values(people).forEach(p => {
+      if (!p.id || (ids.length && !ids.includes(p.id))) return;
+      p.huddles.held++;
+      if (names.includes(p.name)) p.huddles.attended++;
+    });
+  });
+
+  const since = (first) => first && startDay < first ? first : null;
+  return { closeDate: closeDay, start: startDay, end: endDay, weeks, missingTasks, todosSince: since(firstDone), huddlesSince: since(firstAttend),
+    people: Object.values(people).sort((a, b) => a.name.localeCompare(b.name)) };
+}
+// Counts for one person. Status is judged on the rounded percent that is shown.
+function teamPerson(p) {
+  const tasks = toArray(p.tasks), marks = toArray(p.metrics).map(m => String(m.marks || "")).join("");
+  const cnt = (c) => marks.split(c).length - 1;
+  const td = p.todos || {}, hu = p.huddles || {};
+  const res = (n, d, blank) => { const pct = d > 0 ? Math.round(n / d * 100) : null; return { n, d, pct, blank: blank || 0, status: pct == null ? "none" : pct >= 80 ? "good" : pct >= 60 ? "warn" : "bad" }; };
+  return {
+    tasks: res(tasks.filter(t => t.status === "done").length, tasks.length),
+    metrics: res(cnt("g"), cnt("g") + cnt("m"), cnt("b")),
+    todos: { ...res(td.onTime || 0, (td.onTime || 0) + (td.late || 0) + (td.notDone || 0)), noDate: td.noDate || 0 },
+    huddles: res(hu.attended || 0, hu.held || 0),
+  };
+}
+const TEAM_COLS = [["tasks", "Quarterly tasks done"], ["metrics", "Weekly metrics on goal"], ["todos", "To-dos done on time"], ["huddles", "Huddles attended"]];
+const TEAM_WORD = { good: "Green, 80% or more", warn: "Amber, 60 to 79%", bad: "Red, under 60%", none: "None" };
+const TEAM_MARK = { g: "on goal", m: "missed", b: "blank", n: "no goal set" };
+const teamSince = (day) => `Tracked since ${parseLocalDate(day).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+const initialsOf = (name) => String(name || "").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+function Avatar({ name, small }) { return <span className={`tr-av ${small ? "sm" : ""}`} aria-hidden="true">{initialsOf(name)}</span>; }
+
+// The team results table, with the chosen person's detail below it.
+// views: [{ key, label, title, team }]; more than one shows a switch (Full year / Q4 only).
+function TeamResults({ views, heading = "How each person did" }) {
+  const [viewKey, setViewKey] = useState(null);
+  const [who, setWho] = useState(null);
+  const list = views.filter(v => v && v.team);
+  const view = list.find(v => v.key === viewKey) || list[0];
+  if (!view) return <div className="lempty">No results yet.</div>;
+  const t = view.team, people = toArray(t.people), weeks = toArray(t.weeks);
+  const sel = people.find(p => p.name === who) || people[0];
+  const note = (col) => col === "todos" && t.todosSince ? teamSince(t.todosSince) : col === "huddles" && t.huddlesSince ? teamSince(t.huddlesSince) : null;
+  const cell = (r, col) => (
+    <>
+      {r.pct == null ? <span className="tr-none">None</span> : (
+        <span className="tr-val"><span className="rpt-dot" role="img" aria-label={TEAM_WORD[r.status]} style={{ background: rptVar(RPT_STATUS[r.status]) }} /><b className="num">{r.pct}%</b><span className="num tr-sub">{r.n} of {r.d}</span></span>
+      )}
+      {col === "metrics" && r.blank > 0 && <span className="tr-small"><span className="num">{r.blank}</span> blank</span>}
+      {col === "todos" && r.noDate > 0 && <span className="tr-small"><span className="num">{r.noDate}</span> done, no date saved</span>}
+    </>
+  );
+  // A year is too long for a strip: show its last quarter's weeks.
+  const lastKey = weeks.length ? weekPeriodKey(weeks[weeks.length - 1]) : null;
+  const from = weeks.length > 14 ? weeks.findIndex(w => weekPeriodKey(w) === lastKey) : 0;
+  const shown = weeks.slice(from);
+  const quarters = sel ? [...new Set(toArray(sel.tasks).map(x => x.quarter))] : [];
+  const td = (sel && sel.todos) || {};
+  return (
+    <div className="tr-root">
+      <div className="tr-head">
+        <h3>{heading}</h3>
+        {list.length > 1 && <span className="tr-switch" role="group" aria-label="Period">{list.map(v => <button key={v.key} aria-pressed={v === view} className={v === view ? "on" : ""} onClick={() => setViewKey(v.key)}>{v.label}</button>)}</span>}
+        <span className="tr-hint">Green is 80% and up, amber 60 to 79%, red under 60%.</span>
+      </div>
+      {people.length === 0 ? <div className="panel"><div className="lempty">No team members yet. Add staff in Cortex and they appear here.</div></div> : (
+        <div className="panel dt-wrap tr-table">
+          <table className="dt">
+            <thead><tr><th>Person</th>{TEAM_COLS.map(([k, l]) => <th key={k}>{l}{note(k) && <span className="tr-since">{note(k)}</span>}</th>)}</tr></thead>
+            <tbody>{people.map(p => {
+              const r = teamPerson(p), on = p === sel;
+              return (
+                <tr key={p.name} className={on ? "tr-on" : ""}>
+                  <td><span className="tr-person"><Avatar name={p.name} /><span><span className="tr-name">{p.name}{!p.active && <span className="tr-sub"> (not on the team now)</span>}</span>
+                    <button className="tr-link" aria-pressed={on} onClick={() => setWho(p.name)}>{on ? "Shown below" : "See details"}</button></span></span></td>
+                  {TEAM_COLS.map(([k, l]) => <td key={k} data-l={l}>{cell(r[k], k)}</td>)}
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      )}
+      {sel && (<>
+        <h3 className="tr-who">{sel.name}</h3>
+        <div className="tr-detail">
+          <div className="panel">
+            <div className="panel-h"><h3>Weekly metrics{shown.length ? <>, {from > 0 ? "last " : ""}<span className="num">{shown.length}</span> week{shown.length === 1 ? "" : "s"}</> : ""}</h3>
+              <span className="tr-key"><i className="tr-c g">✓</i>on goal <i className="tr-c m">✕</i>missed <i className="tr-c b" />blank</span></div>
+            {toArray(sel.metrics).length === 0 ? <div className="lempty">No weekly metrics.</div> : toArray(sel.metrics).map(m => {
+              const marks = String(m.marks || "").slice(from), g = marks.split("g").length - 1, x = marks.split("m").length - 1, b = marks.split("b").length - 1;
+              return (
+                <div key={m.id} className="tr-metric">
+                  <span className="tr-mname">{m.name}</span>
+                  <span className="tr-strip" role="img" aria-label={shown.map((w, i) => `${weekLabel(w)}: ${TEAM_MARK[marks[i]] || "blank"}`).join(", ")}>
+                    {shown.map((w, i) => <i key={w} className={`tr-c ${marks[i]}`} title={`Week of ${weekLabel(w)}: ${TEAM_MARK[marks[i]] || "blank"}`}>{marks[i] === "g" ? "✓" : marks[i] === "m" ? "✕" : marks[i] === "n" ? "–" : ""}</i>)}
+                  </span>
+                  <span className="num tr-count">{g + x ? `${g} of ${g + x}` : "None"}{b > 0 && <span className="tr-small">{b} blank</span>}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="panel">
+            {quarters.length === 0 && <><div className="panel-h"><h3>Quarterly tasks</h3></div><div className="lempty">None.</div></>}
+            {quarters.map(ql => (
+              <React.Fragment key={ql}>
+                <div className="panel-h"><h3>{ql} quarterly tasks</h3></div>
+                {toArray(sel.tasks).filter(x => x.quarter === ql).map((x, i) => <div key={i} className="lrow keep-order"><span className="grow">{x.title}</span><RptStatus s={x.status} /></div>)}
+              </React.Fragment>
+            ))}
+            {toArray(t.missingTasks).length > 0 && <div className="lempty">No saved task list for {toArray(t.missingTasks).join(", ")}, so {toArray(t.missingTasks).length === 1 ? "it isn't" : "they aren't"} counted.</div>}
+            <div className="panel-h tr-top"><h3>To-dos in {view.title || view.label}</h3>{t.todosSince && <span className="tr-small">{teamSince(t.todosSince)}</span>}</div>
+            {[["Done on time", td.onTime], ["Done late", td.late], ["Not done", td.notDone], ...(td.noDate ? [["Done, no date saved (not counted)", td.noDate]] : [])].map(([l, v]) => <div key={l} className="lrow keep-order"><span className="grow">{l}</span><b className="num">{v || 0}</b></div>)}
+          </div>
+        </div>
+      </>)}
+    </div>
+  );
+}
+// Reports: close date = the day a Quarterly / Annual Meeting closed the period, if
+// there was one; otherwise today or the period's last day, whichever is earlier.
+function rptTeam(company, period) {
+  const today = new Date();
+  if (period.start > today) return null;
+  const saved = period.q
+    ? (toArray(company.quarterHistory).find(h => h && h.team && rptSameLabel(h.quarter, period.label)) || {}).team
+    : (((company.yearHistory || {})[period.year]) || {}).team;
+  const close = saved && saved.closeDate ? parseLocalDate(saved.closeDate) : period.end < today ? period.end : today;
+  return teamResults(company, period.start, period.end, close);
+}
+function RptTeam({ team, period }) {
+  return (
+    <RptSection id="rpt-team" title="Team results">
+      {!team ? <RptNote>No results for this period yet.</RptNote> : <TeamResults views={[{ key: "p", label: period.label, team }]} />}
+    </RptSection>
+  );
+}
+
 // Year view: the four quarters side by side. Future quarters show "—".
 function rptYearRows(company, year, yearReport) {
   const qr = [1, 2, 3, 4].map(q => rptCompute(company, year, q));
@@ -6562,7 +6861,7 @@ function rptWorkbook(XLSX, company, r, companyName) {
     ...sc.rows.map(row => [row.owner, row.m.name || "", row.goal, row.target, row.hit, row.missed, rptXPct(row.pct), rptXNum(row.avg),
       row.best ? row.best.value : null, row.best ? `W${rptWeekNum(row.best.week)}` : null, row.worst ? row.worst.value : null, row.worst ? `W${rptWeekNum(row.worst.week)}` : null,
       ...row.pts.map(pt => pt.value)]),
-    [], ["Weeks are judged against each measurable's current goal."],
+    [], ["Weeks are judged against the goal saved when their quarter was closed, or the current goal if none was saved."],
     ...(sc.deletedValues ? [[`${sc.deletedValues} value(s) from deleted measurables not shown.`]] : []),
   ], [18, 26, 10, 10, 10, 12, 8, 10, 8, 10, 8, 11, ...wkHead.map(() => 7)]);
   if (sc.goals && sc.goals.length) {
@@ -6573,7 +6872,7 @@ function rptWorkbook(XLSX, company, r, companyName) {
       ...sc.goals.map(({ m, owner, track: g, byQ }) => [m.name || "", owner, RPT_CALC[g.rollup] || "Sum", xv(g.goal), g.goal == null ? null : g.auto ? "Yes" : "No", xv(g.actual), g.pct == null ? null : rptXPct(g.pct),
         g.complete ? null : xv(g.expected), g.empty ? "No numbers" : g.noGoal ? "No goal" : goalStatusWord(g),
         ...(isYear ? byQ.map(x => !x ? null : x.empty ? "No numbers" : x.noGoal ? "No goal" : `${x.rollup === "sum" ? rptPctText(x.pct) + " " : ""}${goalStatusWord(x)}`) : [])]),
-      [], ["Sum: total so far vs the goal; 'Should be by now' = goal × share of the period's weeks gone. Average/Latest: compared with the goal. Automatic goal = weekly goal (× weeks for Sum); year Sum goal = quarterly goal × 4."],
+      [], ["Sum: total so far vs the goal; 'Should be by now' = goal × share of the period's weeks gone. Average/Latest: compared with the goal. Automatic goal = weekly goal (× weeks for Sum); year Sum goal = the four quarters' goals added up."],
     ], [26, 18, 9, 14, 10, 14, 10, 16, 14, 16, 16, 16, 16]);
   }
   const taskRows = [["Quarter", "Source", "Task", "Owner", "Final status", "Weeks off track", "Carried over from"]];
@@ -6585,6 +6884,18 @@ function rptWorkbook(XLSX, company, r, companyName) {
   taskRows.push([], ["Quarter", "Owner", "Tasks", "Done", "% done"]);
   tk.quarters.forEach(tq => (tq.owners || []).forEach(o => taskRows.push([tq.label, o.owner, o.total, o.done, rptXPct(rptPct(o.done, o.total))])));
   add("Tasks", taskRows, [10, 18, 34, 18, 12, 14, 16]);
+  const team = rptTeam(company, p);
+  if (team) {
+    const pc = (x) => x.pct == null ? "None" : { v: x.n / x.d, t: "n", z: "0%" };
+    add("Team results", [
+      ["Person", "Tasks done", "Tasks", "% done", "Metric weeks on goal", "Weeks with a number", "% on goal", "Blank weeks", "To-dos on time", "Late", "Not done", "% on time", "Done, no date saved", "Huddles attended", "Huddles held", "% attended"],
+      ...team.people.map(x => { const c = teamPerson(x); return [x.name, c.tasks.n, c.tasks.d, pc(c.tasks), c.metrics.n, c.metrics.d, pc(c.metrics), c.metrics.blank, x.todos.onTime, x.todos.late, x.todos.notDone, pc(c.todos), x.todos.noDate, c.huddles.n, c.huddles.d, pc(c.huddles)]; }),
+      [], ["Counted through", rptXDate(parseLocalDate(team.closeDate))],
+      ...(team.todosSince ? [[`To-do completion dates: ${teamSince(team.todosSince)}.`]] : []),
+      ...(team.huddlesSince ? [[`Huddle attendance: ${teamSince(team.huddlesSince)}.`]] : []),
+      ...(team.missingTasks.length ? [[`No saved task list for ${team.missingTasks.join(", ")}.`]] : []),
+    ], [22, 11, 8, 9, 20, 19, 10, 12, 14, 8, 9, 10, 19, 16, 13, 11]);
+  }
   const tdRows = [
     ["Created in period", td.created], ["Completed in period", td.tracked ? td.completed : NT], ["Average days to complete", td.avgDays == null ? null : rptXNum(td.avgDays)],
     ["Completed to-dos with a completion date", td.doneWithDate], ["Completed to-dos (created by period end)", td.doneUpToEnd], [],
@@ -6713,6 +7024,7 @@ function Reports({ company, session }) {
   const [year, setYear] = useState(today.getFullYear());
   const [q, setQ] = useState(rptQuarterOf(today)); // 0 = full year
   const r = React.useMemo(() => rptCompute(company, year, q), [company, year, q]);
+  const team = React.useMemo(() => rptTeam(company, r.period), [company, r]);
   const companyName = company.name || (session && session.companyName) || "Company";
   const p = r.period;
   const through = r.isCurrent ? ` · through week ${r.weekNow} / through today` : r.isFuture ? " · not started yet" : "";
@@ -6760,6 +7072,7 @@ function Reports({ company, session }) {
         <RptSummary r={r} />
         <RptScorecard r={r} />
         <RptTasks r={r} />
+        <RptTeam team={team} period={p} />
         <RptTodos r={r} />
         <RptHuddles r={r} />
         <RptHeadlinesIssues r={r} />
