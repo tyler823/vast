@@ -562,6 +562,56 @@ const makeSTYLE = (C) => `
     .hd-rate-row{flex-wrap:wrap}
     .hd-wrap{flex:1 1 100%;flex-shrink:1;justify-content:flex-start!important}
   }
+  /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
+  .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
+  .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+  .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
+  .tr-switch{display:inline-flex;border:1px solid var(--c-border-strong);border-radius:${C.radius.control}px;overflow:hidden}
+  .tr-switch button{background:var(--c-surface2);color:var(--c-text);border:none;border-radius:0;padding:4px 10px;min-height:28px;font-size:${C.fs.sm}px}
+  .tr-switch button.on{background:var(--c-text);color:var(--c-surface2)}
+  .tr-switch button:disabled{opacity:0.6}
+  .tr-av{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--c-text);color:var(--c-surface2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .tr-av.sm{width:22px;height:22px;font-size:10px}
+  .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .tr-name{display:block;font-weight:600;line-height:1.3}
+  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
+  .tr-link:hover{text-decoration:underline}
+  .tr-table .dt td{white-space:nowrap}
+  .tr-table .dt tr.tr-on td{background:var(--c-sel-bg)}
+  .tr-val{display:inline-flex;align-items:center;gap:8px}
+  .tr-sub{color:var(--c-text-muted);font-weight:400}
+  .tr-none{color:var(--c-text-muted)}
+  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;font-family:${C.fontUI}}
+  .tr-since{display:block;font-weight:400;line-height:1.2}
+  .tr-table .dt th{height:auto;padding-top:8px;padding-bottom:8px}
+  .tr-who{margin:16px 0 8px}
+  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+  .tr-metric{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--c-border);min-height:40px}
+  .tr-metric:last-child{border-bottom:none}
+  .tr-mname{flex:1;min-width:0;overflow-wrap:anywhere}
+  .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
+  .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
+  .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
+  .tr-c.m{border:1.5px solid var(--c-red);color:var(--c-red)}
+  .tr-c.b{border-style:dashed}
+  .tr-count{width:76px;text-align:right;flex-shrink:0}
+  .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
+  .tr-key .tr-c{margin-left:6px}
+  .tr-top{border-top:1px solid var(--c-border)}
+  @media(max-width:1100px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:768px){
+    .tr-hint{margin-left:0}
+    .tr-switch button{min-height:44px}
+    .tr-metric{flex-wrap:wrap}
+    .tr-mname{flex-basis:calc(100% - 100px)}
+    .tr-strip{order:3;flex-wrap:wrap}
+    .tr-table .dt thead{display:none}
+    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-border)}
+    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:4px 12px}
+    .tr-table .dt td[data-l]::before{content:attr(data-l);color:var(--c-text-muted);font-size:${C.fs.sm}px}
+    .tr-table .tr-small{flex-basis:100%;text-align:right}
+    .tr-link{min-height:44px!important}
+  }
 `;
 
 // ─── Helpers ─────────────────────────────────────────────────────────
@@ -6508,6 +6558,212 @@ function RptHeadlinesIssues({ r }) {
   );
 }
 
+// ── Results for each person (read-only, no writes) ──
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoToLocalDay = (iso) => { if (!iso) return null; const d = new Date(iso); return isNaN(d) ? null : ymd(d); };
+// periodStart / periodEnd: the quarter or year. closeDate: the day the period was
+// closed (or today / the period's last day). Counts only what was really saved.
+//   metric marks, one letter per week: g = on goal, m = missed, b = blank, n = number but no goal
+function teamResults(company, periodStart, periodEnd, closeDate) {
+  const startDay = ymd(periodStart), endDay = ymd(periodEnd), closeDay = ymd(closeDate);
+  const lastDay = closeDay < endDay ? closeDay : endDay;
+  const today = new Date();
+  const people = {};
+  const members = toArray(company.members).filter(m => m && m.name);
+  const person = (name) => people[name] = people[name] || (() => {
+    const mem = members.find(m => m.name === name && !m.inactive) || members.find(m => m.name === name);
+    return { name, id: mem ? mem.id : null, role: (mem && mem.role) || "", active: !!mem && !mem.inactive, tasks: [], metrics: [], todos: { onTime: 0, late: 0, notDone: 0, noDate: 0 }, huddles: { attended: 0, held: 0 } };
+  })();
+  activeMembers(company).forEach(m => { if (m.name) person(m.name); });
+
+  // Quarterly tasks: each quarter from the same source Reports uses.
+  const firstQ = periodStart.getFullYear() * 4 + Math.floor(periodStart.getMonth() / 3);
+  const lastQ = periodEnd.getFullYear() * 4 + Math.floor(periodEnd.getMonth() / 3);
+  const missingTasks = [];
+  for (let n = firstQ; n <= lastQ; n++) {
+    const src = rptTaskSource(company, Math.floor(n / 4), n % 4 + 1, today);
+    if (!src.tasks) { if (!src.future) missingTasks.push(src.label); continue; }
+    src.tasks.forEach(t => { const who = String(t.who || "").trim(); if (who) person(who).tasks.push({ title: t.title || "(untitled)", status: t.status || "on", quarter: src.label }); });
+  }
+
+  // Weekly metrics, each week judged on the goal its quarter had.
+  const closeWk = weekKeyFromDate(closeDate);
+  const weeks = goalWeeks(periodStart, periodEnd).filter(w => w <= closeWk);
+  const entries = (company.scorecard && company.scorecard.entries) || {};
+  if (weeks.length) toArray(company.scorecard && company.scorecard.measurables).forEach(m => {
+    const who = m && m.id && String(m.owner || "").trim();
+    if (!who) return;
+    const marks = weeks.map(w => {
+      const raw = (entries[w] || {})[m.id];
+      if (raw === "" || raw == null || isNaN(parseFloat(raw))) return "b";
+      const hit = rptMeets(raw, goalForWeek(m, w));
+      return hit === true ? "g" : hit === false ? "m" : "n";
+    }).join("");
+    person(who).metrics.push({ id: m.id, name: m.name || "(unnamed)", marks });
+  });
+
+  // To-dos with a due date inside the period, up to the closing day.
+  let firstDone = null;
+  toArray(company.todos).forEach(t => {
+    if (!t) return;
+    const doneDay = t.done ? isoToLocalDay(t.completedAt) : null;
+    if (doneDay && (!firstDone || doneDay < firstDone)) firstDone = doneDay;
+    const due = /^\d{4}-\d{2}-\d{2}/.test(String(t.dueDate || "")) ? String(t.dueDate).slice(0, 10) : null;
+    if (!due || due < startDay || due > lastDay) return;
+    const k = !t.done ? "notDone" : !doneDay ? "noDate" : doneDay <= due ? "onTime" : "late";
+    toArray(getAssignees(t)).forEach(n => { const who = String(n || "").trim(); if (who) person(who).todos[k]++; });
+  });
+
+  // Huddles that saved who was there, for the huddles each person belongs to.
+  let firstAttend = null;
+  const huddles = toArray(company.huddles).filter(Boolean);
+  const held = [];
+  rptMeetings(company).forEach(m => {
+    const day = isoToLocalDay(m.date);
+    if (!day || m.attendees == null) return;
+    if (!firstAttend || day < firstAttend) firstAttend = day;
+    if (day >= startDay && day <= lastDay) held.push(m);
+  });
+  held.forEach(m => {
+    const h = huddles.find(x => x.id === m.huddleId);
+    if (!h) return;
+    const ids = toArray(h.memberIds), names = toArray(m.attendees);
+    Object.values(people).forEach(p => {
+      if (!p.id || (ids.length && !ids.includes(p.id))) return;
+      p.huddles.held++;
+      if (names.includes(p.name)) p.huddles.attended++;
+    });
+  });
+
+  const since = (first) => first && startDay < first ? first : null;
+  return { closeDate: closeDay, start: startDay, end: endDay, weeks, missingTasks, todosSince: since(firstDone), huddlesSince: since(firstAttend),
+    people: Object.values(people).sort((a, b) => a.name.localeCompare(b.name)) };
+}
+// Counts for one person. Status is judged on the rounded percent that is shown.
+function teamPerson(p) {
+  const tasks = toArray(p.tasks), marks = toArray(p.metrics).map(m => String(m.marks || "")).join("");
+  const cnt = (c) => marks.split(c).length - 1;
+  const td = p.todos || {}, hu = p.huddles || {};
+  const res = (n, d, blank) => { const pct = d > 0 ? Math.round(n / d * 100) : null; return { n, d, pct, blank: blank || 0, status: pct == null ? "none" : pct >= 80 ? "good" : pct >= 60 ? "warn" : "bad" }; };
+  return {
+    tasks: res(tasks.filter(t => t.status === "done").length, tasks.length),
+    metrics: res(cnt("g"), cnt("g") + cnt("m"), cnt("b")),
+    todos: { ...res(td.onTime || 0, (td.onTime || 0) + (td.late || 0) + (td.notDone || 0)), noDate: td.noDate || 0 },
+    huddles: res(hu.attended || 0, hu.held || 0),
+  };
+}
+const TEAM_COLS = [["tasks", "Quarterly tasks done"], ["metrics", "Weekly metrics on goal"], ["todos", "To-dos done on time"], ["huddles", "Huddles attended"]];
+const TEAM_WORD = { good: "Green, 80% or more", warn: "Amber, 60 to 79%", bad: "Red, under 60%", none: "None" };
+const TEAM_MARK = { g: "on goal", m: "missed", b: "blank", n: "no goal set" };
+const teamSince = (day) => `Tracked since ${parseLocalDate(day).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
+const initialsOf = (name) => String(name || "").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+function Avatar({ name, small }) { return <span className={`tr-av ${small ? "sm" : ""}`} aria-hidden="true">{initialsOf(name)}</span>; }
+
+// The team results table, with the chosen person's detail below it.
+// views: [{ key, label, title, team }]; more than one shows a switch (Full year / Q4 only).
+function TeamResults({ views, heading = "How each person did" }) {
+  const [viewKey, setViewKey] = useState(null);
+  const [who, setWho] = useState(null);
+  const list = views.filter(v => v && v.team);
+  const view = list.find(v => v.key === viewKey) || list[0];
+  if (!view) return <div className="lempty">No results yet.</div>;
+  const t = view.team, people = toArray(t.people), weeks = toArray(t.weeks);
+  const sel = people.find(p => p.name === who) || people[0];
+  const note = (col) => col === "todos" && t.todosSince ? teamSince(t.todosSince) : col === "huddles" && t.huddlesSince ? teamSince(t.huddlesSince) : null;
+  const cell = (r, col) => (
+    <>
+      {r.pct == null ? <span className="tr-none">None</span> : (
+        <span className="tr-val"><span className="rpt-dot" role="img" aria-label={TEAM_WORD[r.status]} style={{ background: rptVar(RPT_STATUS[r.status]) }} /><b className="num">{r.pct}%</b><span className="num tr-sub">{r.n} of {r.d}</span></span>
+      )}
+      {col === "metrics" && r.blank > 0 && <span className="tr-small"><span className="num">{r.blank}</span> blank</span>}
+      {col === "todos" && r.noDate > 0 && <span className="tr-small"><span className="num">{r.noDate}</span> done, no date saved</span>}
+    </>
+  );
+  // A year is too long for a strip: show its last quarter's weeks.
+  const lastKey = weeks.length ? weekPeriodKey(weeks[weeks.length - 1]) : null;
+  const from = weeks.length > 14 ? weeks.findIndex(w => weekPeriodKey(w) === lastKey) : 0;
+  const shown = weeks.slice(from);
+  const quarters = sel ? [...new Set(toArray(sel.tasks).map(x => x.quarter))] : [];
+  const td = (sel && sel.todos) || {};
+  return (
+    <div className="tr-root">
+      <div className="tr-head">
+        <h3>{heading}</h3>
+        {list.length > 1 && <span className="tr-switch" role="group" aria-label="Period">{list.map(v => <button key={v.key} aria-pressed={v === view} className={v === view ? "on" : ""} onClick={() => setViewKey(v.key)}>{v.label}</button>)}</span>}
+        <span className="tr-hint">Green is 80% and up, amber 60 to 79%, red under 60%.</span>
+      </div>
+      {people.length === 0 ? <div className="panel"><div className="lempty">No team members yet. Add staff in Cortex and they appear here.</div></div> : (
+        <div className="panel dt-wrap tr-table">
+          <table className="dt">
+            <thead><tr><th>Person</th>{TEAM_COLS.map(([k, l]) => <th key={k}>{l}{note(k) && <span className="tr-since">{note(k)}</span>}</th>)}</tr></thead>
+            <tbody>{people.map(p => {
+              const r = teamPerson(p), on = p === sel;
+              return (
+                <tr key={p.name} className={on ? "tr-on" : ""}>
+                  <td><span className="tr-person"><Avatar name={p.name} /><span><span className="tr-name">{p.name}{!p.active && <span className="tr-sub"> (not on the team now)</span>}</span>
+                    <button className="tr-link" aria-pressed={on} onClick={() => setWho(p.name)}>{on ? "Shown below" : "See details"}</button></span></span></td>
+                  {TEAM_COLS.map(([k, l]) => <td key={k} data-l={l}>{cell(r[k], k)}</td>)}
+                </tr>
+              );
+            })}</tbody>
+          </table>
+        </div>
+      )}
+      {sel && (<>
+        <h3 className="tr-who">{sel.name}</h3>
+        <div className="tr-detail">
+          <div className="panel">
+            <div className="panel-h"><h3>Weekly metrics{shown.length ? <>, {from > 0 ? "last " : ""}<span className="num">{shown.length}</span> week{shown.length === 1 ? "" : "s"}</> : ""}</h3>
+              <span className="tr-key"><i className="tr-c g">✓</i>on goal <i className="tr-c m">✕</i>missed <i className="tr-c b" />blank</span></div>
+            {toArray(sel.metrics).length === 0 ? <div className="lempty">No weekly metrics.</div> : toArray(sel.metrics).map(m => {
+              const marks = String(m.marks || "").slice(from), g = marks.split("g").length - 1, x = marks.split("m").length - 1, b = marks.split("b").length - 1;
+              return (
+                <div key={m.id} className="tr-metric">
+                  <span className="tr-mname">{m.name}</span>
+                  <span className="tr-strip" role="img" aria-label={shown.map((w, i) => `${weekLabel(w)}: ${TEAM_MARK[marks[i]] || "blank"}`).join(", ")}>
+                    {shown.map((w, i) => <i key={w} className={`tr-c ${marks[i]}`} title={`Week of ${weekLabel(w)}: ${TEAM_MARK[marks[i]] || "blank"}`}>{marks[i] === "g" ? "✓" : marks[i] === "m" ? "✕" : marks[i] === "n" ? "–" : ""}</i>)}
+                  </span>
+                  <span className="num tr-count">{g + x ? `${g} of ${g + x}` : "None"}{b > 0 && <span className="tr-small">{b} blank</span>}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="panel">
+            {quarters.length === 0 && <><div className="panel-h"><h3>Quarterly tasks</h3></div><div className="lempty">None.</div></>}
+            {quarters.map(ql => (
+              <React.Fragment key={ql}>
+                <div className="panel-h"><h3>{ql} quarterly tasks</h3></div>
+                {toArray(sel.tasks).filter(x => x.quarter === ql).map((x, i) => <div key={i} className="lrow keep-order"><span className="grow">{x.title}</span><RptStatus s={x.status} /></div>)}
+              </React.Fragment>
+            ))}
+            {toArray(t.missingTasks).length > 0 && <div className="lempty">No saved task list for {toArray(t.missingTasks).join(", ")}, so {toArray(t.missingTasks).length === 1 ? "it isn't" : "they aren't"} counted.</div>}
+            <div className="panel-h tr-top"><h3>To-dos in {view.title || view.label}</h3>{t.todosSince && <span className="tr-small">{teamSince(t.todosSince)}</span>}</div>
+            {[["Done on time", td.onTime], ["Done late", td.late], ["Not done", td.notDone], ...(td.noDate ? [["Done, no date saved (not counted)", td.noDate]] : [])].map(([l, v]) => <div key={l} className="lrow keep-order"><span className="grow">{l}</span><b className="num">{v || 0}</b></div>)}
+          </div>
+        </div>
+      </>)}
+    </div>
+  );
+}
+// Reports: close date = the day a Quarterly / Annual Meeting closed the period, if
+// there was one; otherwise today or the period's last day, whichever is earlier.
+function rptTeam(company, period) {
+  const today = new Date();
+  if (period.start > today) return null;
+  const saved = period.q
+    ? (toArray(company.quarterHistory).find(h => h && h.team && rptSameLabel(h.quarter, period.label)) || {}).team
+    : (((company.yearHistory || {})[period.year]) || {}).team;
+  const close = saved && saved.closeDate ? parseLocalDate(saved.closeDate) : period.end < today ? period.end : today;
+  return teamResults(company, period.start, period.end, close);
+}
+function RptTeam({ team, period }) {
+  return (
+    <RptSection id="rpt-team" title="Team results">
+      {!team ? <RptNote>No results for this period yet.</RptNote> : <TeamResults views={[{ key: "p", label: period.label, team }]} />}
+    </RptSection>
+  );
+}
+
 // Year view: the four quarters side by side. Future quarters show "—".
 function rptYearRows(company, year, yearReport) {
   const qr = [1, 2, 3, 4].map(q => rptCompute(company, year, q));
@@ -6628,6 +6884,18 @@ function rptWorkbook(XLSX, company, r, companyName) {
   taskRows.push([], ["Quarter", "Owner", "Tasks", "Done", "% done"]);
   tk.quarters.forEach(tq => (tq.owners || []).forEach(o => taskRows.push([tq.label, o.owner, o.total, o.done, rptXPct(rptPct(o.done, o.total))])));
   add("Tasks", taskRows, [10, 18, 34, 18, 12, 14, 16]);
+  const team = rptTeam(company, p);
+  if (team) {
+    const pc = (x) => x.pct == null ? "None" : { v: x.n / x.d, t: "n", z: "0%" };
+    add("Team results", [
+      ["Person", "Tasks done", "Tasks", "% done", "Metric weeks on goal", "Weeks with a number", "% on goal", "Blank weeks", "To-dos on time", "Late", "Not done", "% on time", "Done, no date saved", "Huddles attended", "Huddles held", "% attended"],
+      ...team.people.map(x => { const c = teamPerson(x); return [x.name, c.tasks.n, c.tasks.d, pc(c.tasks), c.metrics.n, c.metrics.d, pc(c.metrics), c.metrics.blank, x.todos.onTime, x.todos.late, x.todos.notDone, pc(c.todos), x.todos.noDate, c.huddles.n, c.huddles.d, pc(c.huddles)]; }),
+      [], ["Counted through", rptXDate(parseLocalDate(team.closeDate))],
+      ...(team.todosSince ? [[`To-do completion dates: ${teamSince(team.todosSince)}.`]] : []),
+      ...(team.huddlesSince ? [[`Huddle attendance: ${teamSince(team.huddlesSince)}.`]] : []),
+      ...(team.missingTasks.length ? [[`No saved task list for ${team.missingTasks.join(", ")}.`]] : []),
+    ], [22, 11, 8, 9, 20, 19, 10, 12, 14, 8, 9, 10, 19, 16, 13, 11]);
+  }
   const tdRows = [
     ["Created in period", td.created], ["Completed in period", td.tracked ? td.completed : NT], ["Average days to complete", td.avgDays == null ? null : rptXNum(td.avgDays)],
     ["Completed to-dos with a completion date", td.doneWithDate], ["Completed to-dos (created by period end)", td.doneUpToEnd], [],
@@ -6756,6 +7024,7 @@ function Reports({ company, session }) {
   const [year, setYear] = useState(today.getFullYear());
   const [q, setQ] = useState(rptQuarterOf(today)); // 0 = full year
   const r = React.useMemo(() => rptCompute(company, year, q), [company, year, q]);
+  const team = React.useMemo(() => rptTeam(company, r.period), [company, r]);
   const companyName = company.name || (session && session.companyName) || "Company";
   const p = r.period;
   const through = r.isCurrent ? ` · through week ${r.weekNow} / through today` : r.isFuture ? " · not started yet" : "";
@@ -6803,6 +7072,7 @@ function Reports({ company, session }) {
         <RptSummary r={r} />
         <RptScorecard r={r} />
         <RptTasks r={r} />
+        <RptTeam team={team} period={p} />
         <RptTodos r={r} />
         <RptHuddles r={r} />
         <RptHeadlinesIssues r={r} />
