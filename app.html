@@ -1593,6 +1593,23 @@ function HlAdded({ h, older }) {
   );
 }
 
+// ── The goal each quarter was judged on ──
+// A measurable's target / quarterlyGoal are the CURRENT goal. When a quarter is
+// closed by a Quarterly or Annual Meeting its goal is kept in
+//   goalPeriods: { "2026-Q4": { target, operator, quarterlyGoal, rollup } }
+// so changing the goal later never re-judges old weeks. No entry for a quarter →
+// the earliest later entry; none → the current goal.
+const goalPeriodKey = (year, q) => `${year}-Q${q}`;
+function goalForPeriod(m, key) {
+  const gp = m && m.goalPeriods;
+  if (!gp || typeof gp !== "object") return m;
+  const pick = gp[key] || gp[Object.keys(gp).filter(k => /^\d{4}-Q[1-4]$/.test(k) && k > key).sort()[0]];
+  return pick ? { ...m, target: pick.target, operator: pick.operator, quarterlyGoal: pick.quarterlyGoal, rollup: pick.rollup } : m;
+}
+// The quarter a week belongs to = the quarter that contains its Thursday.
+const weekPeriodKey = (wk) => { const d = weekMonday(wk); d.setDate(d.getDate() + 3); return goalPeriodKey(d.getFullYear(), Math.floor(d.getMonth() / 3) + 1); };
+const goalForWeek = (m, wk) => m && m.goalPeriods ? goalForPeriod(m, weekPeriodKey(wk)) : m;
+
 // ── Goal tracking (shared by the meeting recap and Reports) ──
 // A week belongs to the period that contains its Thursday (same rule as Reports).
 function goalWeeks(start, end) {
@@ -1651,8 +1668,8 @@ function recapScorecardLines(company, huddleId) {
     const op = m.operator || "gte";
     const fmt = (v) => fmtMeasure(String(String(m.unit || "").trim() === "$" ? Math.round(v) : Math.round(v * 10) / 10), m.unit);
     const t = parseFloat(m.target);
-    const judged = sofar.filter(w => rptMeets((entries[w] || {})[m.id], m) != null).length;
-    const hits = sofar.filter(w => rptMeets((entries[w] || {})[m.id], m) === true).length;
+    const judged = sofar.filter(w => rptMeets((entries[w] || {})[m.id], goalForWeek(m, w)) != null).length;
+    const hits = sofar.filter(w => rptMeets((entries[w] || {})[m.id], goalForWeek(m, w)) === true).length;
     const thisRaw = (entries[cur] || {})[m.id];
     const thisHit = rptMeets(thisRaw, m);
     body.push(`  ${m.name}${m.owner ? ` (${m.owner})` : ""} — weekly goal ${OPS[op] || "≥"} ${isNaN(t) ? "not set" : fmt(t)}`);
@@ -1869,7 +1886,7 @@ function MyMeasurables({ company, onSave, me }) {
                       </td>
                       {displayWeeks.map(wk => {
                         const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, m);
+                        const met = meetsGoal(val, goalForWeek(m, wk));
                         const isCur = wk === curWk;
                         return (
                           <td key={wk} style={{ textAlign: "center", padding: "8px 4px", borderTop: `1px solid ${C.border}`, background: isCur ? C.selBg : "transparent" }}>
@@ -1910,7 +1927,7 @@ function MyMeasurables({ company, onSave, me }) {
                     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                       {displayWeeks.map(wk => {
                         const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, m);
+                        const met = meetsGoal(val, goalForWeek(m, wk));
                         const isCur = wk === curWk;
                         return (
                           <div key={wk} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "4px 8px", borderRadius: C.radius.control, background: isCur ? C.selBg : "transparent" }}>
@@ -2907,7 +2924,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                           <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
                           {displayWeeks.map(wk => {
                             const val = entries[wk]?.[m.id] ?? "";
-                            const met = meetsGoal(val, m);
+                            const met = meetsGoal(val, goalForWeek(m, wk));
                             const isCur = wk === curWk;
                             return (
                               <td key={wk} className="sc-cell" style={{ background: isCur ? C.selBg : "transparent", boxShadow: isCur ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
@@ -4302,7 +4319,7 @@ function Scorecard({ company, onSave, onAdd }) {
                       if (op === "eq")  return v === t;
                       return null;
                     };
-                    const onTarget = checkTarget(val, m);
+                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
                         <td key={w} className="sc-cell" style={{ background: isCurrentWeek ? C.selBg : "transparent", boxShadow: isCurrentWeek ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
                           <ScorecardCell
@@ -4380,7 +4397,7 @@ function Scorecard({ company, onSave, onAdd }) {
                       if (op === "eq")  return v === t;
                       return null;
                     };
-                    const onTarget = checkTarget(val, m);
+                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
                         <div key={w} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: `1px solid ${C.border}` }}>
                           <span style={{ fontSize: C.fs.sm, fontWeight: isCurrentWeek ? 600 : 600, color: isCurrentWeek ? C.text : C.textMuted }}>
@@ -5896,12 +5913,17 @@ function rptCompute(company, year, q) {
   let deletedValues = 0;
   weeks.forEach(w => { const e = entries[w] || {}; Object.keys(e).forEach(id => { if (!liveIds.has(id) && e[id] !== "" && e[id] != null) deletedValues++; }); });
   const scRows = measurables.map(m => {
-    const op = m.operator || "gte";
-    const target = parseFloat(m.target);
-    const pts = weeks.map(w => {
+    // Each week is judged on the goal its quarter had. In a year view that goal
+    // can change between quarters; then there is no single goal line to show.
+    const gms = weeks.map(w => goalForWeek(m, w));
+    const gm = gms.length ? gms[gms.length - 1] : goalForPeriod(m, goalPeriodKey(year, q || 4));
+    const op = gm.operator || "gte";
+    const goalChanged = gms.some(g => String(g.target ?? "") !== String(gm.target ?? "") || (g.operator || "gte") !== op);
+    const target = goalChanged ? NaN : parseFloat(gm.target);
+    const pts = weeks.map((w, i) => {
       const raw = (entries[w] || {})[m.id];
       const v = raw === "" || raw == null ? NaN : parseFloat(raw);
-      return { week: w, value: isNaN(v) ? null : v, hit: rptMeets(raw, m) };
+      return { week: w, value: isNaN(v) ? null : v, hit: rptMeets(raw, gms[i]) };
     });
     const vals = pts.filter(p => p.value != null);
     const hit = pts.filter(p => p.hit === true).length;
@@ -5910,23 +5932,34 @@ function rptCompute(company, year, q) {
     const score = (v) => op === "lte" || op === "lt" ? -v : op === "eq" && !isNaN(target) ? -Math.abs(v - target) : v;
     let best = null, worst = null;
     vals.forEach(p => { if (!best || score(p.value) > score(best.value)) best = p; if (!worst || score(p.value) < score(worst.value)) worst = p; });
-    return { m, owner: m.owner || "Unassigned", goal: m.target !== undefined && m.target !== "" ? `${RPT_OPS[op] || "≥"} ${fmtMeasure(m.target, m.unit)}` : "No goal", target: isNaN(target) ? null : target,
-      pts, hit, missed, pct: rptPct(hit, hit + missed), avg, avgHit: avg == null ? null : rptMeets(avg, m), best, worst, entered: vals.length };
+    return { m, owner: m.owner || "Unassigned", goal: goalChanged ? "changed during the year" : gm.target !== undefined && gm.target !== "" ? `${RPT_OPS[op] || "≥"} ${fmtMeasure(gm.target, m.unit)}` : "No goal", target: isNaN(target) ? null : target,
+      pts, hit, missed, pct: rptPct(hit, hit + missed), avg, avgHit: avg == null || goalChanged ? null : rptMeets(avg, gm), best, worst, entered: vals.length };
   });
   const scHit = scRows.reduce((a, r) => a + r.hit, 0), scMissed = scRows.reduce((a, r) => a + r.missed, 0);
   // Goal tracking for the period (quarter or year), plus each quarter in a year view.
   const allWeeks = goalWeeks(start, end);
   const goalRows = isFuture ? [] : measurables.map(m => {
-    const qg = parseFloat(m.quarterlyGoal);
-    const sumRoll = (m.rollup || "sum") === "sum";
+    const gm = goalForPeriod(m, goalPeriodKey(year, q || 4));
+    const qg = parseFloat(gm.quarterlyGoal);
+    const sumRoll = (gm.rollup || "sum") === "sum";
     const periodGoal = isNaN(qg) ? null : q ? qg : sumRoll ? qg * 4 : qg;
-    const track = goalTrack(m, entries, allWeeks, weeks, periodGoal);
-    const byQ = q ? null : [1, 2, 3, 4].map(qq => {
+    const quarters = q ? null : [1, 2, 3, 4].map(qq => {
       const pp = rptPeriod(year, qq);
-      const aw = goalWeeks(pp.start, pp.end), sf = aw.filter(w => w <= curWk);
-      return sf.length ? goalTrack(m, entries, aw, sf, isNaN(qg) ? null : qg) : null;
+      const g = goalForPeriod(m, goalPeriodKey(year, qq)), n = parseFloat(g.quarterlyGoal);
+      return { g, goal: isNaN(n) ? null : n, weeks: goalWeeks(pp.start, pp.end) };
     });
-    return { m, owner: m.owner || "Unassigned", track, byQ };
+    let track;
+    if (quarters && sumRoll && m.goalPeriods) {
+      // Year goal = the four quarters' goals added up (blank = weekly goal × weeks).
+      const total = quarters.reduce((a, x) => a + (x.goal != null ? x.goal : parseFloat(x.g.target) * x.weeks.length), 0);
+      track = goalTrack(isNaN(total) ? { ...gm, target: "" } : gm, entries, allWeeks, weeks, total);
+      track.auto = quarters.some(x => x.goal == null);
+    } else track = goalTrack(gm, entries, allWeeks, weeks, periodGoal);
+    const byQ = quarters && quarters.map(x => {
+      const sf = x.weeks.filter(w => w <= curWk);
+      return sf.length ? goalTrack(x.g, entries, x.weeks, sf, x.goal) : null;
+    });
+    return { m: gm, owner: m.owner || "Unassigned", track, byQ };
   });
 
   // ── Quarterly tasks (one source per quarter in the period)
@@ -6254,7 +6287,7 @@ function RptGoals({ r }) {
       </div>
       <div className="rpt-foot" style={{ marginTop: 6 }}>
         Sum: total so far vs the goal; "Should be by now" = goal × share of the {label.toLowerCase()}'s weeks gone ({r.scorecard.weeks.length} of {r.scorecard.allWeeks}). Average / Latest: compared with the goal.
-        {" "}* = no quarterly goal entered, so the weekly goal is used (× weeks in the period for Sum).{isYear ? " Year goal for Sum = quarterly goal × 4." : ""} Goals are the measurable's current settings.
+        {" "}* = no quarterly goal entered, so the weekly goal is used (× weeks in the period for Sum).{isYear ? " Year goal for Sum = the four quarters' goals added up." : ""} Each quarter uses the goal saved when it was closed, or the current goal if none was saved.
       </div>
     </div>
   );
@@ -6301,7 +6334,7 @@ function RptScorecard({ r }) {
         </div>
       )}
       {sc.deletedValues > 0 && <RptNote>{sc.deletedValues} value{sc.deletedValues === 1 ? "" : "s"} from deleted measurables not shown.</RptNote>}
-      <div className="rpt-foot">Weeks are judged against each measurable's current goal. A week belongs to the quarter that contains its Thursday.</div>
+      <div className="rpt-foot">Weeks are judged against the goal saved when their quarter was closed, or the current goal if none was saved. A week belongs to the quarter that contains its Thursday.</div>
     </RptSection>
   );
 }
@@ -6572,7 +6605,7 @@ function rptWorkbook(XLSX, company, r, companyName) {
     ...sc.rows.map(row => [row.owner, row.m.name || "", row.goal, row.target, row.hit, row.missed, rptXPct(row.pct), rptXNum(row.avg),
       row.best ? row.best.value : null, row.best ? `W${rptWeekNum(row.best.week)}` : null, row.worst ? row.worst.value : null, row.worst ? `W${rptWeekNum(row.worst.week)}` : null,
       ...row.pts.map(pt => pt.value)]),
-    [], ["Weeks are judged against each measurable's current goal."],
+    [], ["Weeks are judged against the goal saved when their quarter was closed, or the current goal if none was saved."],
     ...(sc.deletedValues ? [[`${sc.deletedValues} value(s) from deleted measurables not shown.`]] : []),
   ], [18, 26, 10, 10, 10, 12, 8, 10, 8, 10, 8, 11, ...wkHead.map(() => 7)]);
   if (sc.goals && sc.goals.length) {
@@ -6583,7 +6616,7 @@ function rptWorkbook(XLSX, company, r, companyName) {
       ...sc.goals.map(({ m, owner, track: g, byQ }) => [m.name || "", owner, RPT_CALC[g.rollup] || "Sum", xv(g.goal), g.goal == null ? null : g.auto ? "Yes" : "No", xv(g.actual), g.pct == null ? null : rptXPct(g.pct),
         g.complete ? null : xv(g.expected), g.empty ? "No numbers" : g.noGoal ? "No goal" : goalStatusWord(g),
         ...(isYear ? byQ.map(x => !x ? null : x.empty ? "No numbers" : x.noGoal ? "No goal" : `${x.rollup === "sum" ? rptPctText(x.pct) + " " : ""}${goalStatusWord(x)}`) : [])]),
-      [], ["Sum: total so far vs the goal; 'Should be by now' = goal × share of the period's weeks gone. Average/Latest: compared with the goal. Automatic goal = weekly goal (× weeks for Sum); year Sum goal = quarterly goal × 4."],
+      [], ["Sum: total so far vs the goal; 'Should be by now' = goal × share of the period's weeks gone. Average/Latest: compared with the goal. Automatic goal = weekly goal (× weeks for Sum); year Sum goal = the four quarters' goals added up."],
     ], [26, 18, 9, 14, 10, 14, 10, 16, 14, 16, 16, 16, 16]);
   }
   const taskRows = [["Quarter", "Source", "Task", "Owner", "Final status", "Weeks off track", "Carried over from"]];
