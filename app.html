@@ -590,6 +590,12 @@ const nextQuarterLabel = (label) => {
   const p = parseQuarterLabel(label) || { q: Math.ceil((new Date().getMonth() + 1) / 3), year: new Date().getFullYear() };
   return p.q === 4 ? `Q1 ${p.year + 1}` : `Q${p.q + 1} ${p.year}`;
 };
+// "2027-01-01" is a calendar day, not a moment: read it as local midnight
+// (new Date("2027-01-01") is the evening of Dec 31 in US time zones).
+const parseLocalDate = (v) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(v);
+};
 const sameQuarterLabel = (a, b) => String(a || "").trim().replace(/\s+/g, " ").toLowerCase() === String(b || "").trim().replace(/\s+/g, " ").toLowerCase();
 const weekKey = () => weekKeyFromDate(new Date());
 const weekKeyFromDate = (d) => {
@@ -1338,8 +1344,8 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
     : "—";
 
   // Quarter progress
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : null;
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : null;
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : null;
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : null;
   const today = new Date();
   today.setHours(0,0,0,0);
   const qTotal = qStart && qEnd ? Math.max(1, Math.round((qEnd - qStart) / 86400000)) : 90;
@@ -1633,7 +1639,7 @@ const goalStatusWord = (g) => g.complete ? (g.good ? "Hit goal" : "Missed goal")
 function recapScorecardLines(company, huddleId) {
   const ms = toArray(company.scorecard && company.scorecard.measurables).filter(m => m && m.id && (m.huddleId === huddleId || !m.huddleId));
   if (!ms.length) return [];
-  const qs = company.quarterStart ? new Date(company.quarterStart) : null, qe = company.quarterEnd ? new Date(company.quarterEnd) : null;
+  const qs = company.quarterStart ? parseLocalDate(company.quarterStart) : null, qe = company.quarterEnd ? parseLocalDate(company.quarterEnd) : null;
   const all = goalWeeks(qs, qe), cur = weekKey();
   if (!all.length) return [];
   const sofar = all.filter(w => w <= cur);
@@ -1776,8 +1782,8 @@ function MyMeasurables({ company, onSave, me }) {
   });
 
   // Build last 3 weeks + current for context
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
   const allWeeks = weeksInRange(qStart, qEnd);
   // Show up to 4 weeks: last 2 past, current, next 1
   const curIdx = allWeeks.indexOf(curWk);
@@ -2812,8 +2818,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             const measurables = allMeasurables.filter(m => (m.huddleId === huddleId || !m.huddleId));
             const entries = company.scorecard?.entries || {};
             // Build week list for this quarter
-            const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-            const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+            const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+            const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
             const weeks = weeksInRange(qStart, qEnd);
             const curWk = weekKey();
             // Rolling window: by default show only the latest 6 weeks up to and
@@ -3905,7 +3911,7 @@ function Tasks({ company, onSave, onAdd }) {
     <Layout title="Quarterly Tasks" subtitle={(() => {
       const q = company.currentQuarter || "This Quarter";
       if (!company.quarterEnd) return q;
-      const end = new Date(company.quarterEnd);
+      const end = parseLocalDate(company.quarterEnd);
       const remaining = Math.max(0, Math.round((end - new Date()) / 86400000));
       return `${q} · ${remaining} day${remaining !== 1 ? "s" : ""} remaining`;
     })()}
@@ -4214,8 +4220,8 @@ function Scorecard({ company, onSave, onAdd }) {
   };
 
   // All weeks in the current quarter
-  const qStart = company.quarterStart ? new Date(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
-  const qEnd = company.quarterEnd ? new Date(company.quarterEnd) : new Date();
+  const qStart = company.quarterStart ? parseLocalDate(company.quarterStart) : new Date(Date.now() - 12 * 7 * 86400000);
+  const qEnd = company.quarterEnd ? parseLocalDate(company.quarterEnd) : new Date();
   const weeks = weeksInRange(qStart, qEnd);
   // Desktop table shows a rolling window of the 9 most recent weeks ending at the
   // current week (rightmost). Display-only — `weeks` itself is never mutated and
@@ -5599,7 +5605,7 @@ function Settings({ company, onSave, session }) {
               </div>
             </div>
             {quarterStart && quarterEnd && (() => {
-              const s = new Date(quarterStart), e2 = new Date(quarterEnd), t = new Date();
+              const s = parseLocalDate(quarterStart), e2 = parseLocalDate(quarterEnd), t = new Date();
               const total = Math.max(1, Math.round((e2 - s) / 86400000));
               const remaining = Math.max(0, Math.round((e2 - t) / 86400000));
               const elapsed = Math.min(100, Math.round(((t - s) / 86400000 / total) * 100));
