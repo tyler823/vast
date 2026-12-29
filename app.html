@@ -737,8 +737,9 @@ const makeSTYLE = (C) => `
   .day-ibtn select{flex:1;min-width:0;width:auto;min-height:26px;padding:1px 4px;font-size:${C.fs.xs}px;margin-right:auto}
   .day-commit td{padding:8px 10px!important}
   .day-commit b{font-weight:600}
+  .day-commit td:first-child{min-width:150px}
   .day-commit textarea{min-height:44px;height:44px}
-  .day-commit select{min-width:110px}
+  .day-commit select{min-width:110px;padding-left:8px;padding-right:4px;text-overflow:ellipsis}
   .day-commit input[type=date]{width:140px}
   .day-dm{width:32%}
   .day-files{padding:16px}
@@ -761,6 +762,14 @@ const makeSTYLE = (C) => `
   .day-ygn b{color:${C.text}}
   .day-ygn label{display:inline-flex;align-items:center;gap:6px}
   .day-ygn input{width:100px;min-height:28px!important;padding:2px 8px}
+  @media(max-width:1380px) and (min-width:769px){
+    .day-gf{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .day-gf label{grid-column:span 2}
+    .day-gf label.w1{grid-column:span 3}
+    .day-rt th,.day-rt td{padding-left:5px!important;padding-right:5px!important}
+    .day-rt td.num{font-size:${C.fs.xs}px}
+    .day-rt th:first-child,.day-rt td:first-child{min-width:112px}
+  }
   @media(max-width:1100px){.day-two,.day-two.board,.day-two.end{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:768px){
     .day-picks{grid-template-columns:minmax(0,1fr)}
@@ -3166,6 +3175,12 @@ function DayBoard({ company, plan, huddleMembers }) {
   const [, redraw] = useState(0);
   const boardRef = useRef(null), dragRef = useRef(null), moved = useRef(false);
   const goals = planGoals(company, plan), notes = planLane(plan, "board"), quarter = planLane(plan, "quarter"), todos = planLane(plan, "todo"), later = planLane(plan, "later"), cut = planLane(plan, "cut");
+  // Two people adding at the same moment can pick the same spot: show the later one in the next free spot.
+  const spot = {};
+  notes.forEach(n => {
+    const p = { x: Number(n.x || 0), y: Number(n.y || 0) }, hit = Object.values(spot).some(o => Math.abs(o.x - p.x) < 0.05 && Math.abs(o.y - p.y) < 24);
+    spot[n.id] = hit ? boardSlots([...notes.filter(o => !spot[o.id]), ...Object.values(spot)])() : p;
+  });
   const all = plan.notes || {}, q = shortQ(plan.nextQuarter), sel = notes.filter(n => selected.includes(n.id));
   const team = activeMembers(company).map(m => m.name);
   const people = [...new Set([...huddleMembers.map(m => m.name), ...planNotes(plan).filter(n => n.lane !== "cut").map(n => n.who).filter(Boolean)])];
@@ -3229,7 +3244,7 @@ function DayBoard({ company, plan, huddleMembers }) {
       else if (kind === "todo" || kind === "later" || kind === "cut") place([n], kind);
       else if (kind === "board" && boardRef.current) {
         const b = boardRef.current, w = b.clientWidth * 0.765;
-        patch([n], { x: Math.max(0, Math.min(1, Number(n.x || 0) + (e.clientX - d.sx) / w)), y: Math.max(4, Math.round(Number(n.y || 0) + e.clientY - d.sy)) });
+        patch([n], { x: Math.max(0, Math.min(1, spot[n.id].x + (e.clientX - d.sx) / w)), y: Math.max(4, Math.round(spot[n.id].y + e.clientY - d.sy)) });
       }
     };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
@@ -3237,7 +3252,7 @@ function DayBoard({ company, plan, huddleMembers }) {
   });
   const toggle = (id) => { if (moved.current) return; setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]); };
   const over = (k) => drag && drag.over === k ? "drop" : "";
-  const height = Math.max(420, ...notes.map(n => Number(n.y || 0) + 130));
+  const height = Math.max(420, ...notes.map(n => spot[n.id].y + 130));
   const common = (k) => sel.length && sel.every(n => (n[k] || null) === (sel[0][k] || null)) ? sel[0][k] || null : undefined;
   const item = (n, buttons) => <div key={n.id} className="day-item" style={{ background: n.goalId && goals.some(g => g.id === n.goalId) ? goalFill(goalColor(goals, n.goalId)) : C.surface3 }}><span>{n.text}</span><span className="day-ibtn">{buttons}</span></div>;
   const back = (n) => <button className="icon-btn" aria-label={`Put “${n.text}” back on the board`} title="Back to the board" onClick={() => toBoard(n)}>×</button>;
@@ -3280,7 +3295,7 @@ function DayBoard({ company, plan, huddleMembers }) {
             return (
               <button key={n.id} data-drop={"note:" + n.id} aria-pressed={on} className={`day-note ${on ? "on" : ""} ${d ? "drag" : ""} ${over("note:" + n.id)}`}
                 onPointerDown={e => down(e, n)} onClick={() => toggle(n.id)}
-                style={{ background: tied ? goalFill(goalColor(goals, n.goalId)) : C.surface3, ...(mobile ? {} : { left: `${Math.max(0, Math.min(1, Number(n.x || 0))) * 76.5}%`, top: Number(n.y || 0), transform: d ? `translate(${d.dx}px,${d.dy}px)` : undefined }) }}>
+                style={{ background: tied ? goalFill(goalColor(goals, n.goalId)) : C.surface3, ...(mobile ? {} : { left: `${Math.max(0, Math.min(1, spot[n.id].x)) * 74.5 + 1}%`, top: spot[n.id].y + 8, transform: d ? `translate(${d.dx}px,${d.dy}px)` : undefined }) }}>
                 <span className="day-nt">{n.text}</span><span className="day-nf"><span>{parts ? `${parts} combined` : n.from || ""}</span>{n.who && <Avatar name={n.who} small />}{n.who && <span className="day-sr-only">Owner {n.who}</span>}</span>
               </button>
             );
@@ -3408,7 +3423,7 @@ function YearGoalList({ company }) {
             <div className="day-ygn"><span>Year <b className="num">{val(g.target)}</b></span><span>Q{cur.q} <b className="num">{val((g.q || {})[cur.q])}</b></span>
               {hand ? <label>So far <PlanInput money value={g.current} aria-label={`So far for ${g.title}`} onCommit={v => fbUpdate(`${dataPath(_currentCompanyCode)}/yearPlans/${year}/goals/${g.id}`, { current: v }).catch(e => reportWriteError(e, "Goal update"))} /></label>
                 : <span>So far <b className="num">{r && r.track && r.track.actual != null ? rptGoalVal(r.track.actual, g.unit) : "no numbers yet"}</b></span>}
-              <span className="tr-sub">{hand ? "Updated by hand" : r ? "Updates from the scorecard" : "This metric was removed from the scorecard"}</span></div>
+              <span className="tr-sub">{hand ? "Updated by hand" : toArray((company.scorecard || {}).measurables).some(m => m.id === g.measurableId) ? "Updates from the scorecard" : "This metric was removed from the scorecard"}</span></div>
           </div>
         );
       })}</div>
@@ -4298,7 +4313,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                               </Tip>
                             </div>
                           </td>
-                          <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{goalIsNew(m) && <span className="day-tag" style={{ fontFamily: C.fontUI }}>New </span>}{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
+                          <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{goalIsNew(m) && <span className="day-tag" style={{ fontFamily: C.fontUI, display: "block", lineHeight: 1.1 }}>New</span>}{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
                           {displayWeeks.map(wk => {
                             const val = entries[wk]?.[m.id] ?? "";
                             const met = meetsGoal(val, goalForWeek(m, wk));
