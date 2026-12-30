@@ -721,6 +721,8 @@ const makeSTYLE = (C) => `
   .day-note.drag{pointer-events:none;z-index:5;opacity:0.85}
   .day-nt{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .day-nf{display:flex;justify-content:space-between;align-items:center;font-size:11px;min-height:22px;color:${C.textMuted};gap:4px}
+  .day-nf > span:first-child{line-height:1}
+  .day-nf .day-nl{display:block}
   .drop{box-shadow:inset 0 0 0 2px ${C.selBorder}}
   .day-board.drop{box-shadow:none}
   .day-lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
@@ -2699,7 +2701,7 @@ function buildDayCloseUpdates(latest, plan, { at, rating, solved, newId }) {
     map[`yearPlans/${plan.planYear}`] = goals.length ? { year: plan.planYear, planId: plan.id, savedAt: at, goals: yg, steps: ys } : null;
   }
   const later = {};
-  [...planLane(plan, "later"), ...planLane(plan, "board")].forEach(n => { const { x, y, lane, due, ...keep } = n; later[n.id] = { ...keep, goalId: goalOf(n) }; });
+  planLane(plan, "later").forEach(n => { const { x, y, lane, due, ...keep } = n; later[n.id] = { ...keep, goalId: goalOf(n) }; });
   map.planLater = Object.keys(later).length ? later : null;
   map.currentQuarter = plan.nextQuarter;
   map.quarterStart = dates.quarterStart;
@@ -2714,7 +2716,11 @@ function buildDayCloseUpdates(latest, plan, { at, rating, solved, newId }) {
   if (clash) throw new Error(`Update has a path and its parent: ${clash}`);
   return map;
 }
-// What stops the meeting from ending: only a missing close out or a missing owner.
+// What stops the meeting from ending: a missing close out, a missing owner, or a
+// note nobody has decided on. Still on the board means undecided; Later is a choice.
+const planUndecided = (plan) => planLane(plan, "board");
+const undecidedText = (list) => `${list.length} note${list.length === 1 ? " is" : "s are"} still undecided`;
+const noteNames = (list) => list.map(n => `“${n.text}”`).join(", ");
 const planNoOwner = (plan) => [...planLane(plan, "quarter"), ...planLane(plan, "todo")].filter(n => !String(n.who || "").trim());
 // Before filing: edits saved, one device at a time, then a fresh read. Any problem
 // stops here with a plain message and nothing saved.
@@ -2729,6 +2735,13 @@ async function prepareDayFiling(planId, token) {
   if (!tx.committed) throw dayError("Someone else is ending this meeting right now. Nothing was saved from this device.");
   if (!sameQuarterLabel(latest.currentQuarter, plan.closingQuarter)) throw dayError(`This meeting closes ${plan.closingQuarter}, but the current quarter is now ${latest.currentQuarter}. Someone already moved to a new quarter, so nothing was saved.`);
   if (!plan.closed) throw dayError(`${plan.type === "annual" ? "End the year" : "End the quarter"} hasn't been done yet. Nothing was saved.`);
+  const undecided = planUndecided(plan);
+  if (undecided.length) {
+    // Give back the lock this attempt took, so the meeting can be ended as soon as these are decided.
+    await dayTimeout(fbRef(planPath(planId, "filing")).transaction(cur => cur && cur.by !== token ? undefined : null, undefined, false), 8000, DAY_OFFLINE)
+      .catch(e => console.warn("[VAST] Could not clear the filing lock:", e));
+    throw dayError(`${undecidedText(undecided)}: ${noteNames(undecided)}. Decide in Commit the quarter, then try again. Nothing was saved.`);
+  }
   if (planNoOwner(plan).length) throw dayError("Something on the list has no owner. Give it one in Commit the quarter, then try again. Nothing was saved.");
   return applyMigrations(latest);
 }
@@ -3257,7 +3270,7 @@ function DayBoard({ company, plan, huddleMembers }) {
   const item = (n, buttons) => <div key={n.id} className="day-item" style={{ background: n.goalId && goals.some(g => g.id === n.goalId) ? goalFill(goalColor(goals, n.goalId)) : C.surface3 }}><span>{n.text}</span><span className="day-ibtn">{buttons}</span></div>;
   const back = (n) => <button className="icon-btn" aria-label={`Put “${n.text}” back on the board`} title="Back to the board" onClick={() => toBoard(n)}>×</button>;
   const asTodo = (n) => <button className="tr-link" aria-label={`Make “${n.text}” a to-do`} onClick={() => patch([n], { lane: "todo", due: null })}>Make to-do</button>;
-  const noOwner = quarter.filter(n => !n.who);
+  const noOwner = quarter.filter(n => !n.who), owned = notes.filter(n => String(n.who || "").trim());
   const person = (name, list) => (
     <div key={name || "none"} className={`day-person ${over("person:" + name)}`} data-drop={name ? "person:" + name : undefined}>
       <div className="day-who">{name ? <Avatar name={name} small /> : null}<b>{name || "No owner yet"}</b>{name && <span className="num tr-sub">{list.length} of 3</span>}</div>
@@ -3274,6 +3287,10 @@ function DayBoard({ company, plan, huddleMembers }) {
       <div className="day-col" style={{ gap: 0 }}>
         <div className="day-btop"><DayAdd className="day-badd" placeholder="Type a possible task and press Enter" button="Add note" onAdd={addNote} />
           <button className="btn-secondary" disabled={!notes.length} onClick={tidy}>Tidy by goal</button><button className="btn-secondary" disabled={!stack.length} onClick={undo}>Undo</button></div>
+        {owned.length > 0 && (
+          <div className="day-banner amber" role="status" style={{ marginBottom: 8 }}><span className="grow day-amber"><span className="num">{owned.length}</span> {owned.length === 1 ? "note has an owner but isn't" : "notes have an owner but aren't"} on the {q} list yet</span>
+            <button className="btn-secondary" onClick={() => place(owned, "quarter")}>{owned.length === 1 ? "Make it a quarterly task" : "Make them quarterly tasks"}</button></div>
+        )}
         {sel.length > 0 && (
           <div className="day-selbar" role="region" aria-label="Selected notes">
             <div className="day-sr"><b><span className="num">{sel.length}</span> selected</b>
@@ -3296,7 +3313,7 @@ function DayBoard({ company, plan, huddleMembers }) {
               <button key={n.id} data-drop={"note:" + n.id} aria-pressed={on} className={`day-note ${on ? "on" : ""} ${d ? "drag" : ""} ${over("note:" + n.id)}`}
                 onPointerDown={e => down(e, n)} onClick={() => toggle(n.id)}
                 style={{ background: tied ? goalFill(goalColor(goals, n.goalId)) : C.surface3, ...(mobile ? {} : { left: `${Math.max(0, Math.min(1, spot[n.id].x)) * 74.5 + 1}%`, top: spot[n.id].y + 8, transform: d ? `translate(${d.dx}px,${d.dy}px)` : undefined }) }}>
-                <span className="day-nt">{n.text}</span><span className="day-nf"><span>{parts ? `${parts} combined` : n.from || ""}</span>{n.who && <Avatar name={n.who} small />}{n.who && <span className="day-sr-only">Owner {n.who}</span>}</span>
+                <span className="day-nt">{n.text}</span><span className="day-nf"><span>{parts ? `${parts} combined` : n.from || ""}{owned.includes(n) && <span className="day-nl day-amber">Not on the list yet</span>}</span>{n.who && <Avatar name={n.who} small />}{n.who && <span className="day-sr-only">Owner {n.who}</span>}</span>
               </button>
             );
           })}
@@ -3323,7 +3340,19 @@ function DayCommit({ company, plan }) {
     huddle: many && <td data-l="Huddle"><select aria-label={`Huddle for ${n.text}`} value={noteHuddle(n, company, plan)} onChange={e => set(n, "huddleId", e.target.value)}>{huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select></td>,
     due: <td data-l="Due"><input type="date" aria-label={`Due date for ${n.text}`} value={noteDue(n, plan)} onChange={e => { if (e.target.value) set(n, "due", e.target.value); }} /></td>,
   });
+  const undecided = planUndecided(plan);
   return (<>
+    {undecided.length > 0 && (
+      <div>
+        <DayHead title="Still undecided" count={undecided.length} hint="Choose one for each. The meeting can't end until these are decided." />
+        <div className="panel dt-wrap day-commit">
+          <table className="dt"><thead><tr><th>Note</th><th>Owner</th><th>What should happen?</th></tr></thead>
+            <tbody>{undecided.map(n => <tr key={n.id}><td><b>{n.text}</b>{tag(n)}</td>
+              <td data-l="Owner"><OwnerSelect company={company} value={n.who} label={`Owner of ${n.text}`} onPick={v => set(n, "who", v)} /></td>
+              <td data-l="What should happen?"><div className="day-sr" role="group" aria-label={`Decide “${n.text}”`}>{[["quarter", "Quarterly task"], ["todo", "To-do"], ["later", "Later"], ["cut", "Cut"]].map(([k, l]) => <button key={k} onClick={() => set(n, "lane", k)}>{l}</button>)}</div></td></tr>)}</tbody></table>
+        </div>
+      </div>
+    )}
     <div>
       <DayHead title={`${plan.nextQuarter} quarterly tasks`} count={quarter.length} hint={'Agree on what "done" means before you leave the room.'} />
       <div className="panel dt-wrap day-commit">
@@ -3347,9 +3376,9 @@ function DayCommit({ company, plan }) {
 }
 
 // ── End meeting ──
-function DayEnd({ company, plan, isHost, me, attendees, present, ratings, setRatings, rating, setRating, notes, setNotes, solved, onEnd, saving, error }) {
+function DayEnd({ company, plan, isHost, me, attendees, present, ratings, setRatings, rating, setRating, notes, setNotes, solved, onEnd, saving, error, goTo }) {
   const q = shortQ(plan.nextQuarter), cq = shortQ(plan.closingQuarter), annual = plan.type === "annual", year = parseQuarterLabel(plan.closingQuarter).year;
-  const quarter = planLane(plan, "quarter"), todos = planLane(plan, "todo"), later = [...planLane(plan, "later"), ...planLane(plan, "board")], goals = planGoals(company, plan), changes = goalChanges(company, plan);
+  const quarter = planLane(plan, "quarter"), todos = planLane(plan, "todo"), later = planLane(plan, "later"), undecided = planUndecided(plan), goals = planGoals(company, plan), changes = goalChanges(company, plan);
   const open = toArray(company.todos).filter(t => t && !t.done).length, noOwner = planNoOwner(plan), noDone = quarter.filter(n => !String(n.doneMeans || "").trim());
   const done = new Set(solved.map(s => s.id)), problems = new Set([...toArray(company.problemQueue), ...toArray(company.issues).filter(i => i && i.status !== "resolved")].filter(p => p && !done.has(p.id)).map(p => p.id)).size;
   const metrics = plan.closed ? toArray(plan.closed.results && plan.closed.results.quarter && plan.closed.results.quarter.metrics).length : 0;
@@ -3362,7 +3391,7 @@ function DayEnd({ company, plan, isHost, me, attendees, present, ratings, setRat
     <div className="day-two end">
       <div className="panel panel-b day-files">
         <h3 className="day-big">What gets filled in when you end the meeting</h3><div className="tr-sub" style={{ marginBottom: 8 }}>Nothing here needs to be typed again.</div>
-        {row(quarter.length, "Quarterly tasks", "Quarterly Tasks, and task review in the Weekly Huddle", noDone.length > 0 && <span className="day-amber day-sm"><span className="num">{noDone.length}</span> without “Done means”. You can still end the meeting.</span>)}
+        {row(quarter.length, "Quarterly tasks", "Quarterly Tasks, and task review in the Weekly Huddle", quarter.length === 0 ? <span className="day-amber day-sm">No quarterly tasks yet, so {q} would start with an empty list. You can still end the meeting.</span> : noDone.length > 0 && <span className="day-amber day-sm"><span className="num">{noDone.length}</span> without “Done means”. You can still end the meeting.</span>)}
         {row(todos.length + open, "To-dos", `To-Dos, and the to-do list in the Weekly Huddle.${open ? ` Includes ${open} still open from before.` : ""}`)}
         {annual && row(goals.length, `Goals for ${plan.planYear}`, "Navigator, and a goals list in the Weekly Huddle")}
         {row(changes.filter(c => c.on).length, `Scorecard goals for ${q}`, `Scorecard. Weekly goals are worked out from the ${q} targets.`, changes.length > 0 && (
@@ -3371,7 +3400,7 @@ function DayEnd({ company, plan, isHost, me, attendees, present, ratings, setRat
               <span className="num">{goalText(c.m, c.m.target)} → <b>{goalText(c.m, c.weekly)}</b></span></label>
           ))}<span className="tr-sub">Old and new weekly goal. Untick one to leave it as it is.</span></div>
         ))}
-        {row(later.length, "Notes for later", "The next quarterly task board, including anything left undecided today")}
+        {row(later.length, "Notes for later", "The next quarterly task board")}
         {row(metrics, `Metric results for ${cq}${annual ? ` and ${year}` : ""}`, "Historical Quarters and Reports, with results for each person")}
         {row(problems, "Problems still open", "Problem solving in the Weekly Huddle")}
       </div>
@@ -3382,8 +3411,10 @@ function DayEnd({ company, plan, isHost, me, attendees, present, ratings, setRat
         <div className="panel panel-b"><label className="label" htmlFor="day-closing">Closing notes</label><textarea id="day-closing" disabled={!isHost} placeholder="Key takeaways, decisions made, action items..." value={notes.conclude || ""} onChange={e => setNotes(n => ({ ...n, conclude: e.target.value }))} /></div>
         <div className="panel panel-b">
           {block && <div className="day-amber" style={{ marginBottom: 8 }}>{block}</div>}
+          {undecided.length > 0 && <div style={{ marginBottom: 8, overflowWrap: "anywhere" }}><div className="day-amber"><b>{undecidedText(undecided)}</b>: {noteNames(undecided)}.{!isHost && " Decide in Commit the quarter."}</div>
+            {isHost && <button className="btn-secondary" style={{ width: "100%", marginTop: 8 }} onClick={() => goTo("commit")}>Decide in Commit the quarter</button>}</div>}
           {error && <div className="day-banner red" role="alert">{error}</div>}
-          {isHost ? <button className="btn-primary" style={{ width: "100%" }} disabled={!!block || saving} onClick={onEnd}>{saving ? "Saving…" : `End ${plan.type} meeting`}</button> : <div>The host ends the meeting.</div>}
+          {isHost ? <button className="btn-primary" style={{ width: "100%" }} disabled={!!block || undecided.length > 0 || saving} onClick={onEnd}>{saving ? "Saving…" : `End ${plan.type} meeting`}</button> : <div>The host ends the meeting.</div>}
           <div className="tr-sub" style={{ marginTop: 8 }}>Starts {plan.nextQuarter} and opens your next Weekly Huddle.</div>
         </div>
       </div>
@@ -5040,7 +5071,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
           {dayReady && seg.id === "yearmap" && <DayYearMap company={company} plan={plan} />}
           {dayReady && seg.id === "board" && <DayBoard company={company} plan={plan} huddleMembers={members} />}
           {dayReady && seg.id === "commit" && <DayCommit company={company} plan={plan} />}
-          {dayReady && seg.id === "conclude" && <DayEnd {...dayProps} present={presentMembers} ratings={memberRatings} setRatings={setMemberRatings} rating={rating} setRating={setRating} notes={notes} setNotes={setNotes} solved={solvedThisSession} onEnd={finishMeeting} saving={meetingSaving} error={meetingError} />}
+          {dayReady && seg.id === "conclude" && <DayEnd {...dayProps} present={presentMembers} ratings={memberRatings} setRatings={setMemberRatings} rating={rating} setRating={setRating} notes={notes} setNotes={setNotes} solved={solvedThisSession} onEnd={finishMeeting} saving={meetingSaving} error={meetingError} goTo={(id) => { setMeetingError(""); goToStep(id); }} />}
     </>
   );
   const stepContent = dayReady && plan.closed && activeIdx < 6 ? <DayLocked plan={plan} isHost={!isViewer}>{steps}</DayLocked> : steps;
