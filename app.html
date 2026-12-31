@@ -438,18 +438,22 @@ const makeSTYLE = (C) => `
   .addbar .addbar-main{flex:1 1 260px;min-width:200px;width:auto}
   /* ── List on the left, details on the right ── */
   .md{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:22px;align-items:start}
-  .md-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
-  .md-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-bottom:.5px solid ${C.border};border-radius:0;padding:10px 20px;min-height:56px;color:${C.text};font-size:${C.fs.sm}px;font-weight:400;white-space:normal;justify-content:flex-start}
-  .md-row:last-child{border-bottom:none}
+  .md-list{padding:7px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+  .md-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-radius:14px;padding:10px 16px;min-height:58px;color:${C.text};font-size:${C.fs.sm}px;font-weight:400;white-space:normal;justify-content:flex-start}
+  .md-row b{display:block;font-weight:600;font-size:${C.fs.base}px;line-height:1.35}
   .md-row:hover{background:${C.tableHover}}
   .md-row.sel{background:${C.selBg}}
   .md-back{display:none}
+  .hist-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:22px}
+  .panel-b .dt th:first-child,.panel-b .dt td:first-child{padding-left:0}
+  .panel-b .dt th:last-child,.panel-b .dt td:last-child{padding-right:0}
   .strip{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:${C.fs.sm}px;color:${C.textMuted};padding:8px 24px}
   .strip b{color:${C.text};font-weight:600;font-size:${C.fs.base}px;margin-right:4px;font-variant-numeric:tabular-nums}
   /* ── Big numbers in one card ── */
   .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--c-surface2);border-radius:${C.radius.card}px;padding:20px 0}
   .stats > div{padding:2px 24px;border-left:.5px solid var(--c-border);min-width:0}
   .stats > div:first-child{border-left:none}
+  .stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
   .stats b{display:block;font-size:${C.fs.big}px;font-weight:${C.fw.title};letter-spacing:-.02em;line-height:1.2;color:var(--c-text);font-variant-numeric:tabular-nums}
   .stats span{display:block;font-size:${C.fs.sm}px;color:var(--c-text-muted);line-height:1.35}
   /* ── Phones and tablets, shared ── */
@@ -488,9 +492,9 @@ const makeSTYLE = (C) => `
     .md.has-sel .md-list-col{display:none}
     .md:not(.has-sel) .md-detail-col{display:none}
     .md-back{display:inline-flex}
-    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;padding:18px 0}
+    .stats:not(.three){grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;padding:18px 0}
     .stats > div{padding:0 18px}
-    .stats > div:nth-child(odd){border-left:none}
+    .stats:not(.three) > div:nth-child(odd){border-left:none}
     .stats b{font-size:28px}
   }
   /* ── Tooltip that sits beside its element (see <Tip>) ── */
@@ -609,7 +613,7 @@ const makeSTYLE = (C) => `
   .sc-table th.sc-name,.sc-table td.sc-name{position:sticky;left:0;z-index:1;background:${C.surface2};min-width:210px;max-width:260px;box-shadow:inset -.5px 0 0 ${C.border}}
   .sc-table th.sc-name{z-index:3}
   .sc-nm{display:block;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
-  .sc-own{width:auto;min-height:24px!important;padding:0 20px 0 6px;margin-left:-6px;font-size:13px;color:${C.textMuted};background-color:transparent;background-position:right 5px center;border-radius:8px;max-width:210px}
+  .sc-own{width:auto;field-sizing:content;min-height:24px!important;padding:0 20px 0 6px;margin-left:-6px;font-size:13px;color:${C.textMuted};background-color:transparent;background-position:right 5px center;border-radius:8px;max-width:210px}
   .sc-own:hover{background-color:${C.surface3}}
   .sc-table td.sc-cell{padding:2px 3px;text-align:right}
   .sc-input{width:84px;height:32px;min-height:32px!important;text-align:right;padding:2px 9px;font-variant-numeric:tabular-nums;background-color:transparent;border-radius:${C.radius.shade}px}
@@ -709,45 +713,48 @@ const makeSTYLE = (C) => `
   }
   /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
   .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
-  .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
-  .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
+  .tr-head{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+  .tr-hint{margin-left:auto;font-size:13px;color:var(--c-text-muted)}
   .tr-av{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--c-btn-bg);color:var(--c-text);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
   .tr-av.sm{width:26px;height:26px}
-  .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
-  .tr-name{display:block;font-weight:600;line-height:1.3}
-  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
+  .tr-person{display:flex;align-items:center;gap:12px;padding:4px 0;min-width:170px}
+  .tr-name{display:block;font-weight:600;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:13px!important;border-radius:4px}
   .tr-link:hover{text-decoration:underline}
   .tr-table .dt td{white-space:nowrap}
-  .tr-table .dt tr.tr-on td{background:var(--c-sel-bg)}
-  .tr-val{display:inline-flex;align-items:center;gap:8px}
-  .tr-sub{color:var(--c-text-muted);font-weight:400}
+  .tr-table .dt tr.tr-on td{background:var(--c-surface3)}
+  .tr-table .dt th{white-space:normal;height:auto;padding-top:10px;padding-bottom:10px;vertical-align:bottom}
+  .tr-val{display:inline-block;min-width:112px}
+  .tr-val b{font-weight:600}
+  .tr-bar{display:block;height:6px;border-radius:3px;background:var(--c-btn-bg);overflow:hidden;margin-top:6px}
+  .tr-bar i{display:block;height:100%;border-radius:3px}
+  .tr-sub{color:var(--c-text-muted);font-weight:400;font-size:13px}
   .tr-none{color:var(--c-text-muted)}
-  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;font-family:${C.fontUI}}
-  .tr-since{display:block;font-weight:400;line-height:1.2}
-  .tr-table .dt th{height:auto;padding-top:8px;padding-bottom:8px}
-  .tr-who{margin:16px 0 8px}
-  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
-  .tr-metric{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--c-border);min-height:40px}
+  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;margin-top:3px}
+  .tr-since{display:block;font-weight:400;line-height:1.2;font-size:${C.fs.xs}px}
+  .tr-who{margin:22px 0 10px}
+  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+  .tr-metric{display:flex;align-items:center;gap:14px;padding:10px 24px;border-bottom:.5px solid var(--c-border);min-height:52px}
   .tr-metric:last-child{border-bottom:none}
-  .tr-mname{flex:1;min-width:0;overflow-wrap:anywhere}
+  .tr-mname{flex:1;min-width:90px;overflow-wrap:anywhere}
   .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
-  .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
+  .tr-c{width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
   .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
-  .tr-c.m{border:1.5px solid var(--c-behind);color:var(--c-behind)}
+  .tr-c.m{background:var(--c-behind-bg);border-color:var(--c-behind);color:var(--c-behind)}
   .tr-c.b{border-style:dashed}
-  .tr-count{width:76px;text-align:right;flex-shrink:0}
-  .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
+  .tr-count{width:72px;text-align:right;flex-shrink:0;font-size:${C.fs.sm}px}
+  .tr-key{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--c-text-muted)}
   .tr-key .tr-c{margin-left:6px}
-  .tr-top{border-top:1px solid var(--c-border)}
-  @media(max-width:1100px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
+  .tr-top{border-top:.5px solid var(--c-border)}
+  @media(max-width:1500px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:768px){
     .tr-hint{margin-left:0}
-      .tr-metric{flex-wrap:wrap}
+    .tr-metric{flex-wrap:wrap;padding:10px 18px}
     .tr-mname{flex-basis:calc(100% - 100px)}
     .tr-strip{order:3;flex-wrap:wrap}
     .tr-table .dt thead{display:none}
-    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-border)}
-    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:4px 12px}
+    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:.5px solid var(--c-border)}
+    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:6px 18px}
     .tr-table .dt td[data-l]::before{content:attr(data-l);color:var(--c-text-muted);font-size:${C.fs.sm}px}
     .tr-table .tr-small{flex-basis:100%;text-align:right}
     .tr-link{min-height:44px!important}
@@ -6626,6 +6633,7 @@ function MeetingHistory({ company }) {
   const selected = meetings.find(m => m.id === selectedId) || meetings[0] || null;
   const rated = meetings.filter(m => Number(m.rating) > 0);
   const timed = meetings.filter(m => Number(m.totalMinutes) > 0);
+  const line = rated.slice(0, 20).reverse().map(m => ({ label: new Date(m.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }), value: Number(m.rating) }));
   const avgRating = rated.length ? (rated.reduce((a, m) => a + Number(m.rating), 0) / rated.length).toFixed(1) : null;
   const avgMinutes = timed.length ? Math.round(timed.reduce((a, m) => a + Number(m.totalMinutes), 0) / timed.length) : null;
   const ratingColor = (r) => r >= 8 ? C.greenFill : r >= 6 ? C.blue : C.behindFill;
@@ -6633,26 +6641,35 @@ function MeetingHistory({ company }) {
   const countFor = (id) => allMeetings.filter(m => m.huddleId === id).length;
 
   return (
-    <Layout title="Meeting History" subtitle={`${meetings.length} meeting${meetings.length !== 1 ? "s" : ""} on record`}>
-      <div>
-        <div className="panel" style={{ marginBottom: 12 }}>
-          <div className="strip">
-            <span><b>{meetings.length}</b>meeting{meetings.length !== 1 ? "s" : ""} on record</span>
-            <span><b>{avgRating ?? "—"}</b>average rating</span>
-            <span><b>{avgMinutes ?? "—"}</b>min average length</span>
-          </div>
-          {huddles.length > 1 && (
-            <div className="tabs" style={{ padding: "0 12px", borderTop: `1px solid ${C.border}`, borderBottom: "none" }} role="tablist">
-              <button role="tab" aria-selected={huddleFilter === "all"} className={`tab ${huddleFilter === "all" ? "active" : ""}`} onClick={() => setHuddleFilter("all")}>All huddles<span className="cnt">{allMeetings.length}</span></button>
-              {huddles.map(h => (
-                <button key={h.id} role="tab" aria-selected={huddleFilter === h.id} className={`tab ${huddleFilter === h.id ? "active" : ""}`} onClick={() => setHuddleFilter(h.id)}>{h.name}<span className="cnt">{countFor(h.id)}</span></button>
-              ))}
-            </div>
-          )}
+    <Layout title="Meeting History" subtitle={`${meetings.length} meeting${meetings.length !== 1 ? "s" : ""} on record`}
+      action={huddles.length > 1 && (
+        <div className="tabs" role="tablist" aria-label="Show meetings from">
+          <button role="tab" aria-selected={huddleFilter === "all"} className={`tab ${huddleFilter === "all" ? "active" : ""}`} onClick={() => setHuddleFilter("all")}>All huddles<span className="cnt">{allMeetings.length}</span></button>
+          {huddles.map(h => (
+            <button key={h.id} role="tab" aria-selected={huddleFilter === h.id} className={`tab ${huddleFilter === h.id ? "active" : ""}`} onClick={() => setHuddleFilter(h.id)}>{h.name}<span className="cnt">{countFor(h.id)}</span></button>
+          ))}
         </div>
+      )}>
+      <style>{rptChartCss()}</style>
+      <div className="stack">
+        {meetings.length > 0 && (
+          <div className="hist-top">
+            <div className="stats three" style={{ alignContent: "center" }}>
+              <div><b>{meetings.length}</b><span>meeting{meetings.length !== 1 ? "s" : ""} on record</span></div>
+              <div><b>{avgRating ?? "—"}</b><span>average rating</span></div>
+              <div><b>{avgMinutes ?? "—"}</b><span>min average length</span></div>
+            </div>
+            {line.length > 1 && (
+              <div className="card">
+                <div className="section-header" style={{ marginBottom: 0 }}><h3>Ratings</h3><span className="hint">Last <span className="num">{line.length}</span> rated meetings</span></div>
+                <RptLine height={130} title="Meeting ratings, one point per meeting (0–10)" points={line} />
+              </div>
+            )}
+          </div>
+        )}
 
         {meetings.length === 0 ? (
-          <div className="panel"><div className="panel-b" style={{ color: C.textMuted, fontSize: C.fs.sm }}>No meetings yet{huddleFilter !== "all" ? " for this huddle" : ""}. Run your first Weekly Huddle to see history here.</div></div>
+          <div className="card empty-state">No meetings yet{huddleFilter !== "all" ? " for this huddle" : ""}. Run your first Weekly Huddle to see history here.</div>
         ) : (
           <div className={`md ${mobileDetail ? "has-sel" : ""}`}>
             <div className="md-list-col panel md-list" role="listbox" aria-label="Meetings">
@@ -6660,9 +6677,7 @@ function MeetingHistory({ company }) {
                 const sel = selected && selected.id === m.id;
                 return (
                   <button key={m.id} role="option" aria-selected={sel} className={`md-row ${sel ? "sel" : ""}`} onClick={() => { setSelectedId(m.id); setMobileDetail(true); }}>
-                    <span className="num" style={{ minWidth: 92, fontWeight: 600 }}>{dateStr(new Date(m.date))}</span>
-                    <span style={{ flex: 1, minWidth: 0, color: C.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{huddleLabelOf(m)}</span>
-                    <span className="num" style={{ color: C.textMuted }}>{m.totalMinutes || "—"}m</span>
+                    <span style={{ flex: 1, minWidth: 0 }}><b className="num">{dateStr(new Date(m.date))}</b><span className="sub num">{huddleLabelOf(m)}, {m.totalMinutes || "—"} min</span></span>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, minWidth: 34, justifyContent: "flex-end" }}>
                       <span className="dot" style={{ background: ratingColor(m.rating) }} aria-hidden="true" />
                       <span className="num" style={{ fontWeight: 600 }}>{m.rating ?? "—"}</span>
@@ -6676,13 +6691,10 @@ function MeetingHistory({ company }) {
                 <div className="panel-h">
                   <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", minWidth: 0 }}>
                     <button className="btn-ghost md-back" onClick={() => setMobileDetail(false)}><Icon.arrowLeft /> Back</button>
-                    <span className="num" style={{ fontWeight: 600, fontSize: C.fs.md }}>{dateStr(new Date(selected.date))}</span>
-                    <span style={{ color: C.textMuted }}>{huddleLabelOf(selected)}</span>
-                    <span className="num" style={{ color: C.textMuted }}>{selected.totalMinutes || "—"} min</span>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                      <span className="dot" style={{ background: ratingColor(selected.rating) }} aria-hidden="true" />
-                      <span className="num" style={{ fontWeight: 600 }}>{selected.rating ?? "—"}</span><span style={{ color: C.textMuted }}>/ 10</span>
-                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 className="num">{dateStr(new Date(selected.date))}</h3>
+                      <span className="sub num">{huddleLabelOf(selected)} · {selected.totalMinutes || "—"} min · <span className="dot" style={{ background: ratingColor(selected.rating), width: 7, height: 7 }} aria-hidden="true" /> <b style={{ fontWeight: 600, color: C.text }}>{selected.rating ?? "—"}</b> / 10</span>
+                    </div>
                   </div>
                   {selected.recapText && (
                     <div style={{ display: "flex", gap: 8 }}>
@@ -6762,7 +6774,7 @@ function RecapView({ text }) {
           return block(title, (
             <div className="dt-wrap"><table className="dt" style={{ maxWidth: 900 }}>
               <thead><tr><th>Person</th><th>To-do</th><th className="r">Due</th><th className="shrink"></th></tr></thead>
-              <tbody>{rows.map((r, i) => <tr key={i}><td className="muted" style={{ whiteSpace: "nowrap" }}>{i === 0 || rows[i - 1].person !== r.person ? r.person : ""}</td><td>{r.title}{r.note && <div className="hd-note" style={{ marginTop: 0 }}>{r.note}</div>}</td><td className="r num" style={{ whiteSpace: "nowrap", color: r.tag.includes("OVERDUE") ? C.red : C.textMuted }}>{r.due || "—"}</td>
+              <tbody>{rows.map((r, i) => <tr key={i}><td className="muted" style={{ whiteSpace: "nowrap" }}>{i === 0 || rows[i - 1].person !== r.person ? r.person : ""}</td><td>{r.title}{r.note && <div className="hd-note" style={{ marginTop: 0 }}>{r.note}</div>}</td><td className="r num" style={{ whiteSpace: "nowrap", color: r.tag.includes("OVERDUE") ? C.behind : C.textMuted }}>{r.due || "—"}</td>
                 <td className="shrink">{r.tag.includes("OVERDUE") ? <span style={{ color: C.behind, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}><Icon.warning /> Overdue</span> : r.tag === "NEW" ? <span className="chip">New</span> : null}</td></tr>)}</tbody>
             </table></div>
           ), si);
@@ -7401,10 +7413,10 @@ const rptStatusWord = { good: "On target", warn: "Watch", bad: "Off target", non
 function RptTile({ label, value, status, sub, notTracked }) {
   return (
     <div className="rpt-tile">
-      <div className="rpt-tile-label">{label}</div>
       {notTracked ? <div className="rpt-tile-nt">Not tracked</div> : (
-        <div className="rpt-tile-row"><RptDot status={status} label={rptStatusWord[status]} /><span className="rpt-big num">{value}</span></div>
+        <div className="rpt-tile-row"><span className="rpt-big num">{value}</span>{status !== "none" && <RptDot status={status} label={rptStatusWord[status]} />}</div>
       )}
+      <div className="rpt-tile-label">{label}</div>
       {sub && <div className="rpt-tile-sub">{sub}</div>}
     </div>
   );
@@ -7416,7 +7428,7 @@ function RptTile({ label, value, status, sub, notTracked }) {
 // be measured ahead of time, so a fixed print width is used while printing
 // (the printed chart is then scaled to the printed widget's width).
 const RPT_PRINT_W = 318;
-function useRptWidth(fallback) {
+function useRptWidth(fallback, printW = RPT_PRINT_W) {
   const ref = useRef(null);
   const [w, setW] = useState(fallback);
   const [printing, setPrinting] = useState(false);
@@ -7437,7 +7449,7 @@ function useRptWidth(fallback) {
       window.removeEventListener("afterprint", after);
     };
   }, []);
-  return [ref, printing ? RPT_PRINT_W : w];
+  return [ref, printing ? printW : w];
 }
 // Short value with its unit for chart text: $130k, 38.5%, 25.
 const rptShortUnit = (v, unit) => {
@@ -7450,6 +7462,18 @@ const rptShortUnit = (v, unit) => {
 };
 
 // fmt = short label on the chart; tipFmt = full value in the hover tooltip.
+// Real width of a chart label in the app's own font, so labels never touch or get cut off.
+let rptCtx = null;
+const rptTextW = (t) => {
+  if (!rptCtx) rptCtx = document.createElement("canvas").getContext("2d");
+  rptCtx.font = `600 12px ${BASE_TOKENS.fontUI}`;
+  return rptCtx.measureText(String(t)).width * 1.04 + 3;
+};
+// A bar with rounded corners at its far end only.
+const rptBarPath = (x, y, w, h, down) => {
+  const r = Math.min(4, w / 2, h);
+  return down ? `M${x},${y}h${w}v${h - r}q0,${r} ${-r},${r}h${2 * r - w}q${-r},0 ${-r},${-r}z` : `M${x},${y + h}v${r - h}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z`;
+};
 function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, goalText }) {
   const [boxRef, W] = useRptWidth(480);
   const [hover, setHover] = useState(null);
@@ -7460,14 +7484,13 @@ function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, go
   let max = Math.max(...vals, goal != null ? goal : -Infinity, 0);
   const min = Math.min(...vals, 0);
   if (max === min) max = min + 1;
-  const n = data.length, H = height, top = 16, bottom = 22;
-  const CH = 6.2;                                  // ~width of one 10px mono character
-  const tw = (t) => String(t).length * CH + 2;
+  const n = data.length, H = height, top = 18, bottom = 24;
+  const tw = rptTextW;
   const left = Math.max(28, Math.ceil(Math.max(tw(short(max)), tw(short(Math.max(min, 0) === 0 ? 0 : min)))) + 8);
   const right = goal != null ? Math.ceil(tw(short(goal))) + 10 : 8; // goal value sits at the right end of its line
   const plotW = Math.max(40, W - left - right);
   const slot = plotW / n;
-  const bw = Math.max(2, Math.min(56, slot * (n > 20 ? 0.7 : 0.62)));
+  const bw = Math.max(2, Math.min(n <= 4 ? 56 : 26, slot * 0.72, slot - 2));
   const y = (v) => top + (H - top - bottom) * (1 - (v - min) / (max - min));
   const gy = goal != null ? y(goal) : null;
   const cx = (i) => left + slot * (i + 0.5);
@@ -7482,9 +7505,9 @@ function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, go
     if (!labelsOn || d.value == null) return null;
     const t = short(d.value);
     if (tw(t) > slot - 3) return null;
-    let base = Math.min(y(d.value), y(0)) - 4;          // text spans base-9 .. base+1
-    if (gy != null && gy > base - 12 && gy < base + 4) base = gy - 5;
-    if (base - 9 < 0) base = 9;
+    let base = Math.min(y(d.value), y(0)) - 4;          // text spans base-10 .. base+1
+    if (gy != null && gy > base - 14 && gy < base + 4) base = gy - 5;
+    if (base - 10 < 0) base = 10;
     return { t, base };
   });
   const tipOf = (d) => `${d.label}: ${d.value == null ? "no number" : full(d.value)}${d.status === "good" ? " · hit" : d.status === "bad" ? " · missed" : ""}`;
@@ -7499,29 +7522,29 @@ function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, go
         <text x={left - 6} y={y(0) + 4} textAnchor="end" className="rpt-ax">{short(Math.max(min, 0) === 0 ? 0 : min)}</text>
         {data.map((d, i) => {
           const x = cx(i) - bw / 2;
-          // Hit = accent blue, missed = neutral gray (3:1+ on the card in both
-          // themes). Only a missed week's value label is red. In print, missed
-          // bars also get a hatch so they read in black and white.
+          // Hit = bright blue, missed = pale blue, no number = an empty space. A missed
+          // week's value label is orange. In print, missed bars also get a hatch so
+          // they read in black and white.
           const miss = d.status === "bad";
           const fill = miss ? rptVar("chartMiss") : rptVar("blue");
           const by = d.value != null ? Math.min(y(d.value), y(0)) : 0;
           const bh = d.value != null ? Math.max(1, Math.abs(y(0) - y(d.value))) : 0;
           return (
             <g key={i}>
-              {d.value != null ? (
+              {d.value != null && (
                 <>
-                  <rect x={x} y={by} width={bw} height={bh} rx="2" fill={fill} fillOpacity={hover === i ? 0.8 : 1} />
-                  {miss && <rect className="rpt-hatch" x={x} y={by} width={bw} height={bh} rx="2" fill="url(#rpt-hatch)" />}
+                  <path d={rptBarPath(x, by, bw, bh, d.value < 0)} fill={fill} fillOpacity={hover === i ? 0.8 : 1} />
+                  {miss && <path className="rpt-hatch" d={rptBarPath(x, by, bw, bh, d.value < 0)} fill="url(#rpt-hatch)" />}
                   {labels[i] && <text x={cx(i)} y={labels[i].base} textAnchor="middle" className={`rpt-val ${miss ? "miss" : ""}`}>{labels[i].t}</text>}
                 </>
-              ) : <text x={cx(i)} y={y(0) - 4} textAnchor="middle" className="rpt-ax">–</text>}
+              )}
               {i % xEvery === 0 && <text x={cx(i)} y={H - 6} textAnchor="middle" className="rpt-ax">{d.label}</text>}
             </g>
           );
         })}
         {goal != null && (
           <g>
-            <line className="rpt-goal-line" x1={left} x2={left + plotW} y1={gy} y2={gy} stroke={rptVar("textMuted")} strokeWidth="1.5" strokeDasharray="4 3" />
+            <line className="rpt-goal-line" x1={left} x2={left + plotW} y1={gy} y2={gy} stroke={rptVar("textMuted")} strokeWidth="1.2" strokeDasharray="3 4" />
             <text x={left + plotW + 5} y={gy + 3.5} textAnchor="start" className="rpt-ax rpt-goal">{short(goal)}<title>{`Goal ${goalText || full(goal)}`}</title></text>
           </g>
         )}
@@ -7539,38 +7562,41 @@ function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, go
 }
 
 // One point per meeting, rating scale 0–10.
-function RptLine({ points, title }) {
+function RptLine({ points, title, height = 170 }) {
+  const [boxRef, W] = useRptWidth(560, 680);
   if (!points.length) return <RptNote>No rated meetings in this period.</RptNote>;
-  const n = points.length, left = 30, right = 14, top = 16, bottom = 24, step = n > 1 ? Math.max(28, Math.min(70, 560 / (n - 1))) : 0;
-  const W = left + right + (n - 1) * step + 10, H = 170;
+  const n = points.length, left = 40, right = 22, top = 20, bottom = 26, H = height;
+  const step = n > 1 ? Math.min(90, (W - left - right) / (n - 1)) : 0;
   const x = (i) => left + 5 + i * step;
   const y = (v) => top + (H - top - bottom) * (1 - v / 10);
-  const xEvery = Math.ceil(n / 10);
+  const wide = Math.max(...points.map(p => rptTextW(p.label))) + 10;
+  const xEvery = Math.max(1, Math.ceil(wide / (step || wide)));
+  const valFits = step >= rptTextW("10.0");
   return (
-    <svg className="rpt-chart" viewBox={`0 0 ${Math.max(W, 360)} ${H}`} width="100%" style={{ maxWidth: Math.max(W, 360) * 1.25 }} role="img" aria-label={title}>
+    <div ref={boxRef}><svg className="rpt-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={title}>
       <title>{title}</title>
       {[0, 5, 10].map(v => (
-        <g key={v}><line x1={left} x2={Math.max(W, 360) - 4} y1={y(v)} y2={y(v)} stroke={rptVar("border")} strokeWidth="1" />
+        <g key={v}><line x1={left} x2={W - 4} y1={y(v)} y2={y(v)} stroke={rptVar("border")} strokeWidth="1" />
           <text x={left - 6} y={y(v) + 4} textAnchor="end" className="rpt-ax">{v}</text></g>
       ))}
       {n > 1 && <polyline fill="none" stroke={rptVar("blue")} strokeWidth="2" points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")} />}
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.value)} r="4" fill={rptVar("blue")} stroke={rptVar("surface2")} strokeWidth="2"><title>{`${p.label}: ${p.value}/10`}</title></circle>
-          {n <= 16 && <text x={x(i)} y={y(p.value) - 8} textAnchor="middle" className="rpt-val">{p.value}</text>}
+          <circle cx={x(i)} cy={y(p.value)} r={step && step < 12 ? 2.5 : 4.5} fill={rptVar("blue")} stroke={rptVar("surface2")} strokeWidth="2"><title>{`${p.label}: ${p.value}/10`}</title></circle>
+          {(valFits || n === 1) && <text x={x(i)} y={y(p.value) - 8} textAnchor="middle" className="rpt-val">{p.value}</text>}
           {i % xEvery === 0 && <text x={x(i)} y={H - 6} textAnchor="middle" className="rpt-ax">{p.label}</text>}
         </g>
       ))}
-    </svg>
+    </svg></div>
   );
 }
 
-function RptSection({ id, title, children, sub }) {
+// `bare`: the section's pieces are cards of their own, so only its heading sits on the page.
+function RptSection({ id, title, children, sub, bare }) {
+  const head = <><h2 id={id + "-h"} className="rpt-h2">{title}</h2>{sub && <div className="rpt-sub">{sub}</div>}</>;
   return (
-    <section className="rpt-section" id={id} aria-labelledby={id + "-h"}>
-      <h2 id={id + "-h"} className="rpt-h2">{title}</h2>
-      {sub && <div className="rpt-sub">{sub}</div>}
-      {children}
+    <section className={`rpt-section ${bare ? "rpt-bare" : ""}`} id={id} aria-labelledby={id + "-h"}>
+      {bare ? <>{head}{children}</> : <div className="rpt-box">{head}{children}</div>}
     </section>
   );
 }
@@ -7587,7 +7613,7 @@ function RptSummary({ r }) {
         <RptTile label="Average meeting rating" notTracked={hu.rated === 0} value={rptNum1(hu.avgRating)} status={hu.avgRating == null ? "none" : hu.avgRating >= 8 ? "good" : hu.avgRating >= 6 ? "warn" : "bad"} sub={hu.rated ? `${hu.rated} rated meeting${hu.rated === 1 ? "" : "s"}` : null} />
         <RptTile label="Issues solved" notTracked={!is.tracked} value={is.resolved} status="none" sub={is.tracked && is.resolvedWithDate < is.resolvedUpToEnd ? "Partial — see Issues" : null} />
       </div>
-      <div className="rpt-foot">Dots: green = 80%+ (rating 8+), blue = 50–79% (rating 6–7.9), orange = below that. Gray = a count with no target.</div>
+      <div className="rpt-foot">Dots: green = 80%+ (rating 8+), blue = 50–79% (rating 6–7.9), orange = below that. No dot = a count with no target.</div>
     </RptSection>
   );
 }
@@ -7606,18 +7632,18 @@ function RptGoals({ r }) {
   if (!sc.goals || !sc.goals.length) return null;
   const label = isYear ? "Year" : "Quarter";
   return (
-    <div className="rpt-keep" style={{ marginBottom: 12 }}>
-      <h3 className="rpt-h3" style={{ marginTop: 4 }}>{label} goal tracking</h3>
+    <div className="rpt-box rpt-keep">
+      <h3 className="rpt-h3" style={{ marginTop: 0 }}>{label} goal tracking</h3>
       <div className="rpt-scroll">
         <table className="rpt-table rpt-goal-table">
-          <thead><tr><th>Measurable</th><th>Owner</th><th>Calc</th><th className="r">{label} goal</th><th className="r">So far</th><th className="r">% of goal</th><th className="r">Should be by now</th><th>Status</th>
+          <thead><tr><th>Measurable</th><th>Calc</th><th className="r">{label} goal</th><th className="r">So far</th><th className="r">% of goal</th><th className="r">Should be by now</th><th>Status</th>
             {isYear && [1, 2, 3, 4].map(n => <th key={n}>Q{n}</th>)}</tr></thead>
           <tbody>{sc.goals.map(({ m, owner, track: g, byQ }) => (
             <tr key={m.id}>
-              <td>{m.name}</td><td>{owner}</td><td>{RPT_CALC[g.rollup] || "Sum"}</td>
+              <td><b>{m.name}</b><span className="rpt-muted">{owner}</span></td><td>{RPT_CALC[g.rollup] || "Sum"}</td>
               <td className="r num">{g.goal == null ? "—" : `${g.rollup === "sum" ? "" : (RPT_OPS[m.operator || "gte"] + " ")}${rptUnitVal(g.goal, m.unit)}`}{g.auto && g.goal != null && <span className="rpt-muted"> *</span>}</td>
               <td className="r num">{g.actual == null ? "—" : rptUnitVal(g.actual, m.unit)}</td>
-              <td className="r num">{g.pct == null ? "—" : rptPctText(g.pct)}</td>
+              <td className="r num">{g.pct == null ? "—" : <>{rptPctText(g.pct)}<span className="rpt-pbar" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, g.pct * 100))}%`, background: rptVar(g.good ? "greenFill" : "behindFill") }} /></span></>}</td>
               <td className="r num">{g.expected == null || g.complete ? "—" : `${g.lower ? "≤ " : ""}${rptUnitVal(g.expected, m.unit)}`}</td>
               <td>{g.empty ? <span className="rpt-muted">No numbers</span> : g.noGoal ? <span className="rpt-muted">No goal</span> : <span style={{ color: rptVar(g.good ? "green" : "behind"), fontWeight: 600 }}>{goalStatusWord(g)}</span>}</td>
               {isYear && byQ.map((qg, i) => <td key={i}><RptGoalCell g={qg} unit={m.unit} /></td>)}
@@ -7639,14 +7665,14 @@ function RptScorecard({ r }) {
   sc.rows.forEach(row => { (owners[row.owner] = owners[row.owner] || []).push(row); });
   const ownerNames = Object.keys(owners).sort((a, b) => a === "Unassigned" ? 1 : b === "Unassigned" ? -1 : a.localeCompare(b));
   return (
-    <RptSection id="rpt-scorecard" title="Scorecard" sub={`${sc.weeks.length} week${sc.weeks.length === 1 ? "" : "s"} in this period${sc.weeks.length ? ` (W${rptWeekNum(sc.weeks[0])}–W${rptWeekNum(sc.weeks[sc.weeks.length - 1])})` : ""}`}>
+    <RptSection bare id="rpt-scorecard" title="Scorecard" sub={`${sc.weeks.length} week${sc.weeks.length === 1 ? "" : "s"} in this period${sc.weeks.length ? ` (W${rptWeekNum(sc.weeks[0])}–W${rptWeekNum(sc.weeks[sc.weeks.length - 1])})` : ""}`}>
       {sc.weeks.length > 0 && <RptGoals r={r} />}
       {sc.rows.length > 0 && sc.weeks.length > 0 && (
         <div className="rpt-legend rpt-legend-top">
           <span><i style={{ background: rptVar("blue") }} /> Hit goal</span>
           <span><i className="rpt-miss-key" style={{ background: rptVar("chartMiss") }} /> Missed</span>
           <span><i className="rpt-dash" /> Goal</span>
-          <span>– = no number</span>
+          <span><i className="rpt-gap" /> Blank = no number</span>
           <span className="rpt-noprint">Hover a bar to see its value.</span>
         </div>
       )}
@@ -7655,8 +7681,9 @@ function RptScorecard({ r }) {
           {ownerNames.flatMap(owner => owners[owner]).map(row => (
             <div key={row.m.id} className="rpt-card rpt-keep">
               <div className="rpt-card-head">
-                <div className="rpt-card-title"><span className="rpt-strong">{row.m.name || "(unnamed)"}</span> <span className="rpt-muted">· {row.owner}</span></div>
-                <div className="rpt-muted rpt-card-goal">Goal <span className="num">{row.goal}</span></div>
+                <div className="rpt-card-title"><b>{row.m.name || "(unnamed)"}</b><span>{row.owner} · Goal <span className="num">{row.goal}</span></span></div>
+                {(() => { const g = (sc.goals.find(x => x.m.id === row.m.id) || {}).track; return g && g.actual != null && (
+                  <div className="rpt-card-num"><b className="num" style={{ color: g.noGoal ? undefined : rptVar(g.good ? "green" : "behind") }}>{rptUnitVal(g.actual, row.m.unit)}</b>{(RPT_CALC[g.rollup] || "Sum").toLowerCase()} so far</div>); })()}
               </div>
               {row.entered === 0 ? <RptNote>No numbers entered for this period.</RptNote> : (<>
                 <div className="rpt-stats rpt-stats-compact">
@@ -7720,9 +7747,9 @@ function RptSplitBar({ parts, title }) {
   let x = 0;
   return (
     <div className="rpt-keep">
-      <svg className="rpt-chart" viewBox="0 0 300 18" width="100%" height="18" style={{ height: 18 }} preserveAspectRatio="none" role="img" aria-label={title}>
+      <svg className="rpt-chart" viewBox="0 0 300 10" width="100%" height="10" style={{ height: 10, borderRadius: 5, overflow: "hidden" }} preserveAspectRatio="none" role="img" aria-label={title}>
         <title>{title}</title>
-        {parts.map((p, i) => { const w = 300 * p.value / total; const el = w > 0 ? <rect key={i} x={x} y="0" width={Math.max(0, w - (i < parts.length - 1 ? 2 : 0))} height="18" rx="2" fill={p.color}><title>{`${p.label}: ${p.value}`}</title></rect> : null; x += w; return el; })}
+        {parts.map((p, i) => { const w = 300 * p.value / total; const el = w > 0 ? <rect key={i} x={x} y="0" width={Math.max(0, w - (i < parts.length - 1 ? 2 : 0))} height="10" fill={p.color}><title>{`${p.label}: ${p.value}`}</title></rect> : null; x += w; return el; })}
       </svg>
       <div className="rpt-legend">{parts.map(p => <span key={p.label}><i style={{ background: p.color }} />{p.label} <b className="num" style={{ color: rptVar("text") }}>{p.value}</b></span>)}</div>
     </div>
@@ -7768,27 +7795,28 @@ function RptTasks({ r }) {
   );
 }
 
-const RPT_AGE_OPACITY = [0.35, 0.55, 0.78, 1];
+const RPT_AGE = ["chartMiss", "chartAge2", "blue", "chartOld"];   // newest to oldest
 function RptAging({ aging }) {
+  const [boxRef, boxW] = useRptWidth(520, 520);
   if (!aging.rows.length) return <RptNote>No open to-dos right now.</RptNote>;
   const max = Math.max(...aging.rows.map(o => o.counts.reduce((a, b) => a + b, 0)));
-  const rowH = 22, left = 110, W = 420, H = aging.rows.length * (rowH + 6) + 4;
+  const rowH = 24, left = 124, W = Math.min(560, boxW), H = aging.rows.length * (rowH + 6) + 4;
   return (
-    <div className="rpt-keep">
-      <svg className="rpt-chart" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: 520 }} role="img" aria-label="Open to-dos by owner and age">
+    <div className="rpt-keep" ref={boxRef}>
+      <svg className="rpt-chart" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ maxWidth: W }} role="img" aria-label="Open to-dos by owner and age">
         <title>Open to-dos by owner and age</title>
         {aging.rows.map((o, i) => {
           const y = 2 + i * (rowH + 6); let x = left; const total = o.counts.reduce((a, b) => a + b, 0);
           return (
             <g key={o.owner}>
               <text x={left - 8} y={y + 15} textAnchor="end" className="rpt-lbl">{o.owner.length > 16 ? o.owner.slice(0, 15) + "…" : o.owner}</text>
-              {o.counts.map((c, b) => { const w = (W - left - 30) * c / max; const el = c ? <rect key={b} x={x} y={y} width={Math.max(0, w - 2)} height={rowH} rx="2" fill={rptVar("blue")} fillOpacity={RPT_AGE_OPACITY[b]}><title>{`${o.owner}, ${aging.buckets[b]}: ${c}`}</title></rect> : null; x += w; return el; })}
+              {o.counts.map((c, b) => { const w = (W - left - 30) * c / max; const el = c ? <rect key={b} x={x} y={y} width={Math.max(0, w - 2)} height={rowH} rx="4" fill={rptVar(RPT_AGE[b])}><title>{`${o.owner}, ${aging.buckets[b]}: ${c}`}</title></rect> : null; x += w; return el; })}
               <text x={x + 4} y={y + 15} className="rpt-val">{total}</text>
             </g>
           );
         })}
       </svg>
-      <div className="rpt-legend">{aging.buckets.map((b, i) => <span key={b}><i style={{ background: rptVar("blue"), opacity: RPT_AGE_OPACITY[i] }} />{b}</span>)}</div>
+      <div className="rpt-legend">{aging.buckets.map((b, i) => <span key={b}><i style={{ background: rptVar(RPT_AGE[i]) }} />{b}</span>)}</div>
       <div className="rpt-scroll">
         <table className="rpt-table">
           <thead><tr><th>Owner</th>{aging.buckets.map(b => <th key={b} className="r">{b}</th>)}<th className="r">Total</th></tr></thead>
@@ -7965,7 +7993,7 @@ function TeamResults({ views, heading = "How each person did" }) {
   const cell = (r, col) => (
     <>
       {r.pct == null ? <span className="tr-none">None</span> : (
-        <span className="tr-val"><span className="rpt-dot" role="img" aria-label={TEAM_WORD[r.status]} style={{ background: rptVar(RPT_STATUS[r.status]) }} /><b className="num">{r.pct}%</b><span className="num tr-sub">{r.n} of {r.d}</span></span>
+        <span className="tr-val"><b className="num">{r.pct}%</b> <span className="num tr-sub">{r.n} of {r.d}</span><span className="tr-bar" role="img" aria-label={TEAM_WORD[r.status]}><i style={{ width: `${Math.min(100, r.pct)}%`, background: rptVar(RPT_STATUS[r.status]) }} /></span></span>
       )}
       {col === "metrics" && r.blank > 0 && <span className="tr-small"><span className="num">{r.blank}</span> blank</span>}
       {col === "todos" && r.noDate > 0 && <span className="tr-small"><span className="num">{r.noDate}</span> done, no date saved</span>}
@@ -8050,7 +8078,7 @@ function rptTeam(company, period) {
 }
 function RptTeam({ team, period }) {
   return (
-    <RptSection id="rpt-team" title="Team results">
+    <RptSection bare id="rpt-team" title="Team results">
       {!team ? <RptNote>No results for this period yet.</RptNote> : <TeamResults views={[{ key: "p", label: period.label, team }]} />}
     </RptSection>
   );
@@ -8082,17 +8110,17 @@ function RptYear({ r, company }) {
   const yr = React.useMemo(() => rptYearRows(company, r.period.year, r), [company, r]);
   const charts = yr.rows.filter(row => ["Scorecard weeks on target", "Quarterly tasks done", "To-dos completed", "Huddles held", "Average meeting rating", "Issues solved"].includes(row.label));
   return (
-    <RptSection id="rpt-year" title="Year view" sub={`${r.period.year}, quarter by quarter`}>
-      <div className="rpt-scroll rpt-keep">
+    <RptSection bare id="rpt-year" title="Year view" sub={`${r.period.year}, quarter by quarter`}>
+      <div className="rpt-box rpt-keep"><div className="rpt-scroll">
         <table className="rpt-table">
           <thead><tr><th>Measure</th>{[1, 2, 3, 4].map(q => <th key={q} className="r">Q{q}</th>)}<th className="r">Year</th></tr></thead>
           <tbody>{yr.rows.map(row => <tr key={row.label}><td>{row.label}</td>{row.values.map((val, i) => <td key={i} className="r num">{rptYearFmt(row, val)}</td>)}<td className="r num rpt-strong">{rptYearFmt(row, row.total)}</td></tr>)}</tbody>
         </table>
-      </div>
+      </div></div>
       <div className="rpt-ygrid">
         {charts.map(row => (
-          <div key={row.label} className="rpt-keep">
-            <h3 className="rpt-h3">{row.label}</h3>
+          <div key={row.label} className="rpt-card rpt-keep">
+            <div className="rpt-card-head"><div className="rpt-card-title"><b>{row.label}</b></div><div className="rpt-card-num"><b className="num" style={{ color: rptVar("text") }}>{rptYearFmt(row, row.total)}</b>{r.period.year}</div></div>
             {row.values.every(x => x == null) ? <RptNote>No data for this year.</RptNote> : (
               <RptBars title={`${row.label} by quarter`} height={160} showValues unit={row.pct ? "%" : ""}
                 data={row.values.map((val, i) => ({ label: `Q${i + 1}`, value: val == null ? null : row.pct ? Math.round(val * 100) : row.dec ? Math.round(val * 10) / 10 : val, status: null }))} />
@@ -8219,74 +8247,88 @@ function rptWorkbook(XLSX, company, r, companyName) {
   return wb;
 }
 
-const rptCss = () => `
-  .rpt-root{color:var(--c-text);font-family:var(--font-ui)}
-  .rpt-root .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-  .rpt-picker{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
-  .rpt-picker label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--c-text-muted)}
-  .rpt-picker select{width:auto;min-width:130px}
-  .rpt-period{font-size:13px;color:var(--c-text-muted);margin-bottom:16px}
-  .rpt-section{background:var(--c-surface2);border-radius:var(--radius-card);padding:16px;margin-bottom:16px}
-  .rpt-h2{font-size:17px;font-weight:600;margin:0 0 4px;color:var(--c-text)}
-  .rpt-h3{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--c-text)}
-  .rpt-sub{font-size:13px;color:var(--c-text-muted);margin-bottom:12px}
+const rptChartCss = () => `
+  .rpt-root{color:var(--c-text)}
+  .rpt-period{font-size:14px;color:var(--c-text-muted);margin:-8px 0 18px}
+  .rpt-section{margin-bottom:22px;min-width:0}
+  .rpt-box,.rpt-card{background:var(--c-surface2);border-radius:var(--radius-card);padding:22px 24px;min-width:0}
+  .rpt-h2{font-size:20px;font-weight:650;letter-spacing:-.015em;margin:0 0 6px;color:var(--c-text)}
+  .rpt-bare > .rpt-h2,.rpt-bare > .rpt-sub{padding:0 6px}
+  .rpt-h3{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:22px 0 8px;color:var(--c-text)}
+  .rpt-sub{font-size:14px;color:var(--c-text-muted);margin-bottom:12px}
   .rpt-muted{color:var(--c-text-muted)}
   .rpt-strong{font-weight:600}
-  .rpt-note{font-size:13px;color:var(--c-text-muted);background:var(--c-surface3);border:1px solid var(--c-border);border-radius:4px;padding:8px 12px;margin:8px 0}
-  .rpt-foot{font-size:12px;color:var(--c-text-dim);margin-top:12px}
-  .rpt-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-  .rpt-tile{border:1px solid var(--c-border);border-radius:4px;padding:12px;background:var(--c-surface2);min-width:0}
-  .rpt-tile-label{font-size:12px;font-weight:600;color:var(--c-text-muted);margin-bottom:8px}
-  .rpt-tile-row{display:flex;align-items:center;gap:8px}
-  .rpt-big{font-size:28px;font-weight:600;line-height:1.1;color:var(--c-text)}
-  .rpt-tile-nt{font-size:15px;font-weight:600;color:var(--c-text-dim);line-height:31px}
-  .rpt-tile-sub{font-size:12px;color:var(--c-text-muted);margin-top:6px}
+  .rpt-note{font-size:14px;color:var(--c-text-muted);background:var(--c-surface3);border-radius:12px;padding:10px 14px;margin:10px 0}
+  .rpt-foot{font-size:13px;color:var(--c-text-muted);margin-top:14px;line-height:1.45}
+  .rpt-bare > .rpt-foot{padding:0 24px}
+  .rpt-bare > .rpt-note{background:var(--c-surface2)}
+  .rpt-bare .tr-head,.rpt-bare .tr-who{padding:0 6px}
+  .rpt-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 28px;margin-top:10px}
+  .rpt-tile{min-width:0}
+  .rpt-tile-label{font-size:15px;font-weight:600;margin-top:3px}
+  .rpt-tile-row{display:flex;align-items:center;gap:10px}
+  .rpt-big{font-size:32px;font-weight:650;letter-spacing:-.02em;line-height:1.15;color:var(--c-text)}
+  .rpt-tile-nt{font-size:17px;font-weight:600;color:var(--c-text-dim);line-height:37px}
+  .rpt-tile-sub{font-size:13px;color:var(--c-text-muted);margin-top:1px}
   .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
-  .rpt-card{border:1px solid var(--c-border);border-radius:4px;padding:12px;margin-bottom:12px;background:var(--c-surface2)}
-  .rpt-row-between{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-  .rpt-stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin:8px 0;color:var(--c-text)}
+  .rpt-stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px 0;color:var(--c-text)}
   .rpt-stats b{font-weight:600}
   .rpt-chart{display:block;height:auto;margin-top:4px;overflow:visible}
-  .rpt-chart .rpt-ax{font-family:var(--font-mono);font-size:10px;fill:var(--c-text-muted)}
-  .rpt-chart .rpt-val{font-family:var(--font-mono);font-size:10px;fill:var(--c-text);paint-order:stroke;stroke:var(--c-surface2);stroke-width:3px;stroke-linejoin:round}
-  .rpt-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
-  .rpt-mgrid .rpt-card{margin:0;min-width:0}
+  .rpt-chart text{font-family:var(--font-ui);font-size:12px;font-variant-numeric:tabular-nums}
+  .rpt-chart .rpt-ax{fill:var(--c-text-muted)}
+  .rpt-chart .rpt-val{fill:var(--c-text);paint-order:stroke;stroke:var(--c-surface2);stroke-width:3px;stroke-linejoin:round}
+  .rpt-chart .rpt-lbl{fill:var(--c-text)}
+  .rpt-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:8px}
   @media(min-width:1800px){.rpt-mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:768px){.rpt-mgrid{grid-template-columns:minmax(0,1fr)}}
-  .rpt-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-  .rpt-card-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .rpt-card-goal{white-space:nowrap;flex-shrink:0}
-  .rpt-stats-compact{gap:2px 14px;font-size:12px;margin:6px 0 2px}
+  @media(max-width:1100px){.rpt-mgrid{grid-template-columns:minmax(0,1fr)}}
+  .rpt-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+  .rpt-card-title{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+  .rpt-card-title b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em}
+  .rpt-card-title span{font-size:13px;color:var(--c-text-muted)}
+  .rpt-card-num{text-align:right;flex-shrink:0;font-size:13px;color:var(--c-text-muted);line-height:1.35}
+  .rpt-card-num b{display:block;font-size:20px;font-weight:650;letter-spacing:-.015em}
+  .rpt-stats-compact{gap:2px 14px;font-size:13px;margin:4px 0}
   .rpt-stats-compact > span{white-space:nowrap}
-  .rpt-legend-top{margin:0 0 4px}
+  .rpt-legend-top{margin:20px 6px 8px!important}
   .rpt-chart-box{position:relative;width:100%;min-width:0}
-  .rpt-chart-box .rpt-chart{margin-top:4px}
   .rpt-chart .rpt-hit{cursor:default}
-  .rpt-tip{position:absolute;transform:translate(-50%,calc(-100% - 6px));background:var(--c-text);color:var(--c-surface2);font-size:12px;line-height:1.3;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:5;font-family:var(--font-mono)}
+  .rpt-tip{position:absolute;transform:translate(-50%,calc(-100% - 6px));background:var(--c-text);color:var(--c-surface2);font-size:13px;line-height:1.3;padding:5px 10px;border-radius:10px;white-space:nowrap;pointer-events:none;z-index:5}
   .rpt-chart .rpt-goal{fill:var(--c-text-muted);font-weight:600}
   .rpt-chart .rpt-val.miss{fill:var(--c-behind)}
   .rpt-chart .rpt-hatch{display:none}
-  .rpt-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--c-text-muted);margin-top:4px}
-  .rpt-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-  .rpt-legend i.rpt-dash{width:14px;height:0;border-top:2px dashed var(--c-text-muted);border-radius:0;vertical-align:3px}
+  .rpt-legend{display:flex;flex-wrap:wrap;gap:5px 16px;font-size:13px;color:var(--c-text-muted);margin-top:8px}
+  .rpt-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .rpt-legend i.rpt-dash{width:15px;height:0;border-top:1.5px dashed var(--c-text-muted);border-radius:0;vertical-align:3px}
+  .rpt-legend i.rpt-gap{border:1px dashed var(--c-text-muted)}
   .rpt-scroll{overflow-x:auto;max-width:100%}
-  .rpt-table{width:100%;border-collapse:collapse;font-size:13px}
-  .rpt-table th{text-align:left;font-size:12px;font-weight:600;color:var(--c-text-muted);border-bottom:2px solid var(--c-border);padding:6px 8px;white-space:nowrap}
-  .rpt-table td{border-bottom:1px solid var(--c-border);padding:6px 8px;color:var(--c-text);vertical-align:top}
+  .rpt-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .rpt-table th{text-align:left;font-size:13px;font-weight:500;color:var(--c-text-muted);border-bottom:.5px solid var(--c-border);padding:9px 10px;white-space:nowrap}
+  .rpt-table td{border-bottom:.5px solid var(--c-border);padding:10px;color:var(--c-text);vertical-align:middle}
+  .rpt-table th:first-child,.rpt-table td:first-child{padding-left:0}
+  .rpt-table th:last-child,.rpt-table td:last-child{padding-right:0}
+  .rpt-table tr:last-child td{border-bottom:none}
   .rpt-table .r{text-align:right}
   .rpt-goal-table td{white-space:nowrap}
-  .rpt-goal-table td:first-child{white-space:normal;min-width:140px}
-  .rpt-table tr.rpt-total td{font-weight:600;border-top:2px solid var(--c-border)}
+  .rpt-goal-table td:first-child{white-space:normal;min-width:170px}
+  .rpt-goal-table td:first-child b{display:block;font-weight:600;overflow-wrap:anywhere}
+  .rpt-pbar{display:block;height:6px;width:92px;border-radius:3px;background:var(--c-btn-bg);overflow:hidden;margin:4px 0 0 auto}
+  .rpt-pbar i{display:block;height:100%;border-radius:3px}
+  .rpt-table tr.rpt-total td{font-weight:600}
+  .rpt-table tr.rpt-total td.rpt-muted{font-weight:400;color:var(--c-text-muted)}
   .rpt-group{margin-bottom:8px}
-  .rpt-ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 20px}
-  .rpt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:8px}
-  .rpt-chart .rpt-lbl{font-family:var(--font-ui);font-size:11px;fill:var(--c-text)}
-  @media(max-width:1024px){.rpt-two{grid-template-columns:minmax(0,1fr)}}
+  .rpt-ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px;margin-top:18px}
+  .rpt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 36px;margin-top:12px}
+  @media(max-width:1100px){.rpt-two{grid-template-columns:minmax(0,1fr)}}
   .rpt-print-footer{display:none}
   .rpt-print-head{display:none}
+  @media(max-width:768px){.rpt-big{font-size:26px}.rpt-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.rpt-box,.rpt-card{padding:18px}.rpt-bare > .rpt-foot{padding:0 18px}}
+`;
+// The Reports page adds its printing rules to the shared chart styles.
+const rptCss = () => rptChartCss() + `
   @media print{
     @page{margin:14mm 12mm 18mm}
-    html,body{background:#fff!important}
+    html,body{background:#fff!important;color-scheme:light!important}
+    #root > div{background:#fff!important}
     .vast-rail,.tabbar,.rpt-noprint{display:none!important}
     .page:has(> .page-body > .rpt-root){margin:0!important;background:#fff!important;min-height:0!important;padding:0!important}
     .page:has(> .page-body > .rpt-root) > .page-header{display:none!important}
@@ -8295,7 +8337,22 @@ const rptCss = () => `
     .rpt-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .rpt-print-head{display:block;margin-bottom:8px}
     .rpt-print-head .rpt-ph-title{font-size:18px;font-weight:600}
-    .rpt-section{break-before:page;border:none;padding:0;margin:0 0 12px;background:#fff}
+    .rpt-section{break-before:page;padding:0;margin:0 0 12px}
+    .rpt-box,.rpt-card,.rpt-root .panel{padding:0;border-radius:0;background:#fff}
+    .rpt-mgrid .rpt-card,.rpt-ygrid .rpt-card{padding:10px 12px;border:1px solid #DDDDE2;border-radius:10px}
+    .rpt-root,.rpt-table{font-size:12px}
+    .rpt-table th,.rpt-table td{padding:5px 6px}
+    .rpt-goal-table{font-size:10.5px}
+    .rpt-goal-table th,.rpt-goal-table td{white-space:normal;padding:5px 4px}
+    .rpt-goal-table td:first-child{min-width:92px}
+    .rpt-goal-table td:nth-child(n+8),.rpt-goal-table td:nth-child(n+8) *{white-space:normal!important}
+    .rpt-pbar{width:44px!important}
+    .rpt-root .tr-link{display:none}
+    .rpt-root .panel-h{break-after:avoid}
+    .rpt-root .tr-table .dt th,.rpt-root .tr-table .dt td{padding-left:6px;padding-right:6px}
+    .rpt-pbar{width:60px}
+    .rpt-root .tr-detail{grid-template-columns:minmax(0,1fr)}
+    .rpt-root .dt-wrap{overflow:visible}
     #rpt-summary{break-before:auto}
     .rpt-keep,.rpt-card,.rpt-tile,.rpt-table tr,.rpt-chart,.rpt-note{break-inside:avoid}
     .rpt-h2,.rpt-h3{break-after:avoid}
@@ -8305,9 +8362,8 @@ const rptCss = () => `
     .rpt-tip{display:none!important}
     .rpt-chart .rpt-hatch{display:inline}
     .rpt-legend i.rpt-miss-key{background-image:repeating-linear-gradient(45deg,transparent 0 2px,#fff 2px 3.5px)!important}
-    .rpt-print-footer{display:flex;justify-content:space-between;gap:12px;position:fixed;bottom:0;left:0;right:0;font-size:10px;color:#5B6475;border-top:1px solid #E4E7EC;padding-top:4px;background:#fff}
+    .rpt-print-footer{display:flex;justify-content:space-between;gap:12px;position:fixed;bottom:0;left:0;right:0;font-size:12px;color:#5F5F66;border-top:1px solid #DDDDE2;padding-top:4px;background:#fff}
   }
-  @media(max-width:768px){.rpt-big{font-size:24px}.rpt-section{padding:12px}.rpt-picker select{min-width:0;flex:1}.rpt-picker label{flex:1}}
 `;
 
 function Reports({ company, session }) {
@@ -8335,11 +8391,18 @@ function Reports({ company, session }) {
       setExportError((e && e.message) || "Excel export failed. Please try again.");
     } finally { setExporting(false); }
   };
+  // Year, period, print and Excel sit at the top of the page.
   const actions = (
-    <div className="rpt-noprint" style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
-      <button className="btn-secondary" onClick={() => window.print()}>Print / Save as PDF</button>
+    <>
+      <select className="glass rpt-noprint" value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Report year">
+        {years.map(y => <option key={y} value={y}>{y}</option>)}
+      </select>
+      <div className="tabs rpt-noprint" role="group" aria-label="Report period">
+        {[1, 2, 3, 4, 0].map(n => <button key={n} className={`tab ${q === n ? "active" : ""}`} aria-pressed={q === n} onClick={() => setQ(n)}>{n ? `Q${n}` : "Full year"}</button>)}
+      </div>
+      <button className="btn-glass glass" onClick={() => window.print()}>Print / Save as PDF</button>
       <button className="btn-primary" onClick={exportExcel} disabled={exporting}>{exporting ? "Preparing…" : "Export to Excel"}</button>
-    </div>
+    </>
   );
   return (
     <Layout title="Reports" subtitle={`${companyName} · ${p.label}`} action={actions}>
@@ -8347,19 +8410,6 @@ function Reports({ company, session }) {
       <div className="rpt-root">
         <div className="rpt-print-head"><div className="rpt-ph-title">VAST report — {companyName}</div></div>
         {exportError && <div className="rpt-note rpt-noprint" role="alert" style={{ color: rptVar("red") }}>{exportError}</div>}
-        <div className="rpt-picker rpt-noprint">
-          <label>Year
-            <select value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Report year">
-              {years.map(y => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </label>
-          <label>Period
-            <select value={q} onChange={e => setQ(Number(e.target.value))} aria-label="Report period">
-              {[1, 2, 3, 4].map(n => <option key={n} value={n}>Q{n}</option>)}
-              <option value={0}>Full year</option>
-            </select>
-          </label>
-        </div>
         <div className="rpt-period"><b className="rpt-strong" style={{ color: rptVar("text") }}>{p.label}</b> · <span className="num">{rptFmtDate(p.start)} – {rptFmtDate(p.end)}</span>{through}</div>
         <RptSummary r={r} />
         <RptScorecard r={r} />
@@ -8415,68 +8465,45 @@ function QuarterHistoryView({ company, history, expanded, setExpanded }) {
             const avg = qAvg(q);
             return (
               <button key={q.quarter + i} role="option" aria-selected={on} className={`md-row ${on ? "sel" : ""}`} onClick={() => { setExpanded(q.quarter); setMobileOpen(true); }}>
-                <span style={{ fontWeight: 600, minWidth: 80 }}>{q.quarter}</span>
-                <span style={{ flex: 1, color: C.textMuted, fontSize: C.fs.xs }}><span className="num">{(q.tasks || []).length}</span> tasks · <span className="num">{(q.todos || []).length}</span> to-dos · <span className="num">{(q.solvedProblems || []).length}</span> solved</span>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{avg !== "—" && <span className="dot" style={{ background: rColor(avg) }} aria-hidden="true" />}<span className="num">{avg}</span></span>
+                <span style={{ flex: 1, minWidth: 0 }}><b>{q.quarter}</b><span className="sub"><span className="num">{(q.tasks || []).length}</span> tasks · <span className="num">{(q.todos || []).length}</span> to-dos · <span className="num">{(q.solvedProblems || []).length}</span> solved</span></span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 600 }}>{avg !== "—" && <span className="dot" style={{ background: rColor(avg) }} aria-hidden="true" />}<span className="num">{avg}</span></span>
               </button>
             );
           })}
         </div>
-        <div className="md-detail-col panel">
-          <div className="panel-h">
-            <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-              <button className="btn-ghost md-back" onClick={() => setMobileOpen(false)}><Icon.arrowLeft /> Back</button>
+        <div className="md-detail-col stack">
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", margin: "2px 4px 12px" }}>
+              <button className="btn-secondary md-back" onClick={() => setMobileOpen(false)}><Icon.arrowLeft /> Back</button>
               <h3>{sel.quarter}</h3>
-              {sel.quarterStart && sel.quarterEnd && <span className="num" style={{ color: C.textMuted, fontSize: C.fs.sm }}>{dateStr(new Date(sel.quarterStart + "T00:00:00"))} – {dateStr(new Date(sel.quarterEnd + "T00:00:00"))}</span>}
+              {sel.quarterStart && sel.quarterEnd && <span className="hint num">{dateStr(new Date(sel.quarterStart + "T00:00:00"))} – {dateStr(new Date(sel.quarterEnd + "T00:00:00"))}</span>}
             </div>
-            <div className="strip" style={{ padding: 0 }}>
-              <span><b>{tasks.length}</b>tasks</span>
-              <span><b>{todos.length}</b>to-dos</span>
-              <span><b style={{ color: C.green }}>{solved.length}</b>solved</span>
-              <span><b style={{ color: avgRating === "—" ? C.text : rColor(avgRating) }}>{avgRating}</b>avg rating</span>
-            </div>
-          </div>
-          <div className="panel-b">
-            {sel.results && <div className="day-col" style={{ marginBottom: 20 }}><DayResults res={sel.results} />{sel.team && <TeamResults views={[{ key: "q", label: sel.quarter, team: sel.team }]} />}</div>}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(420px,100%),1fr))", gap: "16px 24px" }}>
-              <div>
-                <h4 className="sec-title">Quarterly tasks</h4>
-                {tasks.length === 0 ? <div className="lempty" style={{ padding: "4px 0" }}>No tasks recorded.</div> : (
-                  <div className="dt-wrap"><table className="dt">
-                    <thead><tr><th>Task</th><th>Assigned to</th><th>Final status</th></tr></thead>
-                    <tbody>{tasks.map((t, i) => <tr key={i}><td>{t.title}</td><td className="muted">{t.who || "—"}</td><td>{statusTag(t.status)}</td></tr>)}</tbody>
-                  </table></div>
-                )}
-              </div>
-              <div>
-                <h4 className="sec-title">To-dos</h4>
-                {todos.length === 0 ? <div className="lempty" style={{ padding: "4px 0" }}>No to-dos recorded.</div> : (
-                  <div className="dt-wrap"><table className="dt">
-                    <thead><tr><th>To-do</th><th>Assigned to</th><th>Status</th></tr></thead>
-                    <tbody>{todos.map((t, i) => <tr key={i}><td>{t.title}</td><td className="muted">{t.assignee || "—"}</td><td><span className={t.done ? "tag-done" : "tag-off"}>{t.done ? "Done" : "Incomplete"}</span></td></tr>)}</tbody>
-                  </table></div>
-                )}
-              </div>
-              <div>
-                <h4 className="sec-title">Problems solved</h4>
-                {solved.length === 0 ? <div className="lempty" style={{ padding: "4px 0" }}>No problems marked solved this quarter.</div> : (
-                  <div className="dt-wrap"><table className="dt">
-                    <thead><tr><th>Problem</th><th>Source</th><th>Notes</th><th className="r">Solved</th></tr></thead>
-                    <tbody>{solved.map((x, i) => <tr key={i}><td style={{ fontWeight: 600 }}>{x.title}</td><td className="muted">{x.sourceLabel || "—"}</td><td className="muted" style={{ fontSize: C.fs.sm }}>{x.notes || "—"}</td><td className="r num muted" style={{ whiteSpace: "nowrap" }}>{x.solvedAt ? dateStr(new Date(x.solvedAt)) : "—"}</td></tr>)}</tbody>
-                  </table></div>
-                )}
-              </div>
-              {sel.meetingRatings?.length > 0 && (
-                <div>
-                  <h4 className="sec-title">Meeting ratings this quarter</h4>
-                  <div className="dt-wrap"><table className="dt" style={{ width: "auto", minWidth: 280 }}>
-                    <thead><tr><th>Date</th><th className="r">Rating</th></tr></thead>
-                    <tbody>{sel.meetingRatings.map((r, i) => <tr key={i}><td className="num muted">{dateStr(new Date(r.date))}</td><td className="r num" style={{ fontWeight: 600, color: rColor(r.rating) }}>{r.rating}/10</td></tr>)}</tbody>
-                  </table></div>
-                </div>
-              )}
+            <div className="stats">
+              <div><b>{tasks.length}</b><span>tasks</span></div>
+              <div><b>{todos.length}</b><span>to-dos</span></div>
+              <div><b>{solved.length}</b><span>solved</span></div>
+              <div><b style={avgRating !== "—" && avgRating < 6 ? { color: C.behind } : undefined}>{avgRating}</b><span>avg rating</span></div>
             </div>
           </div>
+          {sel.results && <div className="day-col"><DayResults res={sel.results} />{sel.team && <TeamResults views={[{ key: "q", label: sel.quarter, team: sel.team }]} />}</div>}
+          <div className="panel">
+            <div className="panel-h"><h3>Quarterly tasks</h3></div>
+            {tasks.length === 0 ? <div className="lempty">No tasks recorded.</div> : tasks.map((t, i) => <div key={i} className="lrow keep-order"><span className="grow"><span style={{ fontWeight: 600 }}>{t.title}</span><span className="sub">{t.who || "—"}</span></span>{statusTag(t.status)}</div>)}
+          </div>
+          <div className="panel">
+            <div className="panel-h"><h3>To-dos</h3></div>
+            {todos.length === 0 ? <div className="lempty">No to-dos recorded.</div> : todos.map((t, i) => <div key={i} className="lrow keep-order"><span className="grow">{t.title}<span className="sub">{t.assignee || "—"}</span></span><span className={t.done ? "tag-done" : "tag-off"}>{t.done ? "Done" : "Incomplete"}</span></div>)}
+          </div>
+          <div className="panel">
+            <div className="panel-h"><h3>Problems solved</h3></div>
+            {solved.length === 0 ? <div className="lempty">No problems marked solved this quarter.</div> : solved.map((x, i) => <div key={i} className="lrow keep-order"><span className="grow"><span style={{ fontWeight: 600 }}>{x.title}</span><span className="sub">{[x.sourceLabel, x.notes].filter(Boolean).join(" · ") || "—"}</span></span><span className="lmeta num">{x.solvedAt ? dateStr(new Date(x.solvedAt)) : "—"}</span></div>)}
+          </div>
+          {sel.meetingRatings?.length > 0 && (
+            <div className="panel">
+              <div className="panel-h"><h3>Meeting ratings this quarter</h3></div>
+              {sel.meetingRatings.map((r, i) => <div key={i} className="lrow keep-order" style={{ minHeight: 44 }}><span className="grow num muted">{dateStr(new Date(r.date))}</span><span className="num" style={{ fontWeight: 600, color: r.rating >= 8 ? C.green : r.rating >= 6 ? C.text : C.behind }}>{r.rating}/10</span></div>)}
+            </div>
+          )}
         </div>
       </div>
     </Layout>
