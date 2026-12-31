@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="Vast%20Favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>VAST Platform</title>
   <!-- Firebase compat SDK (no bundler needed) — the CORTEX Firebase projects -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -53,24 +53,24 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg, #0a0a0b); color: var(--t1, #f4f5f6); font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    ::-webkit-scrollbar{width:10px;height:10px;background:#EEF0F3} ::-webkit-scrollbar-thumb{background:#B8BEC8;border-radius:6px;border:2px solid #EEF0F3}
+    body { background: var(--bg, #000000); color: var(--t1, #F5F5F7); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    ::-webkit-scrollbar{width:10px;height:10px;background:transparent} ::-webkit-scrollbar-thumb{background:#9D9DA6;background-clip:padding-box;border-radius:6px;border:2px solid transparent}
     #root { min-height: 100vh; }
     #vast-loading {
-      position: fixed; inset: 0; background: #0a0a0b;
+      position: fixed; inset: 0; background: #000000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       z-index: 9999; transition: opacity 0.4s;
     }
-    html.vast-theme-light #vast-loading { background: #F4F5F7; }
+    html.vast-theme-light #vast-loading { background: #F2F2F7; }
     #vast-loading img { height: 64px; width: auto; }
-    #vast-loading .boot-logo-light { display: none; }
+    #vast-loading .boot-logo-light { display: none; mix-blend-mode: multiply; }
     html.vast-theme-light #vast-loading .boot-logo-dark { display: none; }
     html.vast-theme-light #vast-loading .boot-logo-light { display: block; }
-    html.vast-theme-light #vast-loading p { color: #5B6475; }
-    #vast-loading p { margin-top: 16px; color: #8e8e98; font-size: 14px; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    html.vast-theme-light #vast-loading p { color: #5F5F66; }
+    #vast-loading p { margin-top: 16px; color: #A1A1A8; font-size: 15px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", system-ui, sans-serif; }
   </style>
 </head>
 <body>
@@ -79,8 +79,8 @@
     (function() {
       var t = localStorage.getItem("vast-theme") || "light";
       document.documentElement.classList.toggle("vast-theme-light", t === "light");
-      document.documentElement.style.background = t === "light" ? "#F4F5F7" : "#0a0a0b";
-      document.body && (document.body.style.background = t === "light" ? "#F4F5F7" : "#0a0a0b");
+      document.documentElement.style.background = t === "light" ? "#F2F2F7" : "#000000";
+      document.body && (document.body.style.background = t === "light" ? "#F2F2F7" : "#000000");
     })();
   </script>
   <div id="vast-loading">
@@ -103,130 +103,169 @@ const { useState, useEffect, useRef, useCallback } = React;
 // Change a value here and it changes everywhere.
 //
 // BASE_TOKENS = the same in both themes (type, spacing, corners, heights).
-// DARK_THEME / LIGHT_THEME = colors, which differ per theme.
+// DARK_THEME / LIGHT_THEME = colors, including the side menu's, which differ per theme.
 const BASE_TOKENS = {
-  // Fonts. fontMono is used for every number, count, date, ID, % and $ amount.
-  fontUI: "'Inter','Segoe UI',system-ui,-apple-system,sans-serif",
-  fontMono: "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace",
+  // One font stack everywhere: the device's own Apple font, or Inter elsewhere.
+  // fontMono is kept as a name only; numbers line up through tabular-nums.
+  fontUI: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', system-ui, sans-serif",
+  fontMono: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Segoe UI', system-ui, sans-serif",
   // Text sizes (px)
-  // xs = labels/small, sm = secondary, base = body, md = section titles,
-  // title = page titles, display = Huddle timer + Dashboard stat numbers.
-  fs: { xs: 12, sm: 13, base: 14, md: 15, title: 20, display: 40 },
+  // xs = labels/small, sm = secondary, base = body, md = card titles,
+  // title = page titles, big = summary numbers, display = meeting timer.
+  fs: { xs: 12, sm: 14, base: 15, md: 20, title: 34, titlePhone: 28, big: 32, display: 24 },
   // Font weights
-  fw: { regular: 400, medium: 500, semibold: 600 },
+  fw: { regular: 400, medium: 500, semibold: 600, title: 650, bold: 700 },
   // Spacing scale (px) — padding, margins and gaps come only from this list
-  space: { xxs: 4, xs: 6, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 },
-  // Corner radius (px)
-  // 4px for cards, buttons, inputs, chips and tables; 8px for pop-ups;
-  // full circle only for dots and avatars.
-  radius: { control: 4, card: 4, pill: 4, modal: 8, round: "50%" },
-  // Heights (px): buttons/inputs on desktop, table rows, and the minimum tap
-  // height on phones (kept from the mobile work).
-  h: { control: 32, row: 38, phone: 44 },
-  // Left menu ("rail"): dark in BOTH themes. All text colors checked ≥4.5:1
-  // on bg, hover and active backgrounds (section labels sit on bg only).
-  rail: {
-    bg: "#1B1E24", border: "#2A2E36",
-    text: "#C5CAD3", icon: "#A3AAB6",
-    hover: "#262A32", activeBg: "#2E333D", activeText: "#FFFFFF",
-    label: "#8C94A1", count: "#FF8A82", focus: "#7AA2FF",
-    marker: "#e43531", thumb: "#3A3F4A",
-  },
+  space: { xxs: 4, xs: 6, sm: 8, md: 12, lg: 16, xl: 22, xxl: 28 },
+  // Corner radius (px). `control` = inputs, `button` = fully rounded buttons,
+  // `cell` = scorecard inputs, `shade` = the tint behind a missed number.
+  radius: { control: 12, card: 22, pill: 999, button: 22, modal: 30, menu: 26, cell: 11, shade: 8, round: "50%" },
+  // Heights (px): buttons and inputs, small buttons inside rows, table rows, phones.
+  h: { control: 44, small: 34, row: 60, phone: 44 },
+  // The floating side menu: full width, icons only, and its distance from the edges.
+  menu: { width: 268, slim: 64, edge: 12, gap: 28 },
 };
-// Colors by ROLE. Status colors (green / amber / blue / red / neutral) are named
-// tokens; nothing on a screen should type a hex code directly.
+// Colors by ROLE. Nothing on a screen should type a hex code directly.
+//   red    = the one main button, where you are (menu, step, links), errors and deleting
+//   orange = behind: missed goals, off track, not done, overdue, low ratings
+//   green / blue / orange = good / in between / behind, wherever there are three levels
+// blue, amber, green, purple, red, yellow, neutral and text get two characters added
+// to make them see-through (`${color}24`), so they must stay six-digit hex colors.
 const DARK_THEME = {
   ...BASE_TOKENS,
   isDark: true,
   // neutrals
-  bg: "#0a0a0b",              // page background
-  surface: "#121214",         // header / sidebar
-  surface2: "#17171a",        // cards, panels, pop-ups
-  surface3: "#202024",        // inputs, chips, hover
-  border: "rgba(255,255,255,0.10)",   // 1px lines
-  borderStrong: "rgba(255,255,255,0.28)",
-  text: "#f4f5f6",            // primary text
-  textMuted: "#9a9aa2",       // secondary text
-  textDim: "#8e8e98",         // muted text: zeros, empty values, hints
-  // brand red — by role
-  accent: "#e43531",          // active left-nav marker + logo marks ONLY
-  primary: "#c42d29",         // the ONE main button per screen
-  primaryHover: "#a82420",
-  onAccent: "#fff",           // text on a red (or green) fill
-  red: "#f26560",             // red TEXT: problem / overdue / missed target
-  redTint1: "rgba(242,101,96,0.08)",   // subtle tint
-  redTint2: "rgba(242,101,96,0.14)",   // medium tint
-  redTint3: "rgba(242,101,96,0.45)",   // strong (borders)
-  // status
-  green: "#4cc178", greenTint: "rgba(76,193,120,0.10)", greenBorder: "rgba(76,193,120,0.45)",
-  amber: "#e9a23b", amberBg: "rgba(233,162,59,0.10)", amberBorder: "rgba(233,162,59,0.45)",
-  blue: "#7aa2ff", blueTint: "rgba(122,162,255,0.10)", blueBorder: "rgba(122,162,255,0.45)",
-  neutral: "#9a9aa2",
-  purple: "#a78bfa",
-  // selected (neutral) state + keyboard focus
-  // selection + navigation are BLUE (red is only the main action / problems)
-  selBg: "#1A2742", selBorder: "#7aa2ff", link: "#7aa2ff",
-  // Jira-style "subtle" buttons, Windows-style inputs, table hover
-  btnBg: "#2C2C33", btnHover: "#36363E", btnPressed: "#41414A", btnText: "#f4f5f6",
-  dangerHoverBg: "#2A1E20",
-  inputBg: "#121214", inputBorder: "rgba(255,255,255,0.22)", inputBottom: "rgba(255,255,255,0.45)",
-  tableHover: "#1F1F24",
-  focus: "#7aa2ff",
-  scrollTrack: "#17171a", scrollThumb: "#3f3f47", scrollThumbHover: "#62626c",
-  syncSaving: "#9a9aa2", syncSaved: "#9a9aa2",
-  avatarBgs: ["#2a2a30"], avatarFgs: ["#f4f5f6"],
-  confetti: ["#4cc178","#7aa2ff","#e9a23b","#e43531","#f4f5f6"],
-  // elevation
-  shadow: "0 1px 2px rgba(0,0,0,0.55)", shadowLg: "0 12px 38px rgba(0,0,0,0.50)",
-  // legacy names (kept so older references still work) → new roles
-  yellow: "#e9a23b", redDark: "#a82420", redGlow: "rgba(242,101,96,0.08)",
-  offBg: "rgba(242,101,96,0.14)", offBorder: "rgba(242,101,96,0.45)",
-  okBg: "rgba(255,255,255,0.05)", okBorder: "rgba(255,255,255,0.16)",
+  bg: "#000000",              // page background
+  surface: "#1C1C1E",
+  surface2: "#1C1C1E",        // cards, panels, pop-up rows
+  surface3: "#2C2C2E",        // soft gray fill: inputs, chips
+  sheet: "#2C2C2E",           // pop-up background, behind the grouped rows
+  sheetRow: "#3A3A3C",        // grouped rows inside a pop-up
+  border: "rgba(235,235,245,.15)",   // thin line between rows
+  borderStrong: "rgba(235,235,245,.30)",
+  text: "#F5F5F7",
+  textMuted: "#A1A1A8",
+  textDim: "#A1A1A8",
+  // red
+  accent: "#FF6961",          // where you are
+  primary: "#D9302B",         // the ONE main button per screen
+  primaryHover: "#BF2722",
+  onAccent: "#FFFFFF",        // text on a red (or green) fill
+  red: "#FF6961",             // red TEXT: errors and deleting
+  redTint1: "rgba(255,105,97,.10)",
+  redTint2: "rgba(255,105,97,.16)",
+  redTint3: "rgba(255,105,97,.45)",
+  // good
+  green: "#4CD471", greenTint: "rgba(48,209,88,.16)", greenBorder: "rgba(76,212,113,.45)", greenFill: "#25A862",
+  // behind (orange). `amber` is the older name for the same role.
+  behind: "#FFB35C", behindBg: "rgba(255,159,10,.17)", behindBorder: "rgba(255,179,92,.50)", behindFill: "#DB8410",
+  amber: "#FFB35C", amberBg: "rgba(255,159,10,.17)", amberBorder: "rgba(255,179,92,.50)",
+  // charts and the middle level (blue)
+  blue: "#3D8BF5", blueTint: "rgba(61,139,245,.14)", blueBorder: "rgba(61,139,245,.45)",
+  chartHit: "#3D8BF5", chartMiss: "#2C466E", chartOld: "#A9CCFF", chartAge2: "#3A68AE",
+  neutral: "#A1A1A8",
+  purple: "#B493E8",
+  // where you are + keyboard focus
+  selBg: "rgba(255,105,97,.16)", selBorder: "#FF6961", link: "#FF6961",
+  btnBg: "#3A3A3C", btnHover: "#48484A", btnPressed: "#545456", btnText: "#F5F5F7",
+  switchOn: "#636366",        // selected piece of a switch
+  dangerHoverBg: "rgba(255,105,97,.16)",
+  inputBg: "#2C2C2E", inputBorder: "transparent", inputBottom: "transparent",
+  tableHover: "rgba(235,235,245,.04)",
+  focus: "#4A90E2",
+  scrollTrack: "transparent", scrollThumb: "#48484A", scrollThumbHover: "#636366",
+  // goals and sticky notes: pastel in both themes, always with dark text
+  noteText: "#1D1D1F", noteMuted: "#55555C", notePlain: "#E4E4EA",
+  goal1: "#4F7FE0", goal2: "#C98A0A", goal3: "#1F8F7C", goal4: "#8259C9",
+  goalNote1: "#DCE8FF", goalNote2: "#FFEFC7", goalNote3: "#D2F0E9", goalNote4: "#EADFFB",
+  // glass: only for things that float
+  glass: "rgba(44,44,46,.66)", glassSolid: "#2C2C2E",
+  glassShadow: "0 0 0 .5px rgba(255,255,255,.10), 0 8px 32px rgba(0,0,0,.50)", glassEdge: "inset 0 1px 0 rgba(255,255,255,.14)",
+  dim: "rgba(0,0,0,.55)",
+  // side menu
+  rail: {
+    bg: "rgba(44,44,46,.66)", border: "rgba(235,235,245,.15)",
+    text: "#F5F5F7", icon: "#A1A1A8",
+    hover: "rgba(235,235,245,.08)", activeBg: "rgba(255,105,97,.16)", activeText: "#FF6961",
+    label: "#A1A1A8", count: "#FF6961", focus: "#4A90E2",
+    marker: "#FF6961", thumb: "#48484A",
+  },
+  syncSaving: "#A1A1A8", syncSaved: "#A1A1A8",
+  avatarBgs: ["#3A3A3C"], avatarFgs: ["#F5F5F7"],
+  confetti: ["#4CD471", "#3D8BF5", "#FFB35C", "#D9302B", "#F5F5F7"],
+  shadow: "0 1px 3px rgba(0,0,0,.45)", shadowLg: "0 18px 60px rgba(0,0,0,.60)",
+  // older names → new roles
+  yellow: "#FFB35C", redDark: "#BF2722", redGlow: "rgba(255,105,97,.10)",
+  offBg: "rgba(255,159,10,.17)", offBorder: "rgba(255,179,92,.50)",
+  okBg: "rgba(235,235,245,.06)", okBorder: "rgba(235,235,245,.18)",
 };
 const LIGHT_THEME = {
   ...BASE_TOKENS,
   isDark: false,
   // neutrals
-  bg: "#F4F5F7",              // page background
-  surface: "#FFFFFF",         // header / sidebar
-  surface2: "#FFFFFF",        // cards, panels, pop-ups
-  surface3: "#F4F5F7",        // inputs, chips, hover
-  border: "#E4E7EC",          // 1px lines
-  borderStrong: "#C6CBD4",
-  text: "#14171F",            // primary text
-  textMuted: "#5B6475",       // secondary text
-  textDim: "#667085",         // muted text (#6B7280 failed 4.5:1 on the page background)
-  // brand red — by role
-  accent: "#e43531",          // active left-nav marker + logo marks ONLY
-  primary: "#c42d29",         // the ONE main button per screen
-  primaryHover: "#a82420",
-  onAccent: "#fff",
-  red: "#C42D29",             // red TEXT: problem / overdue / missed target
-  redTint1: "rgba(196,45,41,0.06)",
-  redTint2: "rgba(196,45,41,0.10)",
-  redTint3: "rgba(196,45,41,0.35)",
-  // status
-  green: "#15803D", greenTint: "rgba(21,128,61,0.06)", greenBorder: "rgba(21,128,61,0.35)",
-  amber: "#B45309", amberBg: "rgba(180,83,9,0.06)", amberBorder: "rgba(180,83,9,0.35)",
-  blue: "#1D4ED8", blueTint: "rgba(29,78,216,0.06)", blueBorder: "rgba(29,78,216,0.35)",
-  neutral: "#5B6475",
-  purple: "#6D28D9",
-  // selection + navigation are BLUE (#E9F0FF was adjusted to #F0F4FF so muted text passes 4.5:1)
-  selBg: "#F0F4FF", selBorder: "#1D4ED8", link: "#1D4ED8",
-  btnBg: "#EBEDF0", btnHover: "#DCDFE4", btnPressed: "#CDD1D8", btnText: "#14171F",
-  dangerHoverBg: "#FBEEEE",
-  inputBg: "#FFFFFF", inputBorder: "#C6CBD4", inputBottom: "#8D95A3",
-  tableHover: "#F4F5F7",
-  focus: "#1D4ED8",
-  scrollTrack: "#EEF0F3", scrollThumb: "#B8BEC8", scrollThumbHover: "#8D95A3",
-  syncSaving: "#667085", syncSaved: "#667085",
-  avatarBgs: ["#E4E7EC"], avatarFgs: ["#14171F"],
-  confetti: ["#15803D","#1D4ED8","#B45309","#e43531","#5B6475"],
-  shadow: "0 1px 2px rgba(20,23,31,0.06), 0 1px 3px rgba(20,23,31,0.05)", shadowLg: "0 10px 34px rgba(20,23,31,0.12)",
-  // legacy names → new roles
-  yellow: "#B45309", redDark: "#a82420", redGlow: "rgba(196,45,41,0.06)",
-  offBg: "rgba(196,45,41,0.10)", offBorder: "rgba(196,45,41,0.35)",
-  okBg: "rgba(20,23,31,0.045)", okBorder: "rgba(20,23,31,0.14)",
+  bg: "#F2F2F7",              // page background
+  surface: "#FFFFFF",
+  surface2: "#FFFFFF",        // cards, panels, pop-up rows
+  surface3: "#EFEFF4",        // soft gray fill: inputs, chips
+  sheet: "#F2F2F7",           // pop-up background, behind the grouped rows
+  sheetRow: "#FFFFFF",        // grouped rows inside a pop-up
+  border: "rgba(60,60,67,.13)",   // thin line between rows
+  borderStrong: "rgba(60,60,67,.30)",
+  text: "#1D1D1F",
+  textMuted: "#5F5F66",
+  textDim: "#5F5F66",
+  // red
+  accent: "#D32B27",          // where you are
+  primary: "#D32B27",         // the ONE main button per screen
+  primaryHover: "#B82320",
+  onAccent: "#FFFFFF",
+  red: "#D32B27",             // red TEXT: errors and deleting
+  redTint1: "rgba(211,43,39,.07)",
+  redTint2: "rgba(211,43,39,.10)",
+  redTint3: "rgba(211,43,39,.35)",
+  // good
+  green: "#1B7A3D", greenTint: "#E3F5E8", greenBorder: "rgba(27,122,61,.35)", greenFill: "#12904F",
+  // behind (orange). `amber` is the older name for the same role.
+  behind: "#A84300", behindBg: "#FFEFDF", behindBorder: "rgba(168,67,0,.40)", behindFill: "#EB8A00",
+  amber: "#A84300", amberBg: "#FFEFDF", amberBorder: "rgba(168,67,0,.40)",
+  // charts and the middle level (blue)
+  blue: "#2F7BF0", blueTint: "rgba(47,123,240,.08)", blueBorder: "rgba(47,123,240,.35)",
+  chartHit: "#2F7BF0", chartMiss: "#BBD5FC", chartOld: "#1B4AA0", chartAge2: "#75A8F6",
+  neutral: "#5F5F66",
+  purple: "#8259C9",
+  // where you are + keyboard focus
+  selBg: "rgba(211,43,39,.10)", selBorder: "#D32B27", link: "#D32B27",
+  btnBg: "#E4E4EA", btnHover: "#D8D8DF", btnPressed: "#CBCBD3", btnText: "#1D1D1F",
+  switchOn: "#FFFFFF",        // selected piece of a switch
+  dangerHoverBg: "rgba(211,43,39,.10)",
+  inputBg: "#EFEFF4", inputBorder: "transparent", inputBottom: "transparent",
+  tableHover: "rgba(60,60,67,.03)",
+  focus: "#4A90E2",
+  scrollTrack: "transparent", scrollThumb: "#C4C4CC", scrollThumbHover: "#9D9DA6",
+  // goals and sticky notes: pastel in both themes, always with dark text
+  noteText: "#1D1D1F", noteMuted: "#55555C", notePlain: "#E4E4EA",
+  goal1: "#4F7FE0", goal2: "#C98A0A", goal3: "#1F8F7C", goal4: "#8259C9",
+  goalNote1: "#DCE8FF", goalNote2: "#FFEFC7", goalNote3: "#D2F0E9", goalNote4: "#EADFFB",
+  // glass: only for things that float
+  glass: "rgba(255,255,255,.68)", glassSolid: "#FFFFFF",
+  glassShadow: "0 0 0 .5px rgba(0,0,0,.07), 0 8px 32px rgba(0,0,0,.10)", glassEdge: "inset 0 1px 0 rgba(255,255,255,.9)",
+  dim: "rgba(0,0,0,.32)",
+  // side menu
+  rail: {
+    bg: "rgba(255,255,255,.68)", border: "rgba(60,60,67,.13)",
+    text: "#1D1D1F", icon: "#5F5F66",
+    hover: "rgba(60,60,67,.06)", activeBg: "rgba(211,43,39,.10)", activeText: "#D32B27",
+    label: "#5F5F66", count: "#D32B27", focus: "#4A90E2",
+    marker: "#D32B27", thumb: "#C4C4CC",
+  },
+  syncSaving: "#5F5F66", syncSaved: "#5F5F66",
+  avatarBgs: ["#E4E4EA"], avatarFgs: ["#1D1D1F"],
+  confetti: ["#12904F", "#2F7BF0", "#EB8A00", "#D32B27", "#5F5F66"],
+  shadow: "0 1px 3px rgba(0,0,0,.10)", shadowLg: "0 18px 60px rgba(0,0,0,.20)",
+  // older names → new roles
+  yellow: "#A84300", redDark: "#B82320", redGlow: "rgba(211,43,39,.07)",
+  offBg: "#FFEFDF", offBorder: "rgba(168,67,0,.40)",
+  okBg: "rgba(60,60,67,.05)", okBorder: "rgba(60,60,67,.14)",
 };
 
 // Publishes every token as a CSS variable on :root (rebuilt when the theme
@@ -249,7 +288,7 @@ let C = LIGHT_THEME;
 
 // ─── Injected Styles (function so they regenerate with theme) ─────────
 const makeSTYLE = (C) => `
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap');
   :root{--bg:${C.bg};--s1:${C.surface};--s2:${C.surface2};--s3:${C.surface3};--s4:${C.surface3};--acc:${C.accent};--acc-lo:${C.redGlow};--acc-glo:${C.offBorder};--t1:${C.text};--t2:${C.textMuted};--t3:${C.textDim};--green:${C.green};--amber:${C.amber};--red:${C.red};--purple:${C.textMuted};--br:${C.border};--br-hi:${C.okBorder};--ui:${C.fontUI};--mono:${C.fontMono};${tokensToCssVars(C)}}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:${C.bg};color:${C.text};font-family:${C.fontUI};font-size:${C.fs.base}px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -288,7 +327,7 @@ const makeSTYLE = (C) => `
   .btn-link:hover:not(:disabled){text-decoration:underline}
   .btn-danger{background:${C.btnBg};border:1px solid transparent;color:${C.textMuted};padding:6px 12px;font-size:${C.fs.sm}px}
   .btn-danger:hover:not(:disabled){background:${C.dangerHoverBg};color:${C.red}}
-  .card{background:${C.surface2};border:1px solid ${C.border};border-radius:${C.radius.card}px;padding:14px 16px;box-shadow:none}
+  .card{background:${C.surface2};border-radius:${C.radius.card}px;padding:14px 16px;box-shadow:none}
   .label{font-family:${C.fontUI};font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};margin-bottom:8px;display:block}
   h1,h2,h3,h4{font-family:${C.fontUI};font-weight:600}
   h3{font-size:${C.fs.md}px}
@@ -296,9 +335,9 @@ const makeSTYLE = (C) => `
   input[type=number],input[type=date],input[type=time]{font-family:${C.fontMono};font-variant-numeric:tabular-nums}
   .tag-on,.tag-off,.tag-done,.tag-notdone,.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:${C.fs.sm}px;font-weight:500;color:${C.text};background:none;border:none;padding:0;line-height:1.4}
   .tag-on::before,.tag-off::before,.tag-done::before,.tag-notdone::before{content:"";width:8px;height:8px;border-radius:50%;flex-shrink:0}
-  .tag-on::before,.tag-done::before{background:${C.green}}
-  .tag-off::before{background:${C.red}}
-  .tag-notdone::before{background:${C.amber}}
+  .tag-done::before{background:${C.greenFill}}
+  .tag-on::before{background:${C.blue}}
+  .tag-off::before,.tag-notdone::before{background:${C.behindFill}}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
   .sidebar-link{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:${C.radius.control}px;color:${C.rail.text};font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
   .sidebar-link:hover{background:${C.rail.hover};color:${C.rail.activeText}}
@@ -311,7 +350,7 @@ const makeSTYLE = (C) => `
   .vast-rail ::-webkit-scrollbar-thumb{background:${C.rail.thumb};border-color:${C.rail.bg}}
   .divider{height:1px;background:${C.border};margin:12px 0}
   .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.15s ease}
-  .modal{background:${C.surface2};border:1px solid ${C.border};border-radius:${C.radius.modal}px;width:100%;max-width:580px;max-height:90vh;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;box-shadow:${C.shadowLg};padding:24px}
+  .modal{background:${C.surface2};border-radius:${C.radius.modal}px;width:100%;max-width:580px;max-height:90vh;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;box-shadow:${C.shadowLg};padding:24px}
   .field{margin-bottom:16px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
@@ -367,7 +406,7 @@ const makeSTYLE = (C) => `
     .card{padding:16px!important}
     .modal{max-width:640px!important}
   }
-  .stat-card{background:${C.surface2};border:1px solid ${C.border};border-radius:${C.radius.card}px;padding:20px;text-align:center;box-shadow:none}
+  .stat-card{background:${C.surface2};border-radius:${C.radius.card}px;padding:20px;text-align:center;box-shadow:none}
   .vast-logo-text{font-family:${C.fontUI};font-size:28px;font-weight:600;color:${C.text}}
   .vast-logo-mark{color:${C.accent};font-size:22px;margin-left:2px}
   .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
@@ -402,7 +441,7 @@ const makeSTYLE = (C) => `
   .sc-input:hover{border-color:${C.inputBorder}!important}
   .sc-input:focus{border-color:${C.focus}!important;background:${C.inputBg}!important;color:${C.text}!important}
   /* ── Layout & density (shared) ── */
-  .panel{background:${C.surface2};border:1px solid ${C.border};border-radius:${C.radius.card}px;min-width:0}
+  .panel{background:${C.surface2};border-radius:${C.radius.card}px;min-width:0}
   .panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 12px;min-height:44px;border-bottom:1px solid ${C.border}}
   .panel-h h3{font-size:${C.fs.md}px;margin:0}
   .panel-b{padding:12px}
@@ -592,7 +631,7 @@ const makeSTYLE = (C) => `
   .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
   .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
   .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
-  .tr-c.m{border:1.5px solid var(--c-red);color:var(--c-red)}
+  .tr-c.m{border:1.5px solid var(--c-behind);color:var(--c-behind)}
   .tr-c.b{border-style:dashed}
   .tr-count{width:76px;text-align:right;flex-shrink:0}
   .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
@@ -659,7 +698,7 @@ const makeSTYLE = (C) => `
   .day-endrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .day-endrow .grow{flex:1;min-width:220px}
   .day-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .day-tile{background:${C.surface2};border:1px solid ${C.border};border-radius:${C.radius.card}px;padding:10px 14px}
+  .day-tile{background:${C.surface2};border-radius:${C.radius.card}px;padding:10px 14px}
   .day-tile span{display:block;font-size:${C.fs.xs}px;color:${C.textMuted}}
   .day-tile b{font-size:18px}
   .day-rt b{font-weight:600}
@@ -1331,7 +1370,8 @@ function VASTLogo({ size = "md", onDark = false }) {
   const src = (onDark || C.isDark) ? "VAST%20White.svg" : "Vast%20Black.svg";
   return (
     <svg height={s.h} viewBox={viewBox} fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="VAST" style={{ display: "block" }}>
-      <image href={src} xlinkHref={src} x="0" y="0" width="375" height="375" />
+      {/* The black artwork sits on a white box, so blend that box into the page. */}
+      <image href={src} xlinkHref={src} x="0" y="0" width="375" height="375" style={onDark || C.isDark ? undefined : { mixBlendMode: "multiply" }} />
     </svg>
   );
 }
@@ -1481,7 +1521,7 @@ function Sidebar({ view, setView, company, theme, toggleTheme, mobileOpen, setMo
           )}
           {!(collapsed && !isMobile) && (
             <div style={{ minWidth: 0 }}>
-              <VASTLogo size="rail" onDark />
+              <VASTLogo size="rail" />
               <div style={{ marginTop: 6, fontSize: C.fs.xs, color: C.rail.text, fontWeight: 500, overflowWrap: "anywhere" }}>{company.name}</div>
             </div>
           )}
@@ -1598,7 +1638,7 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
           </div>
           <div style={{ textAlign: "right" }}>
             {qRemaining !== null && (
-              <span style={{ fontSize: C.fs.sm, fontWeight: 600, color: qRemaining <= 14 ? C.red : qRemaining <= 30 ? C.amber : C.text }}>
+              <span style={{ fontSize: C.fs.sm, fontWeight: 600, color: qRemaining <= 30 ? C.behind : C.text }}>
                 {qRemaining === 0 ? "Last day!" : <><span className="num">{qRemaining}</span>{` day${qRemaining !== 1 ? "s" : ""} remaining`}</>}
               </span>
             )}
@@ -1610,7 +1650,7 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
               <span>Time elapsed</span><span className="num">{qTimePct}%</span>
             </div>
             <div style={{ height: 6, background: C.border, borderRadius: 3, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${qTimePct}%`, background: qTimePct > pct + 20 ? C.red : C.neutral, borderRadius: 3, transition: "width 0.4s" }} />
+              <div style={{ height: "100%", width: `${qTimePct}%`, background: C.blue, borderRadius: 3, transition: "width 0.4s" }} />
             </div>
           </div>
           <div style={{ flex: 1 }}>
@@ -1630,7 +1670,7 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
           { label: "Quarterly Tasks", value: `${onTrack + done}/${total}`, sub: "on or completed", color: C.text },
           { label: "Open Issues", value: openIssues, sub: "to resolve", color: C.text },
           { label: "Pending To-Dos", value: pendingTodos, sub: "this week", color: C.text },
-          { label: "Avg Meeting Rating", value: avgRating, sub: `of ${_meetings.length} meetings`, color: isNaN(parseFloat(avgRating)) ? C.text : parseFloat(avgRating) >= 8 ? C.green : parseFloat(avgRating) >= 6 ? C.amber : C.red },
+          { label: "Avg Meeting Rating", value: avgRating, sub: `of ${_meetings.length} meetings`, color: isNaN(parseFloat(avgRating)) || parseFloat(avgRating) >= 6 ? C.text : C.behind },
         ].map(s => (
           <div key={s.label} className="stat-card" style={{ textAlign: "left", padding: "12px 16px", display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ fontSize: 28, fontWeight: 600, color: s.color, fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums", lineHeight: 1.1, minWidth: 56 }}>{s.value}</div>
@@ -1687,7 +1727,7 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
                       {isLive
                         ? <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>Started by <strong>{session.hostName || "Host"}</strong> · Step {(session.activeIdx || 0) + 1} of {session.dayType ? dayAgenda(session.dayType).length : AGENDA.length}</div>
                         : lastHM
-                          ? <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.yellow : C.red, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></div>
+                          ? <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.text : C.behind, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></div>
                           : <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>No meetings yet</div>
                       }
                     </div>
@@ -2128,8 +2168,8 @@ function MyMeasurables({ company, onSave, me }) {
                               style={{ width: 84, textAlign: "center", padding: "4px 4px", fontSize: C.fs.sm, fontWeight: val !== "" ? 600 : 400,
                                 border: `1px solid ${isCur ? C.borderStrong : C.border}`,
                                 borderRadius: C.radius.control,
-                                background: met === true ? C.greenTint : met === false ? C.redTint1 : isCur ? C.surface2 : "transparent",
-                                color: met === true ? C.green : met === false ? C.red : val !== "" ? C.text : C.textDim,
+                                background: met === false ? C.behindBg : isCur ? C.inputBg : "transparent",
+                                color: met === false ? C.behind : val !== "" ? C.text : C.textDim,
                                 fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
                             />
                           </td>
@@ -2172,8 +2212,8 @@ function MyMeasurables({ company, onSave, me }) {
                               style={{ width: 90, textAlign: "center", padding: "6px 4px", fontSize: C.fs.base, fontWeight: val !== "" ? 600 : 400,
                                 border: `1px solid ${isCur ? C.borderStrong : C.border}`,
                                 borderRadius: C.radius.control,
-                                background: met === true ? C.greenTint : met === false ? C.redTint1 : isCur ? C.surface2 : "transparent",
-                                color: met === true ? C.green : met === false ? C.red : val !== "" ? C.text : C.textDim,
+                                background: met === false ? C.behindBg : isCur ? C.inputBg : "transparent",
+                                color: met === false ? C.behind : val !== "" ? C.text : C.textDim,
                                 fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
                             />
                           </div>
@@ -2439,8 +2479,9 @@ const yearPlanOf = (company, year) => ((company && company.yearPlans) || {})[yea
 // The goals notes can support: today's on an annual day, the saved year plan's otherwise.
 const planGoals = (company, plan) => !plan ? [] : sortGoals(plan.type === "annual" ? plan.goals : (yearPlanOf(company, plan.planYear) || {}).goals);
 const planGet = (obj, path) => { let v = obj; for (const k of path.split("/")) { if (v == null) return null; v = v[k]; } return v === undefined ? null : v; };
-const goalColor = (goals, id) => { const i = goals.findIndex(g => g.id === id); return i < 0 ? C.neutral : [C.blue, C.amber, C.green, C.purple, C.red][i % 5]; };
-const goalFill = (color) => `linear-gradient(${color}24,${color}24), ${C.surface2}`;
+const goalColor = (goals, id) => { const i = goals.findIndex(g => g.id === id); return i < 0 ? C.neutral : [C.goal1, C.goal2, C.goal3, C.goal4, C.red][i % 5]; };
+// Pastel background for a goal's notes and steps (always read with dark text).
+const goalFill = (color) => ({ [C.goal1]: C.goalNote1, [C.goal2]: C.goalNote2, [C.goal3]: C.goalNote3, [C.goal4]: C.goalNote4 })[color] || `linear-gradient(${color}24,${color}24), ${LIGHT_THEME.surface2}`;
 
 // A note "comes from" a task or a year step (sourceId), also when it was combined.
 const noteHasSource = (n, id) => n.sourceId === id || toArray(n.parts).some(p => p && noteHasSource(p, id));
@@ -2936,7 +2977,7 @@ function DayResults({ res }) {
   const t = res.tiles || {}, rows = toArray(res.metrics), year = rows.some(m => m.byQ) || !/^Q/.test(String(res.label || ""));
   const tile = (l, v) => <div className="day-tile"><span>{l}</span><b className="num">{v}</b></div>;
   const val = (v, m) => v == null ? "—" : rptUnitVal(v, m.unit) + (String(m.unit || "").trim() && !["$", "%"].includes(String(m.unit).trim()) ? ` ${m.unit}` : "");
-  const word = { hit: ["Hit", C.green], missed: ["Missed", C.red], none: ["No numbers", C.neutral], nogoal: ["No goal", C.neutral] };
+  const word = { hit: ["Hit", C.greenFill], missed: ["Missed", C.behindFill], none: ["No numbers", C.neutral], nogoal: ["No goal", C.neutral] };
   return (<>
     <div className="day-tiles">
       {tile("Metrics on goal", t.judged ? `${t.hit} of ${t.judged}` : "None")}
@@ -4358,8 +4399,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                                   format={(v) => fmtMeasure(v, m.unit, true)}
                                   className={`sc-input ${isCur ? "cur" : ""}${dayType && isCur && val === "" ? " day-blank" : ""}`}
                                   style={{ fontWeight: val !== "" ? 600 : 400,
-                                    background: met === true ? C.greenTint : met === false ? C.redTint1 : undefined,
-                                    color: val !== "" ? (met === true ? C.green : met === false ? C.red : C.text) : C.textDim }}
+                                    background: met === false ? C.behindBg : undefined,
+                                    color: val !== "" ? (met === false ? C.behind : C.text) : C.textDim }}
                                 />
                               </td>
                             );
@@ -4405,7 +4446,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       {dayType && <span className={`lmeta tag-${t.status}`} style={{ marginRight: 12 }}>{({ on: "On track", off: "Off track", done: "Done", notdone: "Not done" })[t.status] || ""}</span>}
                       {[["on","On Track"],["off","Off Track"],["done","Done"],["notdone","Not Done"]].filter(([s]) => !dayType || s === "done" || s === "notdone").map(([s, label]) => {
                         const isActive = t.status === s;
-                        const dotCol = s === "off" ? C.red : s === "notdone" ? C.amber : C.green;
+                        const dotCol = s === "off" || s === "notdone" ? C.behindFill : s === "on" ? C.blue : C.greenFill;
                         const bg = isActive ? C.selBg : C.surface2;
                         const col = isActive ? C.text : C.textMuted;
                         const bor = isActive ? C.selBorder : C.border;
@@ -4564,7 +4605,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                           {t.notes && !noteOpen[t.id] && <div className="hd-note"><Icon.note size={11} style={{ display:"inline", verticalAlign:"middle", marginRight:4 }} />{t.notes}</div>}
                         </div>
                         <span className="lmeta lowner">{getAssignees(t).length > 0 ? getAssignees(t).join(", ") : "—"}</span>
-                        <span className="lmeta ldate wide" style={{ color: isOverdue ? C.red : C.textMuted, fontWeight: isOverdue ? 600 : 400 }}>
+                        <span className="lmeta ldate wide" style={{ color: isOverdue ? C.behind : C.textMuted, fontWeight: isOverdue ? 600 : 400 }}>
                           {dayDue ? <>{isOverdue ? "Overdue, " : dayDue === dayNow ? "Due today" : "Due "}{dayDue !== dayNow && <span className="num">{dayDate(dayDue)}</span>}</> : t.dueDate ? <>{isOverdue ? "Overdue " : "Due "}<span className="num">{dateStr(new Date(t.dueDate))}</span></> : "—"}
                         </span>
                         <div className="lact">
@@ -4905,7 +4946,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                     <span className="hd-hint">{useMulti ? "Each attendee rates the meeting 1–10. The average is saved." : "Rate the meeting on a scale of 1–10."}</span>
                     {useMulti && avgPreview && (
                       <span style={{ fontSize: C.fs.sm, color: C.textMuted, whiteSpace: "nowrap" }}>
-                        Average <strong className="num" style={{ color: parseFloat(avgPreview) >= 8 ? C.green : parseFloat(avgPreview) >= 6 ? C.yellow : C.red }}>{avgPreview}/10</strong>
+                        Average <strong className="num" style={{ color: parseFloat(avgPreview) >= 8 ? C.green : parseFloat(avgPreview) >= 6 ? C.text : C.behind }}>{avgPreview}/10</strong>
                         <span style={{ color: C.textDim, fontSize: C.fs.xs }}> ({scores.length} of {present.length} rated)</span>
                       </span>
                     )}
@@ -5078,7 +5119,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
 
   // ── Frame ──────────────────────────────────────────────────────────────
   // Step timer colour (display only): normal → amber in the last minute → red when over.
-  const timerColor = over ? C.red : (segLimit - segElapsed) <= 60 ? C.amber : C.text;
+  const timerColor = over || (segLimit - segElapsed) <= 60 ? C.behind : C.text;
   const closeQuickAdd = () => setQuickAdd(null);
   const quickAddCard = quickAdd && (
   <div className="card fade-in" style={{ marginBottom: 8, padding: "12px 16px", border: `1px solid ${C.borderStrong}`, background: C.surface }}>
@@ -5183,9 +5224,9 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
         <div>
           <div className="card" style={{ marginBottom: 12 }}>
             <div style={{ textAlign: "center" }}>
-              <div className="timer-display" style={{ color: over ? C.red : C.text }}>{fmt(segElapsed)}</div>
+              <div className="timer-display" style={{ color: over ? C.behind : C.text }}>{fmt(segElapsed)}</div>
               <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>/ <span className="num">{seg.minutes}:00</span> allocated</div>
-              {over && <div style={{ color: C.red, fontSize: C.fs.xs, fontWeight: 600, marginTop: 4 }}>⚠ Overtime</div>}
+              {over && <div style={{ color: C.behind, fontSize: C.fs.xs, fontWeight: 600, marginTop: 4 }}>⚠ Overtime</div>}
             </div>
           </div>
           {agenda.map((a, i) => {
@@ -5199,13 +5240,13 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
               {a.section && a.section !== agenda[i - 1]?.section && <div className="hd-sec">{a.section}</div>}
               <div className={`huddle-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
                 onClick={() => { if (isViewer) return; setActiveIdx(i); persistSessionSnapshot(i); }}
-                style={{ borderLeft: isOver ? `3px solid ${C.red}` : undefined }}>
+                style={{ borderLeft: isOver ? `3px solid ${C.behindFill}` : undefined }}>
                 <div style={{ width: 22, height: 22, background: isDone ? C.green : isActive ? C.text : C.surface2, color: isDone ? C.onAccent : isActive ? C.surface2 : C.textMuted, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                   {isDone ? <Icon.check /> : <span style={{ fontSize: C.fs.xs, fontWeight: 600 }}>{i + 1}</span>}
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: C.fs.sm, fontWeight: 600 }}>{a.label}</div>
-                  <div className="num" style={{ fontSize: C.fs.xs, color: isOver ? C.red : C.textMuted, fontWeight: isOver ? 600 : 400 }}>
+                  <div className="num" style={{ fontSize: C.fs.xs, color: isOver ? C.behind : C.textMuted, fontWeight: isOver ? 600 : 400 }}>
                     {t > 0 ? fmt(t) : a.minutes + ":00"}{isOver ? " !" : ""} / {a.minutes}:00
                   </div>
                 </div>
@@ -5310,7 +5351,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                 onClick={() => { if (isViewer) return; setActiveIdx(i); persistSessionSnapshot(i); }}>
                 <span className="hd-step-n">{isDone ? <Icon.check /> : i + 1}</span>
                 <Tip text={a.label} truncOnly style={{ flex: 1 }}><span className="hd-ellip">{a.label}</span></Tip>
-                <span className="hd-step-t" style={isOver ? { color: C.red, fontWeight: 600 } : undefined}>{dayType ? `${a.minutes}m` : <>{Math.floor(t / 60)}:{String(t % 60).padStart(2, "0")}/{a.minutes}:00</>}</span>
+                <span className="hd-step-t" style={isOver ? { color: C.behind, fontWeight: 600 } : undefined}>{dayType ? `${a.minutes}m` : <>{Math.floor(t / 60)}:{String(t % 60).padStart(2, "0")}/{a.minutes}:00</>}</span>
               </button>
               </React.Fragment>
             );
@@ -5402,7 +5443,7 @@ function Tasks({ company, onSave, onAdd }) {
       {tab === "company" && (
         <div className="panel">
           <div className="strip" style={{ borderBottom: `1px solid ${C.border}` }}>
-            {[["on", C.green, "On Track"], ["off", C.red, "Off Track"], ["done", C.green, "Done"], ["notdone", C.amber, "Not Done"]].map(([s, c, l]) => (
+            {[["on", C.blue, "On Track"], ["off", C.behindFill, "Off Track"], ["done", C.greenFill, "Done"], ["notdone", C.behindFill, "Not Done"]].map(([s, c, l]) => (
               <div key={s} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: C.fs.sm, color: C.textMuted }}>
                 <div style={{ width: 8, height: 8, borderRadius: "50%", background: c }} /><span className="num">{visibleTasks.filter(t => t.status === s).length}</span> {l}
               </div>
@@ -5459,7 +5500,7 @@ function Tasks({ company, onSave, onAdd }) {
                         const met = meetsTarget(t);
                         const colors = {
                           on: { bg: C.greenTint, color: C.green, border: C.greenBorder },
-                          off: { bg: C.redTint1, color: C.red, border: C.redTint3 },
+                          off: { bg: C.behindBg, color: C.behindFill, border: C.behindBorder },
                           done: { bg: C.greenTint, color: C.green, border: C.greenBorder },
                           notdone: { bg: C.amberBg, color: C.amber, border: C.amberBorder },
                         };
@@ -5506,7 +5547,7 @@ function Tasks({ company, onSave, onAdd }) {
                 <div style={{ fontFamily: C.fontUI, fontSize: C.fs.sm, fontWeight: 600, padding: "10px 12px 6px", display: "flex", gap: 8, alignItems: "baseline" }}>{member.name}<span className="num" style={{ color: C.textMuted, fontWeight: 400, fontSize: C.fs.xs }}>{allTasks.length}</span></div>
                 {allTasks.map(t => {
                   const met = meetsTarget(t);
-                  const statusColor = t.status === "notdone" ? C.amber : t.status === "off" || met === false ? C.red : t.status === "done" || met === true ? C.green : C.green;
+                  const statusColor = t.status === "notdone" || t.status === "off" || met === false ? C.behindFill : t.status === "done" || met === true ? C.greenFill : C.blue;
                   const statusLabel = t.status === "notdone" ? "Not Done" : t.status === "done" ? "Done" : t.status === "off" ? "Off Track" : "On Track";
                   return (
                     <div key={t.id} className="lrow">
@@ -5779,8 +5820,8 @@ function Scorecard({ company, onSave, onAdd }) {
                             format={(v) => fmtMeasure(v, m.unit, true)}
                             className="sc-input"
                             style={{ fontWeight: val ? 600 : 400,
-                              background: onTarget === true ? C.greenTint : onTarget === false ? C.redTint1 : "transparent",
-                              color: val ? (onTarget === true ? C.green : onTarget === false ? C.red : C.text) : C.textDim }}
+                              background: onTarget === false ? C.behindBg : "transparent",
+                              color: val ? (onTarget === false ? C.behind : C.text) : C.textDim }}
                           />
                         </td>
                       );
@@ -5860,8 +5901,8 @@ function Scorecard({ company, onSave, onAdd }) {
                             placeholder="—"
                             style={{ width: 90, textAlign: "center", padding: "8px 8px", fontSize: C.fs.base, fontWeight: val ? 600 : 400,
                               border: `1px solid ${isCurrentWeek ? C.borderStrong : C.border}`,
-                              borderRadius: C.radius.control, background: onTarget === true ? C.greenTint : onTarget === false ? C.redTint1 : C.surface2,
-                              color: val ? (onTarget === true ? C.green : onTarget === false ? C.red : C.text) : C.textDim,
+                              borderRadius: C.radius.control, background: onTarget === false ? C.behindBg : C.inputBg,
+                              color: val ? (onTarget === false ? C.behind : C.text) : C.textDim,
                               fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
                           />
                         </div>
@@ -6304,7 +6345,7 @@ function Todos({ company, onSave, onAdd }) {
         <div className={`checkbox ${t.done ? "checked" : ""}`} role="checkbox" aria-checked={!!t.done} aria-label={`Mark done: ${t.title}`} onClick={() => toggle(t.id)}>{t.done && <Icon.check />}</div>
         <span className="grow" style={{ fontWeight: 500 }}>{t.title}{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
         <span className="lmeta lowner" title={getAssignees(t).join(", ")}>{getAssignees(t).join(", ") || "—"}</span>
-        <span className="lmeta num ldate wide" style={{ color: isOverdue ? C.red : undefined, fontWeight: isOverdue ? 600 : 400 }}>{t.dueDate ? <>{isOverdue ? "Overdue " : ""}{dateStr(new Date(t.dueDate))}</> : "—"}</span>
+        <span className="lmeta num ldate wide" style={{ color: isOverdue ? C.behind : undefined, fontWeight: isOverdue ? 600 : 400 }}>{t.dueDate ? <>{isOverdue ? "Overdue " : ""}{dateStr(new Date(t.dueDate))}</> : "—"}</span>
         <span className="lmeta lhuddle" title={huddleName || ""}>{huddleName || "—"}</span>
         <span className="lact">
           <NoteToggle open={noteOpen[t.id]} hasNote={!!t.notes} onClick={() => toggleNote(t.id)} />
@@ -6412,7 +6453,7 @@ const DEFAULT_CHART_DEPTS = [
   { id: "d3", label: "Finance",           color: "green",  staff: [] },
 ];
 const DEPT_COLORS = ["blue","yellow","green","red","purple"];
-const deptColor = (c) => ({ blue: C.blue, yellow: C.yellow, green: C.green, red: C.red, purple: C.purple })[c] || C.blue;
+const deptColor = (c) => ({ blue: C.goal1, yellow: C.goal2, green: C.greenFill, red: C.red, purple: C.goal4 })[c] || C.goal1;
 
 function migrateChart(raw) {
   // Migrate old dreamer/doer/salesRoles etc. format to new leaders/departments format
@@ -6654,7 +6695,7 @@ function MeetingHistory({ company }) {
   const timed = meetings.filter(m => Number(m.totalMinutes) > 0);
   const avgRating = rated.length ? (rated.reduce((a, m) => a + Number(m.rating), 0) / rated.length).toFixed(1) : null;
   const avgMinutes = timed.length ? Math.round(timed.reduce((a, m) => a + Number(m.totalMinutes), 0) / timed.length) : null;
-  const ratingColor = (r) => r >= 8 ? C.green : r >= 6 ? C.amber : C.red;
+  const ratingColor = (r) => r >= 8 ? C.greenFill : r >= 6 ? C.blue : C.behindFill;
   const huddleLabelOf = (m) => m.huddleName || (huddles.find(h => h.id === m.huddleId)?.name) || "Huddle";
   const countFor = (id) => allMeetings.filter(m => m.huddleId === id).length;
 
@@ -6775,7 +6816,7 @@ function RecapView({ text }) {
         const NoteLine = ({ list }) => list.length ? <div className="hd-note" style={{ marginTop: 0 }}>{list.join(" · ")}</div> : null;
         if (sec.key === "ATTENDEES") return block(title, <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{raw.join(", ").split(/,\s*/).filter(Boolean).map(n => <span key={n} className="chip" style={{ color: C.text }}>{n}</span>)}</div>, si);
         if (sec.key === "HEADLINES FROM THE WEEK") return block(title, <div>{raw.map((l, i) => { if (isNote(l)) return null; const m = /^\[([A-Z][A-Z ]*)\]\s*(.*)$/.exec(l); return <div key={i} style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "4px 0", maxWidth: "90ch" }}>{m && <span className="chip" style={{ flexShrink: 0 }}>{m[1].charAt(0) + m[1].slice(1).toLowerCase()}</span>}<span>{m ? m[2] : l}<NoteLine list={noteOf(i)} /></span></div>; })}</div>, si);
-        if (sec.key === "OFF-TRACK QUARTERLY TASKS") return block(title, <div>{raw.map((l, i) => { if (isNote(l)) return null; const m = /^✗\s*(.*?)(?:\s\(([^()]*)\))?$/.exec(l); return <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "4px 0" }}><span className="dot" style={{ background: C.red }} aria-label="Off track" /><span>{m ? m[1] : l}<NoteLine list={noteOf(i)} /></span>{m && m[2] && <span style={{ color: C.textMuted }}>{m[2]}</span>}</div>; })}</div>, si);
+        if (sec.key === "OFF-TRACK QUARTERLY TASKS") return block(title, <div>{raw.map((l, i) => { if (isNote(l)) return null; const m = /^✗\s*(.*?)(?:\s\(([^()]*)\))?$/.exec(l); return <div key={i} style={{ display: "flex", gap: 8, alignItems: "center", padding: "4px 0" }}><span className="dot" style={{ background: C.behindFill }} aria-label="Off track" /><span>{m ? m[1] : l}<NoteLine list={noteOf(i)} /></span>{m && m[2] && <span style={{ color: C.textMuted }}>{m[2]}</span>}</div>; })}</div>, si);
         if (sec.key === "PROBLEMS SOLVED" || sec.key === "TO-DOS COMPLETED") return block(title, <div>{raw.map((l, i) => { if (isNote(l)) return null; const m = /^✓\s*([^:]*)(?::\s*(.*))?$/.exec(l); return <div key={i} style={{ display: "flex", gap: 8, alignItems: "baseline", padding: "4px 0", maxWidth: "90ch" }}><span className="dot" style={{ background: C.green, alignSelf: "center" }} aria-label="Done" /><span><span style={{ fontWeight: 600 }}>{m ? m[1] : l}</span>{m && m[2] && <span style={{ color: C.textMuted }}> {m[2]}</span>}<NoteLine list={noteOf(i)} /></span></div>; })}</div>, si);
         if (sec.key === "OPEN TO-DOS BY TEAM MEMBER") {
           const rows = []; let person = "";
@@ -6789,14 +6830,14 @@ function RecapView({ text }) {
             <div className="dt-wrap"><table className="dt" style={{ maxWidth: 900 }}>
               <thead><tr><th>Person</th><th>To-do</th><th className="r">Due</th><th className="shrink"></th></tr></thead>
               <tbody>{rows.map((r, i) => <tr key={i}><td className="muted" style={{ whiteSpace: "nowrap" }}>{i === 0 || rows[i - 1].person !== r.person ? r.person : ""}</td><td>{r.title}{r.note && <div className="hd-note" style={{ marginTop: 0 }}>{r.note}</div>}</td><td className="r num" style={{ whiteSpace: "nowrap", color: r.tag.includes("OVERDUE") ? C.red : C.textMuted }}>{r.due || "—"}</td>
-                <td className="shrink">{r.tag.includes("OVERDUE") ? <span style={{ color: C.red, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}><Icon.warning /> Overdue</span> : r.tag === "NEW" ? <span className="chip">New</span> : null}</td></tr>)}</tbody>
+                <td className="shrink">{r.tag.includes("OVERDUE") ? <span style={{ color: C.behind, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}><Icon.warning /> Overdue</span> : r.tag === "NEW" ? <span className="chip">New</span> : null}</td></tr>)}</tbody>
             </table></div>
           ), si);
         }
         if (sec.key === "SCORECARD") return block(title, <div style={{ maxWidth: "110ch" }}>{sec.lines.map((l, i) => {
           const detail = /^\s{4}/.test(l), t = l.trim(), m = /^(.*?)\s*→\s*(ON PACE|BEHIND PACE)$/.exec(t);
           return <div key={i} style={{ padding: detail ? "1px 0 1px 16px" : i === 0 ? "0 0 4px" : "8px 0 1px", fontWeight: !detail && i > 0 ? 600 : 400, color: detail || i === 0 ? C.textMuted : C.text, fontSize: detail ? C.fs.sm : C.fs.base }}>
-            {m ? m[1] : t}{m && <span style={{ fontWeight: 600, color: m[2] === "BEHIND PACE" ? C.red : C.text }}> → {m[2] === "ON PACE" ? "On pace" : "Behind pace"}</span>}
+            {m ? m[1] : t}{m && <span style={{ fontWeight: 600, color: m[2] === "BEHIND PACE" ? C.behind : C.text }}> → {m[2] === "ON PACE" ? "On pace" : "Behind pace"}</span>}
           </div>;
         })}</div>, si);
         if (sec.key === "INDIVIDUAL RATINGS") return block(title, (
@@ -7080,7 +7121,7 @@ function Settings({ company, onSave, session }) {
                 <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 12, padding: "8px 12px", background: C.surface2, borderRadius: C.radius.control }}>
                   <span style={{ color: C.text, fontWeight: 600 }}><span className="num">{total}</span> days total</span>
                   {" · "}
-                  <span style={{ color: remaining <= 14 ? C.red : remaining <= 30 ? C.amber : C.text, fontWeight: 600 }}><span className="num">{remaining}</span> days remaining</span>
+                  <span style={{ color: remaining <= 30 ? C.behind : C.text, fontWeight: 600 }}><span className="num">{remaining}</span> days remaining</span>
                   {" · "}
                   {elapsed}% elapsed
                 </div>
@@ -7499,7 +7540,7 @@ function rptCompute(company, year, q) {
 }
 
 // ── Small presentational pieces (CSS variables, so print can force light) ──
-const RPT_STATUS = { good: "green", warn: "amber", bad: "red", none: "neutral" };
+const RPT_STATUS = { good: "greenFill", warn: "blue", bad: "behindFill", none: "neutral" };
 function RptDot({ status, label }) {
   return <span className="rpt-dot" role="img" aria-label={label || status} style={{ background: rptVar(RPT_STATUS[status] || "neutral") }} />;
 }
@@ -7614,7 +7655,7 @@ function RptBars({ data, goal, title, height = 190, showValues, unit, tipFmt, go
           // themes). Only a missed week's value label is red. In print, missed
           // bars also get a hatch so they read in black and white.
           const miss = d.status === "bad";
-          const fill = miss ? rptVar("inputBottom") : rptVar("blue");
+          const fill = miss ? rptVar("chartMiss") : rptVar("blue");
           const by = d.value != null ? Math.min(y(d.value), y(0)) : 0;
           const bh = d.value != null ? Math.max(1, Math.abs(y(0) - y(d.value))) : 0;
           return (
@@ -7698,7 +7739,7 @@ function RptSummary({ r }) {
         <RptTile label="Average meeting rating" notTracked={hu.rated === 0} value={rptNum1(hu.avgRating)} status={hu.avgRating == null ? "none" : hu.avgRating >= 8 ? "good" : hu.avgRating >= 6 ? "warn" : "bad"} sub={hu.rated ? `${hu.rated} rated meeting${hu.rated === 1 ? "" : "s"}` : null} />
         <RptTile label="Issues solved" notTracked={!is.tracked} value={is.resolved} status="none" sub={is.tracked && is.resolvedWithDate < is.resolvedUpToEnd ? "Partial — see Issues" : null} />
       </div>
-      <div className="rpt-foot">Dots: green = 80%+ (rating 8+), amber = 50–79% (rating 6–7.9), red = below that. Gray = a count with no target.</div>
+      <div className="rpt-foot">Dots: green = 80%+ (rating 8+), blue = 50–79% (rating 6–7.9), orange = below that. Gray = a count with no target.</div>
     </RptSection>
   );
 }
@@ -7709,7 +7750,7 @@ function RptGoalCell({ g, unit }) {
   if (g.empty) return <span className="rpt-muted">No numbers</span>;
   if (g.noGoal) return <span className="rpt-muted">No goal</span>;
   const word = goalStatusWord(g);
-  return <span style={{ color: g.good ? undefined : rptVar("red"), fontWeight: 600, whiteSpace: "nowrap" }}>{g.rollup === "sum" ? <span className="num">{rptPctText(g.pct)} </span> : <span className="num">{rptUnitVal(g.actual, unit)} </span>}<span style={{ fontWeight: 400 }}>{word}</span></span>;
+  return <span style={{ color: rptVar(g.good ? "green" : "behind"), fontWeight: 600, whiteSpace: "nowrap" }}>{g.rollup === "sum" ? <span className="num">{rptPctText(g.pct)} </span> : <span className="num">{rptUnitVal(g.actual, unit)} </span>}<span style={{ fontWeight: 400 }}>{word}</span></span>;
 }
 // Quarter / year goal tracking table (top of the Scorecard section).
 function RptGoals({ r }) {
@@ -7730,7 +7771,7 @@ function RptGoals({ r }) {
               <td className="r num">{g.actual == null ? "—" : rptUnitVal(g.actual, m.unit)}</td>
               <td className="r num">{g.pct == null ? "—" : rptPctText(g.pct)}</td>
               <td className="r num">{g.expected == null || g.complete ? "—" : `${g.lower ? "≤ " : ""}${rptUnitVal(g.expected, m.unit)}`}</td>
-              <td>{g.empty ? <span className="rpt-muted">No numbers</span> : g.noGoal ? <span className="rpt-muted">No goal</span> : <span style={{ color: g.good ? undefined : rptVar("red"), fontWeight: 600 }}>{goalStatusWord(g)}</span>}</td>
+              <td>{g.empty ? <span className="rpt-muted">No numbers</span> : g.noGoal ? <span className="rpt-muted">No goal</span> : <span style={{ color: rptVar(g.good ? "green" : "behind"), fontWeight: 600 }}>{goalStatusWord(g)}</span>}</td>
               {isYear && byQ.map((qg, i) => <td key={i}><RptGoalCell g={qg} unit={m.unit} /></td>)}
             </tr>
           ))}</tbody>
@@ -7755,7 +7796,7 @@ function RptScorecard({ r }) {
       {sc.rows.length > 0 && sc.weeks.length > 0 && (
         <div className="rpt-legend rpt-legend-top">
           <span><i style={{ background: rptVar("blue") }} /> Hit goal</span>
-          <span><i className="rpt-miss-key" style={{ background: rptVar("inputBottom") }} /> Missed</span>
+          <span><i className="rpt-miss-key" style={{ background: rptVar("chartMiss") }} /> Missed</span>
           <span><i className="rpt-dash" /> Goal</span>
           <span>– = no number</span>
           <span className="rpt-noprint">Hover a bar to see its value.</span>
@@ -7818,7 +7859,7 @@ function RptHuddles({ r }) {
   );
 }
 
-const RPT_TASK_STATUS = { done: ["good", "Done"], on: ["good", "On track"], off: ["bad", "Off track"], notdone: ["warn", "Not done"] };
+const RPT_TASK_STATUS = { done: ["good", "Done"], on: ["good", "On track"], off: ["bad", "Off track"], notdone: ["bad", "Not done"] };
 function RptStatus({ s }) {
   const [lvl, word] = RPT_TASK_STATUS[s] || ["none", s || "—"];
   return <span style={{ whiteSpace: "nowrap" }}><RptDot status={lvl} label={word} /> {word}</span>;
@@ -7847,7 +7888,7 @@ function RptTaskQuarter({ tq, showHeading }) {
       {tq.note && <RptNote>{tq.note}</RptNote>}
       {tq.rows && (tq.rows.length === 0 ? <RptNote>No quarterly tasks recorded.</RptNote> : (<>
         <div className="rpt-stats"><span>Completion <b className="num">{rptPctText(tq.pct)}</b> · <span className="num">{tq.done}</span> of <span className="num">{tq.total}</span> done</span><span className="rpt-muted">{tq.source === "archive" ? "From the Historical Quarters archive" : "From current Quarterly Tasks"}</span></div>
-        <RptSplitBar title={`${tq.label} tasks: ${tq.done} done, ${tq.total - tq.done} not done`} parts={[{ label: "Done", value: tq.done, color: rptVar("blue") }, { label: "Not done", value: tq.total - tq.done, color: rptVar("inputBottom") }]} />
+        <RptSplitBar title={`${tq.label} tasks: ${tq.done} done, ${tq.total - tq.done} not done`} parts={[{ label: "Done", value: tq.done, color: rptVar("blue") }, { label: "Not done", value: tq.total - tq.done, color: rptVar("chartMiss") }]} />
         <div className="rpt-two">
           <div className="rpt-scroll rpt-keep">
             <table className="rpt-table">
@@ -8056,7 +8097,7 @@ function teamPerson(p) {
   };
 }
 const TEAM_COLS = [["tasks", "Quarterly tasks done"], ["metrics", "Weekly metrics on goal"], ["todos", "To-dos done on time"], ["huddles", "Huddles attended"]];
-const TEAM_WORD = { good: "Green, 80% or more", warn: "Amber, 60 to 79%", bad: "Red, under 60%", none: "None" };
+const TEAM_WORD = { good: "Green, 80% or more", warn: "Blue, 60 to 79%", bad: "Orange, under 60%", none: "None" };
 const TEAM_MARK = { g: "on goal", m: "missed", b: "blank", n: "no goal set" };
 const teamSince = (day) => `Tracked since ${parseLocalDate(day).toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
 const initialsOf = (name) => String(name || "").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
@@ -8093,7 +8134,7 @@ function TeamResults({ views, heading = "How each person did" }) {
       <div className="tr-head">
         <h3>{heading}</h3>
         {list.length > 1 && <span className="tr-switch" role="group" aria-label="Period">{list.map(v => <button key={v.key} aria-pressed={v === view} className={v === view ? "on" : ""} onClick={() => setViewKey(v.key)}>{v.label}</button>)}</span>}
-        <span className="tr-hint">Green is 80% and up, amber 60 to 79%, red under 60%.</span>
+        <span className="tr-hint">Green is 80% and up, blue is 60 to 79%, orange is under 60%.</span>
       </div>
       {people.length === 0 ? <div className="panel"><div className="lempty">No team members yet. Add staff in Cortex and they appear here.</div></div> : (
         <div className="panel dt-wrap tr-table">
@@ -8337,7 +8378,7 @@ const rptCss = () => `
   .rpt-picker label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--c-text-muted)}
   .rpt-picker select{width:auto;min-width:130px}
   .rpt-period{font-size:13px;color:var(--c-text-muted);margin-bottom:16px}
-  .rpt-section{background:var(--c-surface2);border:1px solid var(--c-border);border-radius:4px;padding:16px;margin-bottom:16px}
+  .rpt-section{background:var(--c-surface2);border-radius:var(--radius-card);padding:16px;margin-bottom:16px}
   .rpt-h2{font-size:17px;font-weight:600;margin:0 0 4px;color:var(--c-text)}
   .rpt-h3{font-size:14px;font-weight:600;margin:16px 0 8px;color:var(--c-text)}
   .rpt-sub{font-size:13px;color:var(--c-text-muted);margin-bottom:12px}
@@ -8375,7 +8416,7 @@ const rptCss = () => `
   .rpt-chart .rpt-hit{cursor:default}
   .rpt-tip{position:absolute;transform:translate(-50%,calc(-100% - 6px));background:var(--c-text);color:var(--c-surface2);font-size:12px;line-height:1.3;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;z-index:5;font-family:var(--font-mono)}
   .rpt-chart .rpt-goal{fill:var(--c-text-muted);font-weight:600}
-  .rpt-chart .rpt-val.miss{fill:var(--c-red)}
+  .rpt-chart .rpt-val.miss{fill:var(--c-behind)}
   .rpt-chart .rpt-hatch{display:none}
   .rpt-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--c-text-muted);margin-top:4px}
   .rpt-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
@@ -8510,7 +8551,7 @@ function QuarterHistoryView({ company, history, expanded, setExpanded }) {
 
   const sel = history.find(q => q.quarter === expanded) || history[0];
   const qAvg = (q) => q.meetingRatings?.length ? (q.meetingRatings.reduce((a, r) => a + r.rating, 0) / q.meetingRatings.length).toFixed(1) : "—";
-  const rColor = (v) => v >= 8 ? C.green : v >= 6 ? C.amber : C.red;
+  const rColor = (v) => v >= 8 ? C.greenFill : v >= 6 ? C.blue : C.behindFill;
   const statusTag = (st) => <span className={st === "done" ? "tag-done" : st === "on" ? "tag-on" : st === "notdone" ? "tag-notdone" : "tag-off"}>{st === "done" ? "Completed" : st === "on" ? "On Track" : st === "notdone" ? "Not Done" : "Off Track"}</span>;
   const tasks = sel.tasks || [];
   const todos = sel.todos || [];
