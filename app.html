@@ -306,11 +306,11 @@ const makeSTYLE = (C) => `
   .md-row:focus-visible,.hd-step:focus-visible,.sidebar-link:focus-visible,.tab:focus-visible,.tr-switch button:focus-visible{outline-offset:-2px}
   .num,.mono,.dt,.rpt-table,.timer-display,input[type=number],input[type=date],input[type=time]{font-variant-numeric:tabular-nums}
   /* ── Glass: only for things that float ── */
-  .glass{background:${C.glassSolid};box-shadow:${C.glassShadow},${C.glassEdge}}
+  .glass{background-color:${C.glassSolid};box-shadow:${C.glassShadow},${C.glassEdge}}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .glass{background:${C.glass};-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+    .glass{background-color:${C.glass};-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
   }
-  @media(prefers-reduced-transparency:reduce){.glass{background:${C.glassSolid};-webkit-backdrop-filter:none;backdrop-filter:none}}
+  @media(prefers-reduced-transparency:reduce){.glass{background-color:${C.glassSolid};-webkit-backdrop-filter:none;backdrop-filter:none}}
   /* ── Inputs and dropdowns ── */
   input,textarea,select{background-color:${C.inputBg};border:none;color:${C.text};font-family:${C.fontUI};border-radius:${C.radius.control}px;padding:10px 14px;line-height:1.4;width:100%;font-size:${C.fs.base}px;outline:none;transition:background-color .12s,box-shadow .12s}
   input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.focus};outline-offset:0}
@@ -539,7 +539,7 @@ const makeSTYLE = (C) => `
   @media(max-width:768px){
     .vast-rail{width:min(320px,calc(100vw - 24px));z-index:62;padding-bottom:calc(12px + env(safe-area-inset-bottom));top:calc(12px + env(safe-area-inset-top))}
     .vast-rail:not(.open){transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
-    .vast-rail.glass{background:${C.glassSolid}}
+    .vast-rail.glass{background-color:${C.glassSolid}}
     .sidebar-link{min-height:44px}
     .rail-shade{position:fixed;inset:0;background:${C.dim};z-index:61}
     .page,.page.slim{margin-left:0;padding:calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
@@ -558,35 +558,161 @@ const makeSTYLE = (C) => `
     .tabbar .live-dot{position:absolute;top:7px;left:calc(50% + 10px)}
   }
   /* ── Everyday screens ── */
-  .progress-bar{height:6px;background:${C.surface3};border-radius:3px;overflow:hidden}
-  .progress-fill{height:100%;background:${C.green};border-radius:3px;transition:width 0.5s}
-  .stat-card{background:${C.surface2};border-radius:${C.radius.card}px;padding:20px;text-align:center;box-shadow:none}
-  .sc-wrap{max-height:calc(100vh - 150px)}
+  .stack{display:grid;gap:${C.space.gap || 22}px;grid-template-columns:minmax(0,1fr)}
+  .who{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%}
+  .who > span:last-child{overflow:hidden;text-overflow:ellipsis}
+  .who .tr-av + .tr-av{margin-left:-15px;box-shadow:0 0 0 2px var(--c-surface2)}
+  .pick{min-height:${C.h.small}px;padding:5px 13px;border-radius:17px;background:${C.surface3};color:${C.textMuted};font-size:${C.fs.sm}px;font-weight:500;white-space:normal;text-align:left;overflow-wrap:anywhere}
+  .pick:hover{background:${C.btnBg}}
+  .pick.on{background:${C.selBg};color:${C.link};font-weight:600}
+  .picks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:${C.textMuted}}
+  .st-pick{border-radius:18px;min-height:36px!important;width:124px;font-size:${C.fs.sm}px;font-weight:600;padding:6px 30px 6px 14px;background-color:${C.surface3};color:${C.text}}
+  .st-pick.off,.st-pick.notdone{background-color:${C.behindBg};color:${C.behind}}
+  .st-pick.done{background-color:${C.greenTint};color:${C.green}}
+  .seg{display:flex;gap:3px;height:8px}
+  .seg i{display:block;border-radius:4px;min-width:8px}
+  .seg-key{display:flex;flex-wrap:wrap;gap:6px 30px;margin-top:10px;font-size:${C.fs.sm}px;font-weight:600}
+  .seg-key b{font-size:28px;font-weight:${C.fw.title};letter-spacing:-.02em;color:${C.text};margin-right:5px;font-variant-numeric:tabular-nums}
+  /* Dashboard */
+  .dash-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 56px;align-items:center;padding:26px 28px}
+  .dash-top h2{font-size:26px;letter-spacing:-.02em;overflow-wrap:anywhere}
+  .dash-top p{color:${C.textMuted};margin-top:4px}
+  .dash-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .dash-bar + .dash-bar{margin-top:16px}
+  .dash-bar div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .dash-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
+  .dash-grid.one{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
+  .dash-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-bottom:.5px solid ${C.border}}
+  .dash-row:last-child{border-bottom:none}
+  .dash-row > :first-child{min-width:0;overflow-wrap:anywhere}
+  .see-all{background:transparent;padding:4px 0 4px 10px;min-height:${C.h.small}px;font-size:${C.fs.sm}px;color:${C.text}}
+  .see-all svg{width:13px;height:13px}
+  .my-row{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0}
+  .my-row > :first-child{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+  .my-item{border-bottom:.5px solid ${C.border}}
+  .my-item:last-child{border-bottom:none}
+  .my-more{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:flex-end;padding:0 0 12px}
+  .my-more label{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:${C.fs.xs}px;color:${C.textMuted}}
+  .spark{display:flex;align-items:flex-end;gap:4px;height:28px;flex-shrink:0}
+  .spark i{display:block;width:10px;border-radius:2px;background:${C.chartHit}}
+  .spark i.m{background:${C.chartMiss}}
+  .spark i.b{background:transparent}
+  /* Number boxes: gray while there is nothing to say, orange when the weekly goal was missed */
+  .cell-in{width:96px;height:40px;min-height:40px!important;border-radius:${C.radius.cell}px;padding:4px 12px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+  .cell-in.miss-in{background-color:${C.behindBg};color:${C.behind};font-weight:600}
+  .cell-in:focus{background-color:${C.inputBg};color:${C.text}}
+  /* Scorecard */
+  .sc-wrap{max-height:calc(100vh - 170px);min-height:260px}
   .sc-table td,.sc-table th{white-space:nowrap}
-  .sc-table th.sc-name,.sc-table td.sc-name{position:sticky;left:0;z-index:1;background:${C.surface2};min-width:200px;max-width:340px;box-shadow:inset -1px 0 0 ${C.border}}
+  .sc-table th{line-height:1.25}
+  .sc-table th small{display:block;font-size:${C.fs.xs}px;font-weight:400}
+  .sc-table th.sc-name,.sc-table td.sc-name{position:sticky;left:0;z-index:1;background:${C.surface2};min-width:210px;max-width:260px;box-shadow:inset -.5px 0 0 ${C.border}}
   .sc-table th.sc-name{z-index:3}
-  .sc-table tbody tr:hover td.sc-name{background:${C.tableHover}}
-  .sc-table td.sc-cell{padding:2px 4px;text-align:right}
-  .sc-input{width:88px;height:30px;min-height:30px!important;text-align:right;padding:2px 8px;font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.sm}px;border:1px solid transparent!important;border-radius:${C.radius.control}px;box-shadow:none!important}
-  .sc-input:hover{border-color:${C.inputBorder}!important}
-  .sc-input:focus{border-color:${C.focus}!important;background:${C.inputBg}!important;color:${C.text}!important}
-  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px;align-items:start;margin-bottom:12px}
-  .set-wide{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}
-  .set-wide .md-list{top:72px}
-  .set-hidden{display:none!important}
-  .set-wide > div > div > .set-sec{max-width:none}
-  .ldate{width:96px;text-align:right}
-  .hl-group{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};background:${C.surface3};border-top:1px solid ${C.border};border-bottom:1px solid ${C.border}}
-  .hl-group-n{font-weight:400}
-  .hl-added{width:118px;text-align:right}
-  .ldate.wide{width:156px}
-    .ldate,.ldate.wide,.hl-added{width:auto;text-align:left}
+  .sc-nm{display:block;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .sc-own{width:auto;min-height:24px!important;padding:0 20px 0 6px;margin-left:-6px;font-size:13px;color:${C.textMuted};background-color:transparent;background-position:right 5px center;border-radius:8px;max-width:210px}
+  .sc-own:hover{background-color:${C.surface3}}
+  .sc-table td.sc-cell{padding:2px 3px;text-align:right}
+  .sc-input{width:84px;height:32px;min-height:32px!important;text-align:right;padding:2px 9px;font-variant-numeric:tabular-nums;background-color:transparent;border-radius:${C.radius.shade}px}
+  .sc-input:hover{background-color:${C.surface3}}
+  .sc-input.now{width:92px;height:40px;min-height:40px!important;border-radius:${C.radius.cell}px;background-color:${C.inputBg};padding:4px 12px}
+  .sc-input.miss-in{background-color:${C.behindBg};color:${C.behind};font-weight:600}
+  .sc-input:focus{background-color:${C.inputBg};color:${C.text}}
+  /* Quick lists */
+  .item-card{display:flex;align-items:center;gap:16px;background:${C.surface2};border-radius:${C.radius.card}px;padding:16px 24px;min-height:72px}
+  .item-card + .item-card{margin-top:12px}
+  .item-card .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+  .item-card b{font-weight:600}
+  .prio{width:84px;font-size:${C.fs.sm}px;font-weight:600;flex-shrink:0}
+  .prio.p1{color:${C.behind}}
+  .btn-flag{background:transparent;color:${C.link}}
+  .btn-flag:hover{background:${C.selBg}}
+  .btn-flag.on{color:${C.textMuted}}
+  /* Navigator: page to read, then the form */
+  .nav-lead{padding:32px 34px}
+  .nav-lead .label{margin-bottom:6px}
+  .nav-lead h2{font-size:30px;letter-spacing:-.02em;line-height:1.25;max-width:26em;overflow-wrap:anywhere}
+  .nav-lead p{color:${C.textMuted};margin-top:12px;max-width:42em;overflow-wrap:anywhere;white-space:pre-line}
+  .nav-target{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:flex-start;margin-top:12px}
+  .nav-target b{display:block;font-size:${C.fs.title}px;font-weight:${C.fw.title};letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .nav-target > p{flex:1 1 260px;align-self:center;overflow-wrap:anywhere;white-space:pre-line}
+  .nav-two{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:22px;align-items:start}
+  .nav-line{min-height:48px;padding:12px 0;border-bottom:.5px solid ${C.border};overflow-wrap:anywhere;white-space:pre-line}
+  .nav-line:last-child{border-bottom:none}
+  .nav-line.pair{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px}
+  .nav-line.pair > span:first-child{color:${C.textMuted}}
+  .nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:22px;align-items:start}
+  .nav-card{background:${C.surface2};border-radius:${C.radius.card}px;padding:22px 24px;min-width:0}
+  .nav-card-head{font-size:${C.fs.md}px;font-weight:${C.fw.title};letter-spacing:-.015em;margin-bottom:14px}
+  .nav-field{margin-bottom:14px;min-width:0}
+  .nav-field:last-child{margin-bottom:0}
+  .nav-label{display:block;font-size:13px;color:${C.textMuted};margin-bottom:5px}
+  .nav-ta{resize:none;overflow:hidden;min-height:${C.h.control}px;display:block}
+  .nav-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+  .nav-row .nav-field{margin-bottom:0}
+  .nav-money{position:relative}
+  .nav-money-sign{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:${C.textMuted};pointer-events:none}
+  .nav-money-in{padding-left:26px;font-variant-numeric:tabular-nums}
+  .nav-money-in.nav-money-nosign{padding-left:14px}
+  /* Responsibility chart */
+  .oc-lead{display:flex;flex-direction:column;align-items:center}
+  .oc-lead .card{width:100%;max-width:400px}
+  .oc-line{width:1px;height:22px;background:${C.scrollThumb}}
+  .oc-cross{height:1px;background:${C.scrollThumb};margin:0 12%}
+  .oc-depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:18px;margin-top:22px;align-items:start}
+  .oc-person{display:flex;align-items:center;gap:12px;min-width:0}
+  .oc-person > span:last-child{min-width:0;overflow-wrap:anywhere}
+  .oc-person b{display:block;font-weight:600;line-height:1.3}
+  .oc-dept h3{display:flex;align-items:center;gap:9px;font-size:18px;margin-bottom:14px;overflow-wrap:anywhere}
+  .oc-dept h3 i{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+  .oc-seat{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:.5px solid ${C.border}}
+  .oc-seat:last-child{border-bottom:none}
+  .oc-seat > *{min-width:0;overflow-wrap:anywhere}
+  .oc-seat > :last-child{color:${C.textMuted};font-size:${C.fs.sm}px;text-align:right}
+  .oc-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;padding:14px 0;border-bottom:.5px solid ${C.border}}
+  .oc-form:last-child{border-bottom:none}
+  /* Settings */
+  .set-col{max-width:760px;margin:0 auto}
+  .set-h{font-size:13px;font-weight:600;color:${C.textMuted};margin:26px 24px 8px;letter-spacing:0}
+  .set-col > .set-h:first-child{margin-top:0}
+  .sgroup{background:${C.surface2};border-radius:${C.radius.card}px;padding:2px 24px}
+  .sgroup .field > input,.sgroup .field > select{background-color:${C.inputBg};padding:8px 14px;border-radius:${C.radius.control}px;max-width:360px;margin-left:auto}
+  .sgroup .field > input.set-name{text-align:left;max-width:none;font-weight:600;margin-left:0}
+  .sgroup .field > .picks{flex-basis:100%;padding-bottom:6px}
+  .set-goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;flex-basis:100%;padding-bottom:8px}
+  .set-goal label span{display:block;font-size:13px;color:${C.textMuted};margin-bottom:5px}
+  .set-note{font-size:13px;color:${C.textMuted};margin:9px 24px 0}
+  .set-note a{color:${C.link}}
+  .set-link{background:transparent;color:${C.link};padding:8px 0;min-height:${C.h.control}px;justify-content:flex-start}
+  .ldate{text-align:right;min-width:92px}
+  @media(max-width:1180px){.dash-grid{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:768px){
+    .stack,.dash-grid,.nav-two{gap:16px;grid-template-columns:minmax(0,1fr)}
+    .dash-top{grid-template-columns:minmax(0,1fr);padding:20px 18px}
+    .ldate{text-align:left;min-width:0}
+    .cell-in{height:44px;min-height:44px!important}
+    .item-card{flex-wrap:wrap;gap:8px 12px;padding:14px 18px}
+    .item-card .grow{flex-basis:100%}
+    .item-card .lact{margin-left:auto}
+    .prio{width:auto}
+    .pick{min-height:44px;border-radius:22px}
+    .st-pick{min-height:44px!important;border-radius:22px;width:136px}
+    .nav-lead{padding:22px 18px}
+    .nav-lead h2{font-size:24px}
+    .nav-line.pair{grid-template-columns:minmax(0,1fr);gap:2px}
+    .oc-cross{display:none}
+    .oc-form{grid-template-columns:minmax(0,1fr)}
+    .set-h,.set-note{margin-left:18px;margin-right:18px}
+    .sgroup{padding:2px 18px}
+    .sgroup .field > input{max-width:none}
+    .task-m{padding:14px 18px;border-bottom:.5px solid ${C.border}}
+    .task-m:last-child{border-bottom:none}
+  }
   /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
   .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
   .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
   .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
-  .tr-av{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--c-text);color:var(--c-surface2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
-  .tr-av.sm{width:22px;height:22px;font-size:10px}
+  .tr-av{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:var(--c-btn-bg);color:var(--c-text);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+  .tr-av.sm{width:26px;height:26px}
   .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
   .tr-name{display:block;font-weight:600;line-height:1.3}
   .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
@@ -1469,6 +1595,34 @@ function CheckBox({ checked, onToggle, label }) {
   );
 }
 
+// Whose it is: initials and name. Several people can share a to-do.
+function Who({ names, empty = "—" }) {
+  const list = toArray(names).filter(Boolean);
+  if (!list.length) return <span className="muted">{empty}</span>;
+  return <span className="who" title={list.join(", ")}>{list.slice(0, 3).map(n => <Avatar key={n} name={n} small />)}<span>{list.join(", ")}</span></span>;
+}
+function HuddleFilter({ value, onChange, huddles }) {
+  return (
+    <select className="glass" aria-label="Filter by huddle" value={value} onChange={e => onChange(e.target.value)}>
+      <option value="all">All Huddles</option>
+      {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+    </select>
+  );
+}
+// Tap names on and off. `Everyone` picks all, or clears all when all are picked.
+function AssignPicker({ members, value, onChange }) {
+  if (!members.length) return null;
+  const list = value || [], all = members.map(m => m.name), every = all.every(n => list.includes(n));
+  return (
+    <div className="picks addbar-people">
+      <span>Assign to:</span>
+      {all.map((n, i) => { const on = list.includes(n); return <button key={members[i].id} className={`pick ${on ? "on" : ""}`} aria-pressed={on} onClick={() => onChange(on ? list.filter(a => a !== n) : [...list, n])}>{on && <Icon.check />}{n}</button>; })}
+      <button className={`pick ${every ? "on" : ""}`} aria-pressed={every} onClick={() => onChange(every ? [] : all)}>{every && <Icon.check />}Everyone</button>
+    </div>
+  );
+}
+const COACHING_MAILTO = "mailto:info@job-dox.com?subject=VAST%20Coaching%20Program%20-%20Application&body=Hi%20there%2C%0A%0AI%27m%20interested%20in%20applying%20for%20the%20VAST%20Coaching%20Program.%0A%0AMy%20name%3A%0AMy%20business%3A%0AMy%20trade%20%2F%20industry%3A%0ANumber%20of%20employees%3A%0ABest%20number%20to%20reach%20me%3A%0A%0AA%20little%20about%20what%20I%27m%20hoping%20to%20accomplish%3A%0A%0ALooking%20forward%20to%20connecting!";
+
 // ─── SIDEBAR ──────────────────────────────────────────────────────────
 const SideLabel = ({ children }) => <div className="rail-label">{children}</div>;
 function SideLink({ id, view, setView, slim, icon: Ico, label, badge, live }) {
@@ -1588,7 +1742,7 @@ function Sidebar({ view, setView, company, theme, toggleTheme, mobileOpen, setMo
           {!slim && me && me.name && <div className="rail-me"><Avatar name={me.name} /><div style={{ minWidth: 0 }}><b title={me.name}>{me.name}</b>{role && <span className="sub">{role}</span>}</div></div>}
           {!slim && (
             <button className="sidebar-link"
-              onClick={() => { window.location.href = "mailto:info@job-dox.com?subject=VAST%20Coaching%20Program%20-%20Application&body=Hi%20there%2C%0A%0AI%27m%20interested%20in%20applying%20for%20the%20VAST%20Coaching%20Program.%0A%0AMy%20name%3A%0AMy%20business%3A%0AMy%20trade%20%2F%20industry%3A%0ANumber%20of%20employees%3A%0ABest%20number%20to%20reach%20me%3A%0A%0AA%20little%20about%20what%20I%27m%20hoping%20to%20accomplish%3A%0A%0ALooking%20forward%20to%20connecting!"; }}>
+              onClick={() => { window.location.href = COACHING_MAILTO; }}>
               <Icon.rocket /><span>Apply for Coaching</span>
             </button>
           )}
@@ -1660,145 +1814,82 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
   const qRemaining = qEnd ? Math.max(0, Math.round((qEnd - today) / 86400000)) : null;
   const qTimePct = Math.min(100, Math.round((qElapsed / qTotal) * 100));
 
+  const daysLeft = qEnd ? Math.round((qEnd - today) / 86400000) : null;
+  const left = daysLeft === null ? q : `${q} ${daysLeft < 0 ? "has ended" : daysLeft === 0 ? "ends today" : daysLeft === 1 ? "ends tomorrow" : `ends in ${daysLeft} days`}`;
+  const huddles = company.huddles || [{ id: "huddle-1", name: "Weekly Huddle" }];
+  const choices = dayChoices(company);   // offers the quarterly / annual meeting near the end of a quarter
+  const word = (s) => s === "done" ? ["tag-done", "Done"] : s === "on" ? ["tag-on", "On Track"] : s === "notdone" ? ["tag-notdone", "Not Done"] : ["tag-off", "Off Track"];
+
   return (
     <Layout title={`Welcome to ${company.name}`} subtitle={dateStr()}>
-      {/* Quarter Progress Banner */}
-      <div className="card" style={{ marginBottom: 20, padding: "16px 20px" }}>
-        <div className="mob-wrap" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-          <div>
-            <span style={{ fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums", fontWeight: 600, fontSize: C.fs.md}}>{q}</span>
-            {qStart && qEnd && (
-              <span style={{ fontSize: C.fs.xs, color: C.textMuted, marginLeft: 12 }}>
-                <span className="num">{qStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} — {qEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
-              </span>
-            )}
-          </div>
-          <div style={{ textAlign: "right" }}>
-            {qRemaining !== null && (
-              <span style={{ fontSize: C.fs.sm, fontWeight: 600, color: qRemaining <= 30 ? C.behind : C.text }}>
-                {qRemaining === 0 ? "Last day!" : <><span className="num">{qRemaining}</span>{` day${qRemaining !== 1 ? "s" : ""} remaining`}</>}
-              </span>
-            )}
+      <div className="stack">
+      <div className="card dash-top">
+        <div>
+          <h2>{left}</h2>
+          {qStart && qEnd && <p className="num">{qStart.toLocaleDateString("en-US", { month: "short", day: "numeric" })} — {qEnd.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>}
+          {choices.suggest && <p>{choices.suggest.slice(choices.suggest.indexOf("This could"))}</p>}
+          <div className="dash-btns">
+            {choices.suggest && <button className="btn-primary" onClick={() => setView("huddle:" + huddles[0].id)}>{choices.annual.ok ? "Quarterly or Annual Meeting" : "Quarterly Meeting"}</button>}
+            <button className="btn-secondary" onClick={() => setView("settings")}>Edit quarter</button>
           </div>
         </div>
-        <div className="mob-wrap" style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 4, display: "flex", justifyContent: "space-between" }}>
-              <span>Time elapsed</span><span className="num">{qTimePct}%</span>
-            </div>
-            <div style={{ height: 6, background: C.border, borderRadius: 3, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${qTimePct}%`, background: C.blue, borderRadius: 3, transition: "width 0.4s" }} />
-            </div>
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 4, display: "flex", justifyContent: "space-between" }}>
-              <span>Tasks complete</span><span className="num">{pct}%</span>
-            </div>
-            <div style={{ height: 6, background: C.border, borderRadius: 3, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${pct}%`, background: C.green, borderRadius: 3, transition: "width 0.4s" }} />
-            </div>
-          </div>
-          <button className="btn-ghost btn-link" style={{ fontSize: C.fs.xs, whiteSpace: "nowrap" }} onClick={() => setView("settings")}>Edit quarter <Icon.arrowRight /></button>
+        <div>
+          <div className="dash-bar"><div><span>Time elapsed</span><span className="num">{qTimePct}%</span></div><div className="bar"><i style={{ width: `${qTimePct}%`, background: C.blue }} /></div></div>
+          <div className="dash-bar"><div><span>Tasks on track or complete</span><span className="num">{pct}%</span></div><div className="bar"><i style={{ width: `${pct}%`, background: C.greenFill }} /></div></div>
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12, marginBottom: 12 }}>
+      <div className="stats">
         {[
-          { label: "Quarterly Tasks", value: `${onTrack + done}/${total}`, sub: "on or completed", color: C.text },
-          { label: "Open Issues", value: openIssues, sub: "to resolve", color: C.text },
-          { label: "Pending To-Dos", value: pendingTodos, sub: "this week", color: C.text },
-          { label: "Avg Meeting Rating", value: avgRating, sub: `of ${_meetings.length} meetings`, color: isNaN(parseFloat(avgRating)) || parseFloat(avgRating) >= 6 ? C.text : C.behind },
-        ].map(s => (
-          <div key={s.label} className="stat-card" style={{ textAlign: "left", padding: "12px 16px", display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ fontSize: 28, fontWeight: 600, color: s.color, fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums", lineHeight: 1.1, minWidth: 56 }}>{s.value}</div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: C.fs.sm, fontWeight: 600, color: C.text }}>{s.label}</div>
-              <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>{s.sub}</div>
-            </div>
-          </div>
-        ))}
+          { label: "Quarterly Tasks", value: `${onTrack + done}/${total}`, sub: "on or completed" },
+          { label: "Open Issues", value: openIssues, sub: "to resolve" },
+          { label: "Pending To-Dos", value: pendingTodos, sub: "this week" },
+          { label: "Avg Meeting Rating", value: avgRating, sub: `of ${_meetings.length} meetings`, low: parseFloat(avgRating) < 6 },
+        ].map(s => <div key={s.label}><b style={s.low ? { color: C.behind } : undefined}>{s.value}</b><span>{s.label}, {s.sub}</span></div>)}
       </div>
 
       <div className="dash-grid">
+        <MyMeasurables company={company} onSave={onSave} me={me} />
         <div className="card">
-          <div className="section-header" style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md }}>{q} — Task progress</h3>
-            <button className="btn-ghost btn-link" onClick={() => setView("tasks")}>View all <Icon.arrowRight /></button>
-          </div>
-          <div style={{ marginBottom: 12 }}>
-            <div className="progress-bar"><div className="progress-fill" style={{ width: `${pct}%` }} /></div>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 6 }}><span className="num">{pct}%</span> on track or complete</div>
-          </div>
-          {tasks.slice(0, 5).map(t => (
-            <div key={t.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
-              <span style={{ fontSize: C.fs.base, color: C.text }}>{t.title || "Untitled task"}</span>
-              <span className={t.status === "done" ? "tag-done" : t.status === "on" ? "tag-on" : t.status === "notdone" ? "tag-notdone" : "tag-off"}>
-                {t.status === "done" ? "Done" : t.status === "on" ? "On Track" : t.status === "notdone" ? "Not Done" : "Off Track"}
-              </span>
-            </div>
-          ))}
-          {!tasks.length && <div style={{ color: C.textMuted, fontSize: C.fs.base, textAlign: "center", padding: 20 }}>No tasks yet. Add them in Quarterly Tasks.</div>}
+          <div className="section-header"><h3>Quarterly tasks</h3><button className="see-all" onClick={() => setView("tasks")}>View all <Icon.chevron /></button></div>
+          {tasks.slice(0, 6).map(t => <div key={t.id} className="dash-row"><span>{t.title || "Untitled task"}</span><span className={word(t.status)[0]}>{word(t.status)[1]}</span></div>)}
+          {!tasks.length && <div className="empty-state">No tasks yet. Add them in Quarterly Tasks.</div>}
+        </div>
+      </div>
+
+      <div className="dash-grid one">
+        <div className="card">
+          <div className="section-header"><h3>Huddles</h3></div>
+          {huddles.map((h, hIdx) => {
+            const lastHM = (h.meetings || []).slice(-1)[0];
+            const session = liveSessions[h.id];
+            const isLive = session?.active === true;
+            return (
+              <div key={h.id} className="dash-row" style={{ minHeight: 60 }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{h.name}{isLive && <span className="status" style={{ color: C.green }}><Icon.liveDot />In progress</span>}</div>
+                  {isLive
+                    ? <span className="sub">Started by {session.hostName || "Host"} · Step {(session.activeIdx || 0) + 1} of {session.dayType ? dayAgenda(session.dayType).length : AGENDA.length}</span>
+                    : lastHM
+                      ? <span className="sub">Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.text : C.behind, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></span>
+                      : <span className="sub">No meetings yet</span>}
+                </div>
+                <div className="lact">
+                  {isLive && <button className="btn-secondary lbtn" onClick={() => setView("huddle:" + h.id)}><Icon.signal /> Join</button>}
+                  <button className={`${hIdx === 0 && !choices.suggest ? "btn-primary" : "btn-secondary"} lbtn`} onClick={() => setView("huddle:" + h.id)}>{isLive ? "Host View" : "Start"}</button>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-          <div className="card">
-            <div className="section-header" style={{ marginBottom: 12 }}>
-              <h3 style={{ fontSize: C.fs.md }}>Huddles</h3>
-            </div>
-            {(company.huddles || [{ id: "huddle-1", name: "Weekly Huddle" }]).map((h, hIdx) => {
-              const lastHM = (h.meetings || []).slice(-1)[0];
-              const session = liveSessions[h.id];
-              const isLive = session?.active === true;
-              return (
-                <div key={h.id} style={{ padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <div style={{ fontSize: C.fs.base, fontWeight: 600 }}>{h.name}</div>
-                        {isLive && (
-                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                            <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.green, display: "inline-block", animation: "pulse 1.2s infinite" }} />
-                            <span style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.text}}>In progress</span>
-                          </div>
-                        )}
-                      </div>
-                      {isLive
-                        ? <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>Started by <strong>{session.hostName || "Host"}</strong> · Step {(session.activeIdx || 0) + 1} of {session.dayType ? dayAgenda(session.dayType).length : AGENDA.length}</div>
-                        : lastHM
-                          ? <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.text : C.behind, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></div>
-                          : <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>No meetings yet</div>
-                      }
-                    </div>
-                    <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                      {isLive && (
-                        <button onClick={() => setView("huddle:" + h.id)}
-                          style={{ padding: "6px 12px", fontSize: C.fs.xs, borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.text, fontFamily: C.fontUI, fontWeight: 600, cursor: "pointer" }}>
-                          <Icon.signal /> Join
-                        </button>
-                      )}
-                      <button className={hIdx === 0 ? "btn-primary" : "btn-secondary"} style={{ padding: "6px 12px", fontSize: C.fs.xs }} onClick={() => setView("huddle:" + h.id)}>
-                        {isLive ? "Host View" : <>Start <Icon.arrowRight /></>}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="card">
-            <div className="section-header" style={{ marginBottom: 12 }}>
-              <h3 style={{ fontSize: C.fs.md }}>Recent headlines</h3>
-              <button className="btn-ghost btn-link" onClick={() => setView("headlines")}>View all <Icon.arrowRight /></button>
-            </div>
-            {(company.headlines || []).slice(-3).reverse().map(h => (
-              <div key={h.id} style={{ padding: "8px 0", borderBottom: `1px solid ${C.border}`, fontSize: C.fs.base }}>
-                <span className="chip" style={{ marginRight: 8, fontSize: C.fs.xs }}>{h.type}</span>{h.text}
-              </div>
-            ))}
-            {!(company.headlines || []).length && <div style={{ fontSize: C.fs.sm, color: C.textMuted }}>No headlines yet.</div>}
-          </div>
+        <div className="card">
+          <div className="section-header"><h3>Recent headlines</h3><button className="see-all" onClick={() => setView("headlines")}>View all <Icon.chevron /></button></div>
+          {(company.headlines || []).slice(-3).reverse().map(h => <div key={h.id} className="dash-row"><span>{h.text}</span><span className="lmeta">{h.type}</span></div>)}
+          {!(company.headlines || []).length && <div className="hint">No headlines yet.</div>}
+        </div>
       </div>
-      <MyMeasurables company={company} onSave={onSave} me={me} />
+      </div>
     </Layout>
   );
 }
@@ -1889,7 +1980,7 @@ function hlGroups(list, lastOf) {
   ].filter(g => g.items.length);
 }
 function HlGroupHead({ title, count }) {
-  return <div className="hl-group">{title}<span className="num hl-group-n">{count}</span></div>;
+  return <div className="panel-h"><h3>{title}</h3><span className="hint num">{count}</span></div>;
 }
 function HlAdded({ h, older }) {
   const d = hlDate(h);
@@ -2013,7 +2104,7 @@ function NoteBox({ value, placeholder, onChange }) {
   return (
     <div className="lnote fade-in">
       <textarea autoFocus placeholder={placeholder} value={value || ""} onChange={e => onChange(e.target.value)}
-        style={{ width: "100%", minHeight: 72, fontSize: C.fs.sm, padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${C.borderStrong}`, background: C.surface2, color: C.text, resize: "vertical", fontFamily: C.fontUI, boxSizing: "border-box" }} />
+        style={{ minHeight: 72 }} />
     </div>
   );
 }
@@ -2027,13 +2118,13 @@ function queueProblem(company, onAdd, huddleId, item) {
   onAdd("problemQueue", { ...item, huddleId: huddleId, id: item.id });
 }
 // The flag button, same look/tooltip/"sent" state as the Huddle's flag.
-function ProblemFlag({ company, id, onClick }) {
+function ProblemFlag({ company, id, onClick, worded }) {
   const queued = !!(company.problemQueue || []).find(p => p.id === id);
   const tip = queued ? "Already in problem queue" : "Send to Problem Solving";
   return (
     <Tip text={tip}>
-      <button onClick={onClick} aria-label={tip} aria-pressed={queued} className={`icon-btn hd-flag ${queued ? "on" : ""}`}>
-        <Icon.flag />
+      <button onClick={onClick} aria-label={tip} aria-pressed={queued} className={worded ? `btn-flag lbtn ${queued ? "on" : ""}` : `icon-btn hd-flag ${queued ? "on" : ""}`}>
+        <Icon.flag />{worded && (queued ? "Flagged" : "Flag")}
       </button>
     </Tip>
   );
@@ -2072,6 +2163,7 @@ function ScorecardCell({ value, onCommit, placeholder, style, format, className 
 // ─── MY MEASURABLES WIDGET ────────────────────────────────────────────
 function MyMeasurables({ company, onSave, me }) {
   const mobile = useMobile();
+  const [moreWeeks, setMoreWeeks] = useState(false);
   const curWk = weekKey();
   const members = toArray(company.members);
   const measurables = company.scorecard?.measurables || [];
@@ -2150,120 +2242,46 @@ function MyMeasurables({ company, onSave, me }) {
     } catch { return wk; }
   };
 
-  return (
-    <div className="card fade-in" style={{ marginTop: 20 }}>
-      <div className="section-header" style={{ marginBottom: 16 }}>
-        <h3 style={{ fontSize: C.fs.md }}>My Measurables</h3>
-        <span style={{ fontSize: C.fs.xs, color: C.textMuted }}>Enter your numbers for any week</span>
-      </div>
+  // The last five weeks, for the small bars. Only saved entries are drawn.
+  const barWeeks = weeksInRange(new Date(Date.now() - 28 * 86400000), new Date()).slice(-5);
+  const hasNow = displayWeeks.includes(curWk);
+  const others = displayWeeks.filter(w => w !== curWk);
+  const cell = (m, wk) => {
+    const val = entries[wk]?.[m.id] ?? "";
+    return <ScorecardCell value={val} onCommit={(v) => setEntry(m.id, wk, v)} placeholder="—" format={(v) => fmtMeasure(v, m.unit, true)} className={`cell-in ${meetsGoal(val, goalForWeek(m, wk)) === false ? "miss-in" : ""}`} />;
+  };
 
-      {Object.entries(byHuddle).map(([hid, hMeasurables]) => {
-        const huddle = huddles.find(h => h.id === hid);
-        const hudName = huddle?.name || "Other";
-        return (
-          <div key={hid} style={{ marginBottom: 20 }}>
-            {Object.keys(byHuddle).length > 1 && (
-              <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8 }}>{hudName}</div>
-            )}
-            {/* Week header row */}
-            {!mobile && (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 360 }}>
-                <thead>
-                  <tr>
-                    <th style={{ textAlign: "left", padding: "6px 0", fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, width: "40%" }}>Measurable</th>
-                    <th style={{ textAlign: "center", padding: "6px 4px", fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, minWidth: 52 }}>Goal</th>
-                    {displayWeeks.map(wk => (
-                      <th key={wk} style={{ textAlign: "center", padding: "6px 4px", fontSize: C.fs.xs, fontWeight: wk === curWk ? 600 : 600,
-                        color: wk === curWk ? C.text : C.textMuted, minWidth: 68, whiteSpace: "nowrap" }}>
-                        <span className="num">{fmtWk(wk)}</span>
-                        {wk === curWk && <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>This week</div>}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {hMeasurables.map(m => (
-                    <tr key={m.id}>
-                      <td style={{ padding: "8px 0", borderTop: `1px solid ${C.border}` }}>
-                        <div style={{ fontSize: C.fs.base, fontWeight: 600 }}>{m.name}</div>
-                      </td>
-                      <td style={{ textAlign: "center", padding: "8px 4px", borderTop: `1px solid ${C.border}`, fontSize: C.fs.xs, color: C.textMuted, whiteSpace: "nowrap" }}>
-                        {({ gte: "≥", lte: "≤", gt: ">", lt: "<", eq: "=" })[m.operator || "gte"]} <span className="num">{fmtMeasure(m.target, m.unit)}</span>
-                      </td>
-                      {displayWeeks.map(wk => {
-                        const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, goalForWeek(m, wk));
-                        const isCur = wk === curWk;
-                        return (
-                          <td key={wk} style={{ textAlign: "center", padding: "8px 4px", borderTop: `1px solid ${C.border}`, background: isCur ? C.selBg : "transparent" }}>
-                            <ScorecardCell
-                              value={val}
-                              onCommit={(v) => setEntry(m.id, wk, v)}
-                              placeholder="—"
-                              format={(v) => fmtMeasure(v, m.unit, true)}
-                              style={{ width: 84, textAlign: "center", padding: "4px 4px", fontSize: C.fs.sm, fontWeight: val !== "" ? 600 : 400,
-                                border: `1px solid ${isCur ? C.borderStrong : C.border}`,
-                                borderRadius: C.radius.control,
-                                background: met === false ? C.behindBg : isCur ? C.inputBg : "transparent",
-                                color: met === false ? C.behind : val !== "" ? C.text : C.textDim,
-                                fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
-                            />
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            )}
-            {/* Mobile: stacked layout — no horizontal scroll */}
-            {mobile && (
-              <div>
-                {hMeasurables.map(m => (
-                  <div key={m.id} style={{ borderTop: `1px solid ${C.border}`, padding: "12px 0" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-                      <div>
-                        <div style={{ fontSize: C.fs.base, fontWeight: 600 }}>{m.name}</div>
-                      </div>
-                      <div style={{ fontSize: C.fs.xs, color: C.textMuted, whiteSpace: "nowrap" }}>
-                        Goal: {({ gte: "≥", lte: "≤", gt: ">", lt: "<", eq: "=" })[m.operator || "gte"]} <span className="num">{fmtMeasure(m.target, m.unit)}</span>
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                      {displayWeeks.map(wk => {
-                        const val = entries[wk]?.[m.id] ?? "";
-                        const met = meetsGoal(val, goalForWeek(m, wk));
-                        const isCur = wk === curWk;
-                        return (
-                          <div key={wk} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "4px 8px", borderRadius: C.radius.control, background: isCur ? C.selBg : "transparent" }}>
-                            <div style={{ fontSize: C.fs.xs, fontWeight: isCur ? 600 : 600, color: isCur ? C.text : C.textMuted }}>
-                              <span className="num">{fmtWk(wk)}</span>{isCur && <span style={{ fontSize: C.fs.xs, color: C.textMuted, marginLeft: 6 }}>This week</span>}
-                            </div>
-                            <ScorecardCell
-                              value={val}
-                              onCommit={(v) => setEntry(m.id, wk, v)}
-                              placeholder="—"
-                              format={(v) => fmtMeasure(v, m.unit, true)}
-                              style={{ width: 90, textAlign: "center", padding: "6px 4px", fontSize: C.fs.base, fontWeight: val !== "" ? 600 : 400,
-                                border: `1px solid ${isCur ? C.borderStrong : C.border}`,
-                                borderRadius: C.radius.control,
-                                background: met === false ? C.behindBg : isCur ? C.inputBg : "transparent",
-                                color: met === false ? C.behind : val !== "" ? C.text : C.textDim,
-                                fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
+  return (
+    <div className="card">
+      <div className="section-header" style={{ flexWrap: "wrap" }}>
+        <h3>My numbers</h3>
+        <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {hasNow && <span className="hint num">Week of {fmtWk(curWk)}</span>}
+          {hasNow && others.length > 0 && <button className="btn-secondary lbtn" aria-expanded={moreWeeks} onClick={() => setMoreWeeks(o => !o)}>{moreWeeks ? "Hide other weeks" : "Other weeks"}</button>}
+        </span>
+      </div>
+      {Object.entries(byHuddle).map(([hid, hMeasurables]) => (
+        <div key={hid}>
+          {Object.keys(byHuddle).length > 1 && <div className="label" style={{ margin: "10px 0 0" }}>{huddles.find(h => h.id === hid)?.name || "Other"}</div>}
+          {hMeasurables.map(m => {
+            const bars = barWeeks.map(w => { const raw = entries[w]?.[m.id], n = parseFloat(raw); return { w, raw, n: isNaN(n) ? null : n, met: meetsGoal(raw, goalForWeek(m, w)) }; });
+            const top = Math.max(...bars.map(b => Math.abs(b.n || 0)));
+            return (
+              <div key={m.id} className="my-item">
+                <div className="my-row">
+                  <div>{m.name}<span className="sub num">Goal {({ gte: "≥", lte: "≤", gt: ">", lt: "<", eq: "=" })[m.operator || "gte"]} {fmtMeasure(m.target, m.unit)}</span></div>
+                  <div className="spark" role="img" aria-label={"Last five weeks: " + bars.map(b => `${fmtWk(b.w)} ${b.n == null ? "blank" : fmtMeasure(b.raw, m.unit) + (b.met === false ? ", missed" : "")}`).join("; ")}>
+                    {bars.map(b => <i key={b.w} className={b.n == null ? "b" : b.met === false ? "m" : ""} title={`${fmtWk(b.w)}: ${b.n == null ? "blank" : fmtMeasure(b.raw, m.unit)}`} style={{ height: b.n == null ? 28 : Math.max(3, top ? Math.abs(b.n) / top * 28 : 3) }} />)}
                   </div>
-                ))}
+                  {hasNow && cell(m, curWk)}
+                </div>
+                {(moreWeeks || !hasNow) && <div className="my-more">{others.map(wk => <label key={wk}><span className="num">{fmtWk(wk)}</span>{cell(m, wk)}</label>)}</div>}
               </div>
-            )}
-          </div>
-        );
-      })}
+            );
+          })}
+        </div>
+      ))}
+      <div className="hint" style={{ marginTop: 12 }}>Bright bars hit the goal. Faded bars missed it.</div>
     </div>
   );
 }
@@ -2285,7 +2303,7 @@ function NavText({ value, onChange, placeholder }) {
   const fit = () => { const el = ref.current; if (!el) return; el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; };
   React.useLayoutEffect(fit, [value]);
   useEffect(() => { window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, []);
-  return <textarea ref={ref} rows={1} className="nav-in nav-ta" placeholder={placeholder} value={value} onChange={onChange} />;
+  return <textarea ref={ref} rows={1} className="nav-ta" placeholder={placeholder} value={value} onChange={onChange} />;
 }
 
 // Money field: "$" inside the box; commas only while NOT editing. Saved value is the raw typed text, unchanged.
@@ -2301,30 +2319,58 @@ function NavMoney({ value, onChange, placeholder }) {
   return (
     <div className="nav-money">
       {!hasDollar && <span className="nav-money-sign" aria-hidden="true">$</span>}
-      <input className={"nav-in nav-money-in" + (hasDollar ? " nav-money-nosign" : "")} placeholder={placeholder} value={shown} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={onChange} />
+      <input className={"nav-money-in" + (hasDollar ? " nav-money-nosign" : "")} placeholder={placeholder} value={shown} onFocus={() => setEditing(true)} onBlur={() => setEditing(false)} onChange={onChange} />
     </div>
   );
 }
 
-function NavStyles() {
-  return <style>{`
-    .nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;max-width:1400px;align-items:start}
-    .nav-card{background:${C.surface2};border:1px solid ${C.border};border-radius:6px;padding:16px;box-shadow:none;min-width:0}
-    .nav-card-head{font-family:${C.fontUI};font-size:14px;font-weight:600;color:${C.text};padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid ${C.border}}
-    .nav-field{margin-bottom:12px;min-width:0}
-    .nav-field:last-child{margin-bottom:0}
-    .nav-label{display:block;font-family:${C.fontUI};font-size:12px;font-weight:400;color:${C.textMuted};margin-bottom:4px;text-transform:none}
-    .nav-in{display:block;width:100%;font-family:${C.fontUI};font-size:14px;line-height:20px;min-height:36px;padding:8px 10px;border:1px solid ${C.inputBorder};border-radius:6px;background:${C.inputBg};color:${C.text}}
-    .nav-in::placeholder{color:#9AA1AE;opacity:1}
-    .nav-in:focus,.nav-in:focus-visible{border-color:#e43531;box-shadow:none;outline:2px solid #e43531;outline-offset:1px}
-    .nav-ta{resize:none;overflow:hidden}
-    .nav-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
-    .nav-row .nav-field{margin-bottom:0}
-    .nav-money{position:relative}
-    .nav-money-sign{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:${C.fontMono};font-size:14px;color:${C.textMuted};pointer-events:none}
-    .nav-in.nav-money-in{padding-left:24px;font-family:${C.fontMono};font-variant-numeric:tabular-nums}
-    .nav-in.nav-money-in.nav-money-nosign{padding-left:10px}
-  `}</style>;
+// Pages that open to read, with an Edit button. Save stays in view while anything is unsaved.
+function ReadEditActions({ editing, setEditing, dirty, saved, onSave, label }) {
+  return (
+    <>
+      <button className={editing ? "btn-secondary" : "btn-glass glass"} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</button>
+      {(editing || dirty || saved) && <button className="btn-primary" onClick={onSave}>{saved ? "✓ Saved" : label}</button>}
+    </>
+  );
+}
+// A plain number typed in a money field reads as money; anything else is shown as typed.
+const navMoney = (v) => { const t = String(v || "").trim(); return /^\$?\s*[\d,]+(\.\d+)?$/.test(t) ? fmtMeasure(t.replace(/[$,\s]/g, ""), "$") : t; };
+const navIsEmpty = (n) => ![...toArray(n && n.coreValues), ...["purpose", "avenue", "majorMotivator", "targetMarket", "different", "proof", "promise", "futureDate", "revenue", "profit", "whatLooksLike"].map(k => n && n[k])].some(v => String(v || "").trim());
+function NavigatorRead({ nav }) {
+  const has = (v) => !!String(v || "").trim();
+  const values = toArray(nav.coreValues).filter(has);
+  const market = [["Target Market", nav.targetMarket], ["Why We're Different", nav.different], ["Proof", nav.proof], ["Our Promise", nav.promise]].filter(x => has(x[1]));
+  const d = has(nav.futureDate) ? parseLocalDate(nav.futureDate) : null;
+  const left = values.length || has(nav.majorMotivator);
+  return (
+    <div className="stack">
+      {(has(nav.purpose) || has(nav.avenue)) && (
+        <div className="card nav-lead">
+          {has(nav.purpose) && <><span className="label">Purpose — Why we exist</span><h2>{nav.purpose}</h2></>}
+          {has(nav.avenue) && (has(nav.purpose) ? <p>{nav.avenue}</p> : <><span className="label">Our Avenue — How we deliver</span><h2>{nav.avenue}</h2></>)}
+        </div>
+      )}
+      {(d || has(nav.revenue) || has(nav.profit) || has(nav.whatLooksLike)) && (
+        <div className="card">
+          <div className="section-header" style={{ marginBottom: 0 }}><h3>2 Year Target</h3>{d && !isNaN(d) && <span className="hint num">{d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>}</div>
+          <div className="nav-target">
+            {has(nav.revenue) && <div><b>{navMoney(nav.revenue)}</b><span className="muted">Revenue Goal</span></div>}
+            {has(nav.profit) && <div><b>{navMoney(nav.profit)}</b><span className="muted">Profit Goal</span></div>}
+            {has(nav.whatLooksLike) && <p>{nav.whatLooksLike}</p>}
+          </div>
+        </div>
+      )}
+      <div className={left && market.length ? "nav-two" : "stack"}>
+        {left ? (
+          <div className="stack">
+            {values.length > 0 && <div className="card"><h3>Core Values</h3><div>{values.map((v, i) => <div key={i} className="nav-line" style={{ fontWeight: 600 }}>{v}</div>)}</div></div>}
+            {has(nav.majorMotivator) && <div className="card"><h3>Major Motivator</h3><p style={{ marginTop: 8, overflowWrap: "anywhere", whiteSpace: "pre-line" }}>{nav.majorMotivator}</p></div>}
+          </div>
+        ) : null}
+        {market.length > 0 && <div className="card"><h3>Marketing Strategy</h3><div>{market.map(([k, v]) => <div key={k} className="nav-line pair"><span>{k}</span><span>{v}</span></div>)}</div></div>}
+      </div>
+    </div>
+  );
 }
 
 function Navigator({ company, onSave, navigatorId, navigatorName }) {
@@ -2332,18 +2378,21 @@ function Navigator({ company, onSave, navigatorId, navigatorName }) {
   const navObj = navigators.find(n => n.id === navigatorId) || navigators[0] || {};
   const [nav, setNav] = useState(navObj);
   const [saved, setSaved] = useState(false);
+  // Opens as a page to read; an empty Navigator opens in the form.
+  const [editing, setEditing] = useState(() => navIsEmpty(navObj));
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     const n = (company.navigators || []).find(x => x.id === navigatorId) || {};
-    setNav(n);
+    setNav(n); setEditing(navIsEmpty(n)); setDirty(false);
   }, [navigatorId]); // only re-sync when switching navigators, not on every company save
 
-  const set = (k, v) => setNav(n => ({ ...n, [k]: v }));
+  const set = (k, v) => { setDirty(true); setNav(n => ({ ...n, [k]: v })); };
   const setCV = (i, v) => { const cv = [...(nav.coreValues || ["", "", ""])]; cv[i] = v; set("coreValues", cv); };
 
   const save = () => {
     const updated = navigators.map(n => n.id === navigatorId ? { ...nav, id: navigatorId, name: navigatorName } : n);
-    onSave({ navigators: updated });
+    onSave({ navigators: updated }); setDirty(false);
     setSaved(true); setTimeout(() => setSaved(false), 2000);
   };
 
@@ -2351,9 +2400,9 @@ function Navigator({ company, onSave, navigatorId, navigatorName }) {
 
   return (
     <Layout title={navigatorName} subtitle="Your company's operating blueprint"
-      action={<button className="btn-primary" onClick={save}>{saved ? "✓ Saved" : "Save Navigator"}</button>}>
-      <NavStyles />
-      <div className="nav-grid">
+      stick action={<ReadEditActions editing={editing} setEditing={setEditing} dirty={dirty} saved={saved} onSave={save} label="Save Navigator" />}>
+      {!editing && <NavigatorRead nav={nav} />}
+      {editing && <div className="nav-grid">
         <NavSection label="Core Values">
           {[0, 1, 2].map(i => (
             <div key={i} className="nav-field">
@@ -2404,7 +2453,7 @@ function Navigator({ company, onSave, navigatorId, navigatorName }) {
           <div className="nav-row">
             <div className="nav-field">
               <label className="nav-label">Future Date</label>
-              <input type="date" className="nav-in" value={nav.futureDate || ""} onChange={e => set("futureDate", e.target.value)} />
+              <input type="date" value={nav.futureDate || ""} onChange={e => set("futureDate", e.target.value)} />
             </div>
             <div className="nav-field">
               <label className="nav-label">Revenue Goal</label>
@@ -2420,7 +2469,7 @@ function Navigator({ company, onSave, navigatorId, navigatorName }) {
             <NavText placeholder="In 2 years, we will..." value={nav.whatLooksLike || ""} onChange={e => set("whatLooksLike", e.target.value)} />
           </div>
         </NavSection>
-      </div>
+      </div>}
       <YearGoalList company={company} />
     </Layout>
   );
@@ -5417,6 +5466,8 @@ const meetsTarget = (task) => {
   return null; // "on track" = neutral
 };
 
+// Status, its words, its bar color, and its text style.
+const TASK_WORDS = [["done", "Done", () => C.greenFill, "tag-done"], ["on", "On Track", () => C.blue, "tag-on"], ["off", "Off Track", () => C.behindFill, "tag-off"], ["notdone", "Not Done", () => C.amber, "tag-notdone"]];
 function Tasks({ company, onSave, onAdd }) {
   // Default new items to the team's first/active huddle so out-of-meeting adds
   // are never orphaned with an empty huddleId.
@@ -5451,6 +5502,46 @@ function Tasks({ company, onSave, onAdd }) {
 
   const filtered = (arr) => huddleFilter === "all" ? arr : arr.filter(t => t.huddleId === huddleFilter);
   const visibleTasks = filtered(tasks);
+  const isMobile = useMobile();
+  const huddleNameOf = (t) => (t.huddleId && huddles.find(h => h.id === t.huddleId)?.name) || "—";
+  // Pieces of a row, called as functions so an open edit keeps its place while typing.
+  // By person offers Not Done only where a task already has it, so the box always shows the real status.
+  const statusPick = (t, person) => (
+    <select className={`st-pick ${t.status}`} aria-label={`Status of ${t.title}`} value={t.status} onChange={e => updateStatus(t.id, e.target.value)}>
+      <option value="on">On Track</option>
+      <option value="off">Off Track</option>
+      <option value="done">Done</option>
+      {(!person || t.status === "notdone") && <option value="notdone">Not Done</option>}
+    </select>
+  );
+  const rowButtons = (t) => (
+    <div style={{ display: "flex", gap: 2 }}>
+      <button className="icon-btn" title="Edit" aria-label={`Edit task: ${t.title}`} onClick={() => startEdit(t)}><Icon.edit /></button>
+      <button className="icon-btn danger" title="Delete" aria-label={`Delete task: ${t.title}`} onClick={() => deleteTask(t.id)}><Icon.trash /></button>
+      <ProblemFlag company={company} id={t.id} onClick={() => queueProblem(company, onAdd, t.huddleId || null, { id: t.id, title: t.title, source: "task", sourceLabel: "Task" })} />
+    </div>
+  );
+  const editForm = (t) => (
+    <div className="mob-stack" style={{ display: "flex", gap: 10, alignItems: "center", padding: "6px 0" }}>
+      <input aria-label="Task" value={editFields.title} onChange={e => setEditFields(f => ({ ...f, title: e.target.value }))} style={{ flex: "2 1 0" }} autoFocus />
+      {activeMembers(company).length > 0 ? (
+        <select aria-label="Owner" value={editFields.who} onChange={e => setEditFields(f => ({ ...f, who: e.target.value }))} style={{ flex: "1 1 0" }}>
+          <option value="">Unassigned</option>
+          {activeMembers(company).map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
+        </select>
+      ) : (
+        <input aria-label="Owner" value={editFields.who} onChange={e => setEditFields(f => ({ ...f, who: e.target.value }))} style={{ flex: "1 1 0" }} />
+      )}
+      <select aria-label="Huddle" value={editFields.huddleId} onChange={e => setEditFields(f => ({ ...f, huddleId: e.target.value }))} style={{ flex: "1 1 0" }}>
+        <option value="">No Huddle</option>
+        {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+      </select>
+      <div style={{ display: "flex", gap: 6 }}>
+        <button className="btn-secondary" onClick={() => saveEdit(t.id)}>Save</button>
+        <button className="btn-ghost" onClick={() => setEditId(null)}>Cancel</button>
+      </div>
+    </div>
+  );
 
   return (
     <Layout title="Quarterly Tasks" subtitle={(() => {
@@ -5460,156 +5551,90 @@ function Tasks({ company, onSave, onAdd }) {
       const remaining = Math.max(0, Math.round((end - new Date()) / 86400000));
       return `${q} · ${remaining} day${remaining !== 1 ? "s" : ""} remaining`;
     })()}
-      action={<button className="btn-primary" onClick={() => setShowAdd(true)}><Icon.plus /> Add Task</button>}>
-
-      <div className="toolbar" style={{ border: `1px solid ${C.border}`, borderRadius: C.radius.card, paddingTop: 0, paddingBottom: 0 }}>
-        <div className="tabs" role="tablist" style={{ flex: 1, borderBottom: "none" }}>
-        {["company", "individual"].map(t => (
-          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? "active" : ""}`} onClick={() => setTab(t)}>
-            {t === "company" ? "Company tasks" : "Individual tasks"}{t === "company" && <span className="cnt">{visibleTasks.length}</span>}
-          </button>
-        ))}
+      action={<>
+        <div className="tabs" role="tablist" aria-label="Show tasks">
+          {["company", "individual"].map(t => (
+            <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? "active" : ""}`} onClick={() => setTab(t)}>
+              {t === "company" ? "Company" : "By person"}{t === "company" && <span className="cnt">{visibleTasks.length}</span>}
+            </button>
+          ))}
         </div>
-        <select value={huddleFilter} onChange={e => setHuddleFilter(e.target.value)}
-          style={{ fontSize: C.fs.sm }}>
-          <option value="all">All Huddles</option>
-          {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-        </select>
-      </div>
+        <HuddleFilter value={huddleFilter} onChange={setHuddleFilter} huddles={huddles} />
+        <button className="btn-primary" onClick={() => setShowAdd(true)}><Icon.plus /> Add Task</button>
+      </>}>
 
       {tab === "company" && (
-        <div className="panel">
-          <div className="strip" style={{ borderBottom: `1px solid ${C.border}` }}>
-            {[["on", C.blue, "On Track"], ["off", C.behindFill, "Off Track"], ["done", C.greenFill, "Done"], ["notdone", C.behindFill, "Not Done"]].map(([s, c, l]) => (
-              <div key={s} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: C.fs.sm, color: C.textMuted }}>
-                <div style={{ width: 8, height: 8, borderRadius: "50%", background: c }} /><span className="num">{visibleTasks.filter(t => t.status === s).length}</span> {l}
+        <div className="stack">
+          {visibleTasks.length > 0 && (
+            <div className="card">
+              <div className="seg" aria-hidden="true">{TASK_WORDS.map(([s, l, c]) => { const n = visibleTasks.filter(t => t.status === s).length; return n ? <i key={s} style={{ flex: n, background: c() }} /> : null; })}</div>
+              <div className="seg-key">
+                {TASK_WORDS.map(([s, l, , cls]) => { const n = visibleTasks.filter(t => t.status === s).length; return n || s !== "notdone" ? <span key={s} className={cls} style={{ display: "inline-block" }}><b>{n}</b>{l}</span> : null; })}
               </div>
-            ))}
-            {huddleFilter !== "all" && <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginLeft: "auto" }}>Showing: <strong>{huddles.find(h => h.id === huddleFilter)?.name}</strong></div>}
-          </div>
-          {visibleTasks.length === 0 && <div className="lempty">{huddleFilter !== "all" ? "No tasks assigned to this huddle." : "No tasks yet. Add your first quarterly task!"}</div>}
+            </div>
+          )}
+          <div className="panel">
+          {visibleTasks.length === 0 && <div className="empty-state">{huddleFilter !== "all" ? "No tasks assigned to this huddle." : "No tasks yet. Add your first quarterly task!"}</div>}
+          {visibleTasks.length > 0 && !isMobile && (
           <div className="dt-wrap">
           <table className="dt">
-            {visibleTasks.length > 0 && <thead><tr><th>Task</th><th className="r">Target</th><th>Owner</th><th>Huddle</th><th>SMART</th><th>Status</th><th className="shrink" aria-label="Actions"></th></tr></thead>}
+            <thead><tr><th>Task</th><th className="r">Target</th><th>Owner</th><th>Huddle</th><th>Status</th><th className="shrink" aria-label="Actions"></th></tr></thead>
             <tbody>
-              {visibleTasks.map(t => {
-                if (editId === t.id) {
-                  return (
-                    <tr key={t.id} style={{ background: C.selBg }}>
-                      <td>
-                        <input value={editFields.title} onChange={e => setEditFields(f => ({ ...f, title: e.target.value }))} style={{ width: "100%", minWidth: 180 }} autoFocus />
-                      </td>
-                      <td />
-                      <td>
-                        {activeMembers(company).length > 0 ? (
-                          <select value={editFields.who} onChange={e => setEditFields(f => ({ ...f, who: e.target.value }))} style={{ width: "100%" }}>
-                            <option value="">Unassigned</option>
-                            {activeMembers(company).map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
-                          </select>
-                        ) : (
-                          <input value={editFields.who} onChange={e => setEditFields(f => ({ ...f, who: e.target.value }))} style={{ width: "100%" }} />
-                        )}
-                      </td>
-                      <td>
-                        <select value={editFields.huddleId} onChange={e => setEditFields(f => ({ ...f, huddleId: e.target.value }))} style={{ width: "100%" }}>
-                          <option value="">No Huddle</option>
-                          {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-                        </select>
-                      </td>
-                      <td colSpan={3}>
-                        <div style={{ display: "flex", gap: 8 }}>
-                          <button className="btn-primary" style={{ padding: "6px 12px", fontSize: C.fs.xs }} onClick={() => saveEdit(t.id)}>Save</button>
-                          <button className="btn-ghost" style={{ padding: "6px 8px", fontSize: C.fs.xs }} onClick={() => setEditId(null)}>Cancel</button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                }
-                return (
-                  <tr key={t.id}>
-                    <td style={{ fontWeight: 500, minWidth: 220 }}>{t.title}<TaskDone t={t} /></td>
-                    <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{t.operator && t.target ? <>{OPERATORS[t.operator]} {fmtMeasure(t.target)}</> : "—"}</td>
-                    <td className="muted" style={{ whiteSpace: "nowrap" }}>{t.who || "—"}</td>
-                    <td className="muted" style={{ fontSize: C.fs.sm, whiteSpace: "nowrap" }}>{t.huddleId ? (huddles.find(h => h.id === t.huddleId)?.name || "—") : "—"}</td>
-                    <td>{t.smart && <span className="chip">SMART</span>}</td>
-                    <td>
-                      {(() => {
-                        const met = meetsTarget(t);
-                        const colors = {
-                          on: { bg: C.greenTint, color: C.green, border: C.greenBorder },
-                          off: { bg: C.behindBg, color: C.behindFill, border: C.behindBorder },
-                          done: { bg: C.greenTint, color: C.green, border: C.greenBorder },
-                          notdone: { bg: C.amberBg, color: C.amber, border: C.amberBorder },
-                        };
-                        // Color follows the status word shown in the dropdown (meetsTarget is unchanged).
-                        const effectiveColor = colors[t.status] || colors.on;
-                        return (
-                          <div style={{ position: "relative", display: "inline-flex", alignItems: "center", width: 132 }}>
-                          <span aria-hidden="true" className="dot" style={{ position: "absolute", left: 9, background: effectiveColor.color, pointerEvents: "none" }} />
-                          <select className="quiet-select" aria-label={`Status of ${t.title}`} value={t.status} onChange={e => updateStatus(t.id, e.target.value)}
-                            style={{ width: "100%", paddingLeft: 24, fontWeight: 500 }}>
-                            <option value="on">On Track</option>
-                            <option value="off">Off Track</option>
-                            <option value="done">Done</option>
-                            <option value="notdone">Not Done</option>
-                          </select>
-                          </div>
-                        );
-                      })()}
-                    </td>
-                    <td>
-                      <div style={{ display: "flex", gap: 2 }}>
-                        <button className="icon-btn" title="Edit" aria-label={`Edit task: ${t.title}`} onClick={() => startEdit(t)}><Icon.edit /></button>
-                        <button className="icon-btn danger" title="Delete" aria-label={`Delete task: ${t.title}`} onClick={() => deleteTask(t.id)}><Icon.trash /></button>
-                        <ProblemFlag company={company} id={t.id} onClick={() => queueProblem(company, onAdd, t.huddleId || null, { id: t.id, title: t.title, source: "task", sourceLabel: "Task" })} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+              {visibleTasks.map(t => editId === t.id ? (
+                <tr key={t.id} style={{ background: C.selBg }}><td colSpan={6}>{editForm(t)}</td></tr>
+              ) : (
+                <tr key={t.id}>
+                  <td style={{ minWidth: 220, overflowWrap: "anywhere" }}><span style={{ fontWeight: 600 }}>{t.title}</span>{t.smart && <span className="chip" style={{ marginLeft: 8, padding: "1px 8px", fontSize: C.fs.xs }}>SMART</span>}<TaskDone t={t} /></td>
+                  <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{t.operator && t.target ? <>{OPERATORS[t.operator]} {fmtMeasure(t.target)}</> : "—"}</td>
+                  <td style={{ maxWidth: 210 }}><Who names={[t.who]} /></td>
+                  <td className="muted" style={{ fontSize: C.fs.sm }}>{huddleNameOf(t)}</td>
+                  <td>{statusPick(t)}</td>
+                  <td className="shrink">{rowButtons(t)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
+          </div>
+          )}
+          {visibleTasks.length > 0 && isMobile && visibleTasks.map(t => (
+            <div key={t.id} className="task-m">
+              {editId === t.id ? editForm(t) : <>
+                <div style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{t.title}{t.smart && <span className="chip" style={{ marginLeft: 8, padding: "1px 8px", fontSize: C.fs.xs }}>SMART</span>}</div>
+                <TaskDone t={t} />
+                <div className="sub" style={{ margin: "3px 0 8px" }}>{[t.who || "Unassigned", t.operator && t.target ? `${OPERATORS[t.operator]} ${fmtMeasure(t.target)}` : "", t.huddleId ? huddleNameOf(t) : ""].filter(Boolean).join(" · ")}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>{statusPick(t)}{rowButtons(t)}</div>
+              </>}
+            </div>
+          ))}
           </div>
         </div>
       )}
 
       {tab === "individual" && (
-        <div className="panel">
+        <div className="stack">
           {activeMembers(company).map(member => {
             const legacyTasks = (company.individualTasks || {})[member.id] || [];
             const assignedTasks = filtered((company.quarterlyTasks || []).filter(t => t.who === member.name));
             const allTasks = [...assignedTasks, ...legacyTasks.filter(lt => !assignedTasks.find(at => at.id === lt.id))];
             return (
-              <div key={member.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                <div style={{ fontFamily: C.fontUI, fontSize: C.fs.sm, fontWeight: 600, padding: "10px 12px 6px", display: "flex", gap: 8, alignItems: "baseline" }}>{member.name}<span className="num" style={{ color: C.textMuted, fontWeight: 400, fontSize: C.fs.xs }}>{allTasks.length}</span></div>
-                {allTasks.map(t => {
-                  const met = meetsTarget(t);
-                  const statusColor = t.status === "notdone" || t.status === "off" || met === false ? C.behindFill : t.status === "done" || met === true ? C.greenFill : C.blue;
-                  const statusLabel = t.status === "notdone" ? "Not Done" : t.status === "done" ? "Done" : t.status === "off" ? "Off Track" : "On Track";
-                  return (
-                    <div key={t.id} className="lrow">
-                      <span className="grow" style={{ fontWeight: 500 }}>{t.title}<TaskDone t={t} /></span>
-                      <span className="lmeta num" style={{ minWidth: 80, textAlign: "right" }}>{t.operator && t.target ? <>{OPERATORS[t.operator]} {fmtMeasure(t.target)}</> : ""}</span>
-                      <span className="lmeta lhuddle">{t.huddleId ? huddles.find(h => h.id === t.huddleId)?.name : ""}</span>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                        {t.smart && <span className="chip">SMART</span>}
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: C.fs.sm, minWidth: 86 }}><span className="dot" style={{ background: statusColor }} aria-hidden="true" />{statusLabel}</span>
-                        <select className="quiet-select" aria-label={`Status of ${t.title}`} value={t.status} onChange={e => updateStatus(t.id, e.target.value)}
-                          style={{ color: C.textMuted }}>
-                          <option value="on">On Track</option>
-                          <option value="off">Off Track</option>
-                          <option value="done">Done</option>
-                        </select>
-                        <ProblemFlag company={company} id={t.id} onClick={() => queueProblem(company, onAdd, t.huddleId || null, { id: t.id, title: t.title, source: "task", sourceLabel: "Task" })} />
-                      </div>
-                    </div>
-                  );
-                })}
-                {!allTasks.length && <div className="lempty" style={{ paddingTop: 4 }}>No tasks assigned to {member.name}{huddleFilter !== "all" ? " for this huddle" : ""}.</div>}
+              <div key={member.id} className="panel">
+                <div className="panel-h"><span className="oc-person"><Avatar name={member.name} /><h3>{member.name}</h3></span><span className="hint num">{allTasks.length}</span></div>
+                {allTasks.map(t => (
+                  <div key={t.id} className="lrow">
+                    <span className="grow"><span style={{ fontWeight: 600 }}>{t.title}</span>{t.smart && <span className="chip" style={{ marginLeft: 8, padding: "1px 8px", fontSize: C.fs.xs }}>SMART</span>}<TaskDone t={t} /></span>
+                    <span className="lmeta num">{t.operator && t.target ? <>{OPERATORS[t.operator]} {fmtMeasure(t.target)}</> : ""}</span>
+                    <span className="lmeta lhuddle">{t.huddleId ? huddles.find(h => h.id === t.huddleId)?.name : ""}</span>
+                    <span className="lact">
+                      {statusPick(t, true)}
+                      <ProblemFlag company={company} id={t.id} onClick={() => queueProblem(company, onAdd, t.huddleId || null, { id: t.id, title: t.title, source: "task", sourceLabel: "Task" })} />
+                    </span>
+                  </div>
+                ))}
+                {!allTasks.length && <div className="lempty">No tasks assigned to {member.name}{huddleFilter !== "all" ? " for this huddle" : ""}.</div>}
               </div>
             );
           })}
-          {!activeMembers(company).length && <div className="lempty">Add staff in Cortex to assign individual tasks.</div>}
+          {!activeMembers(company).length && <div className="card empty-state">Add staff in Cortex to assign individual tasks.</div>}
         </div>
       )}
 
@@ -5771,21 +5796,42 @@ function Scorecard({ company, onSave, onAdd }) {
   const visibleWeeks = curIdx >= 0
     ? weeks.slice(Math.max(0, curIdx - (weekWindow - 1)), curIdx + 1)
     : weeks.slice(-weekWindow);
+  const OPS = { gte: "≥", lte: "≤", gt: ">", lt: "<", eq: "=" };
+  const checkTarget = (val, m) => {
+    if (!val || !m.target) return null;
+    const v = parseFloat(val), t = parseFloat(m.target);
+    if (isNaN(v) || isNaN(t)) return null;
+    const op = m.operator || "gte";
+    if (op === "gte") return v >= t;
+    if (op === "lte") return v <= t;
+    if (op === "gt")  return v > t;
+    if (op === "lt")  return v < t;
+    if (op === "eq")  return v === t;
+    return null;
+  };
+  const weekLabel = (w) => { const p = w.split("-W").map(Number), d = new Date(p[0], 0, 4); d.setDate(d.getDate() + (p[1] - 1) * 7 - (d.getDay() || 7) + 1); return isNaN(d) ? w : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+  // Same sum the recap and Reports use (goalTrack). Green or orange: on pace for the quarter or not.
+  const qWeeks = goalWeeks(company.quarterStart ? parseLocalDate(company.quarterStart) : null, company.quarterEnd ? parseLocalDate(company.quarterEnd) : null);
+  const soFar = (m) => {
+    const t = qWeeks.length ? goalTrack(m, entries, qWeeks, qWeeks.filter(w => w <= wk), parseFloat(m.quarterlyGoal)) : { empty: true };
+    if (t.empty) return <span className="muted">—</span>;
+    return <><b style={{ fontWeight: 600, color: t.noGoal ? C.text : t.good ? C.green : C.behind }}>{rptGoalVal(t.actual, m.unit)}</b>{!t.noGoal && <span className="sub">goal {rptGoalVal(t.goal, m.unit)}</span>}</>;
+  };
+  // The table opens scrolled so this week is in view.
+  const wrapRef = useRef(null);
+  React.useLayoutEffect(() => {
+    const box = wrapRef.current, th = box && box.querySelector("th[data-now]");
+    if (th) box.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth + 24 - box.clientWidth);
+  }, [isMobile, !filtered.length]);
 
   return (
     <Layout title="Scorecard" subtitle="Track your most important numbers"
-      action={<button className="btn-primary" onClick={() => { setEditingId(null); setShowAdd(true); }}><Icon.plus /> Add Measurable</button>}>
+      action={<>
+        <HuddleFilter value={huddleFilter} onChange={setHuddleFilter} huddles={huddles} />
+        <button className="btn-primary" onClick={() => { setEditingId(null); setShowAdd(true); }}><Icon.plus /> Add Measurable</button>
+      </>}>
 
-      {scorecardError && <div style={{ color: C.red, background: C.redTint1, border: `1px solid ${C.redTint3}`, borderRadius: C.radius.control, padding: "8px 12px", marginBottom: 12, fontSize: C.fs.sm }}>{scorecardError}</div>}
-
-      <div className="toolbar" style={{ justifyContent: "space-between", border: `1px solid ${C.border}`, borderRadius: C.radius.card }}>
-        <span style={{ fontSize: C.fs.sm, color: C.textMuted }}><span className="num" style={{ color: C.text }}>{filtered.length}</span> measurable{filtered.length === 1 ? "" : "s"}{!isMobile && <> · last <span className="num" style={{ color: C.text }}>{visibleWeeks.length}</span> weeks</>}</span>
-        <select value={huddleFilter} onChange={e => setHuddleFilter(e.target.value)}
-          style={{ fontSize: C.fs.sm }}>
-          <option value="all">All Huddles</option>
-          {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-        </select>
-      </div>
+      {scorecardError && <div className="err" role="alert" style={{ marginBottom: 14 }}>{scorecardError}</div>}
 
       {filtered.length === 0 ? (
         <div className="card">
@@ -5797,84 +5843,63 @@ function Scorecard({ company, onSave, onAdd }) {
       ) : (
         <>
           {!isMobile && (
-        <div className="panel" style={{ overflow: "hidden" }}>
-          <div className="dt-wrap sc-wrap">
+        <div className="panel">
+          <div className="dt-wrap sc-wrap" ref={wrapRef}>
             <table className="dt sc-table">
               <thead>
                 <tr>
                   <th className="sc-name">Measurable</th>
-                  <th>Responsible</th>
                   <th className="r">Goal</th>
-                  {visibleWeeks.map(w => <th key={w} className="num r" style={{ paddingRight: 12, background: w === wk ? C.selBg : undefined, boxShadow: w === wk ? `inset 2px 0 0 ${C.selBorder}` : undefined, color: w === wk ? C.link : undefined }}>{w.split("-W")[1] ? `W${w.split("-W")[1]}` : w}</th>)}
-                  <th>Huddle</th>
+                  {visibleWeeks.map(w => <th key={w} data-now={w === wk ? "" : undefined} className="num r" style={{ paddingRight: w === wk ? 15 : 12, color: w === wk ? C.text : undefined, fontWeight: w === wk ? 600 : undefined }}>{w === wk ? "This week" : weekLabel(w)}<small>{w.split("-W")[1] ? `W${w.split("-W")[1]}` : w}</small></th>)}
+                  <th className="r">Quarter so far</th>
                   <th className="r">Qtr goal</th>
                   <th>Calc</th>
+                  <th>Huddle</th>
                   <th className="shrink" aria-label="Actions"></th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map(m => (
                   <tr key={m.id}>
-                    <td className="sc-name" title={m.name}><span style={{ fontWeight: 600, display: "block", whiteSpace: (m.name || "").length > 40 ? "normal" : "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.name}</span></td>
-                    <td>
-                      <select className="quiet-select" aria-label={`Responsible for ${m.name}`} value={m.owner || ""} onChange={e => {
+                    <td className="sc-name"><span className="sc-nm">{m.name}</span>
+                      <select className="sc-own" aria-label={`Responsible for ${m.name}`} value={m.owner || ""} onChange={e => {
                         writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, owner: e.target.value } : x));
                       }}>
                         <option value="">Unassigned</option>
                         {members.map(mem => <option key={mem.id} value={mem.name}>{mem.name}</option>)}
                       </select>
                     </td>
-                    <td className="r num muted" style={{ whiteSpace: "nowrap" }}>
-                      {m.operator && m.operator !== "gte" ? {gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="}[m.operator] : "≥"} {fmtMeasure(m.target, m.unit)}
-                    </td>
+                    <td className="r num muted">{OPS[m.operator || "gte"]} {fmtMeasure(m.target, m.unit)}</td>
                     {visibleWeeks.map(w => {
                       const val = entries[w]?.[m.id] ?? "";
-                      const isCurrentWeek = w === wk;
-                      const checkTarget = (val, m) => {
-                      if (!val || !m.target) return null;
-                      const v = parseFloat(val), t = parseFloat(m.target);
-                      if (isNaN(v) || isNaN(t)) return null;
-                      const op = m.operator || "gte";
-                      if (op === "gte") return v >= t;
-                      if (op === "lte") return v <= t;
-                      if (op === "gt")  return v > t;
-                      if (op === "lt")  return v < t;
-                      if (op === "eq")  return v === t;
-                      return null;
-                    };
-                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
-                        <td key={w} className="sc-cell" style={{ background: isCurrentWeek ? C.selBg : "transparent", boxShadow: isCurrentWeek ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
+                        <td key={w} className="sc-cell">
                           <ScorecardCell
                             value={val}
                             onCommit={(v) => setEntry(m.id, v, w)}
                             placeholder="—"
                             format={(v) => fmtMeasure(v, m.unit, true)}
-                            className="sc-input"
-                            style={{ fontWeight: val ? 600 : 400,
-                              background: onTarget === false ? C.behindBg : "transparent",
-                              color: val ? (onTarget === false ? C.behind : C.text) : C.textDim }}
+                            className={`sc-input ${w === wk ? "now" : ""} ${checkTarget(val, goalForWeek(m, w)) === false ? "miss-in" : ""}`}
                           />
                         </td>
                       );
                     })}
-                    <td>
-                      <select className="quiet-select" aria-label={`Huddle for ${m.name}`} value={m.huddleId || ""} onChange={e => writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, huddleId: e.target.value } : x))}
-                        style={{ color: C.textMuted, maxWidth: 170 }}>
-                        <option value="">No Huddle</option>
-                        {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-                      </select>
-                    </td>
+                    <td className="r num">{soFar(m)}</td>
                     <td className="r">
                       <QuietFmtInput value={m.quarterlyGoal || ""} unit={m.unit} placeholder="—" ariaLabel={`Quarterly goal for ${m.name}`}
                         onChange={e => writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, quarterlyGoal: e.target.value } : x))} />
                     </td>
                     <td>
-                      <select className="quiet-select" aria-label={`Calculation for ${m.name}`} value={m.rollup || "sum"} onChange={e => writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, rollup: e.target.value } : x))}
-                        style={{ color: C.textMuted }}>
+                      <select className="quiet-select" aria-label={`Calculation for ${m.name}`} value={m.rollup || "sum"} onChange={e => writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, rollup: e.target.value } : x))}>
                         <option value="sum">Sum</option>
                         <option value="avg">Average</option>
                         <option value="latest">Latest</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select className="quiet-select" aria-label={`Huddle for ${m.name}`} value={m.huddleId || ""} onChange={e => writeMeasurables(measurables.map(x => x.id === m.id ? { ...x, huddleId: e.target.value } : x))} style={{ maxWidth: 170 }}>
+                        <option value="">No Huddle</option>
+                        {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
                       </select>
                     </td>
                     <td className="shrink">
@@ -5892,56 +5917,30 @@ function Scorecard({ company, onSave, onAdd }) {
         </div>
           )}
           {isMobile && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <div className="stack">
               {filtered.map(m => (
                 <div key={m.id} className="card">
-                  <div style={{ fontWeight: 600, fontSize: C.fs.md }}>
-                    {m.name}{m.unit && <span style={{ color: C.textMuted, fontSize: C.fs.xs, marginLeft: 4 }}>({m.unit})</span>}
-                  </div>
-                  <div style={{ color: C.textMuted, fontSize: C.fs.sm, marginTop: 4 }}>
-                    Target: {m.operator && m.operator !== "gte" ? {gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="}[m.operator] : "≥"} <span className="num">{m.target}</span>{m.unit ? ` ${m.unit}` : ""}
-                  </div>
-                  <div style={{ color: C.textMuted, fontSize: C.fs.sm, marginTop: 4 }}>
-                    Responsible: {m.owner || "Unassigned"}
-                  </div>
-                  <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>
+                  <h3 style={{ overflowWrap: "anywhere" }}>{m.name}</h3>
+                  <span className="sub num">{m.owner || "Unassigned"} · Goal {OPS[m.operator || "gte"]} {fmtMeasure(m.target, m.unit)}</span>
+                  <div style={{ marginTop: 8 }}>
                     {weeks.slice(-6).reverse().map(w => {
                       const val = entries[w]?.[m.id] ?? "";
-                      const isCurrentWeek = w === wk;
-                      const checkTarget = (val, m) => {
-                      if (!val || !m.target) return null;
-                      const v = parseFloat(val), t = parseFloat(m.target);
-                      if (isNaN(v) || isNaN(t)) return null;
-                      const op = m.operator || "gte";
-                      if (op === "gte") return v >= t;
-                      if (op === "lte") return v <= t;
-                      if (op === "gt")  return v > t;
-                      if (op === "lt")  return v < t;
-                      if (op === "eq")  return v === t;
-                      return null;
-                    };
-                    const onTarget = checkTarget(val, goalForWeek(m, w));
                       return (
-                        <div key={w} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "6px 0", borderTop: `1px solid ${C.border}` }}>
-                          <span style={{ fontSize: C.fs.sm, fontWeight: isCurrentWeek ? 600 : 600, color: isCurrentWeek ? C.text : C.textMuted }}>
-                            {w.split("-W")[1] ? `W${w.split("-W")[1]}` : w}
-                            {isCurrentWeek && <span style={{ fontSize: C.fs.xs, marginLeft: 6, color: C.textMuted }}>This week</span>}
-                          </span>
+                        <div key={w} className="dash-row">
+                          <span className="num">{w === wk ? "This week" : weekLabel(w)}<span className="sub">{w.split("-W")[1] ? `W${w.split("-W")[1]}` : w}</span></span>
                           <ScorecardCell
                             value={val}
                             onCommit={(v) => setEntry(m.id, v, w)}
                             placeholder="—"
-                            style={{ width: 90, textAlign: "center", padding: "8px 8px", fontSize: C.fs.base, fontWeight: val ? 600 : 400,
-                              border: `1px solid ${isCurrentWeek ? C.borderStrong : C.border}`,
-                              borderRadius: C.radius.control, background: onTarget === false ? C.behindBg : C.inputBg,
-                              color: val ? (onTarget === false ? C.behind : C.text) : C.textDim,
-                              fontFamily: C.fontMono, fontVariantNumeric: "tabular-nums" }}
+                            format={(v) => fmtMeasure(v, m.unit, true)}
+                            className={`cell-in ${checkTarget(val, goalForWeek(m, w)) === false ? "miss-in" : ""}`}
                           />
                         </div>
                       );
                     })}
+                    <div className="dash-row"><span>Quarter so far</span><span className="num" style={{ textAlign: "right" }}>{soFar(m)}</span></div>
                   </div>
-                  <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+                  <div style={{ marginTop: 10, display: "flex", gap: 8 }}>
                     <button className="btn-secondary" style={{ flex: 1 }} onClick={() => editMeasurable(m)}>Edit</button>
                     <ProblemFlag company={company} id={m.id} onClick={() => queueProblem(company, onAdd, m.huddleId || null, { id: m.id, title: `${m.name} off target`, source: "scorecard", sourceLabel: "Scorecard" })} />
                   </div>
@@ -5949,6 +5948,7 @@ function Scorecard({ company, onSave, onAdd }) {
               ))}
             </div>
           )}
+          <div className="foot">Shaded numbers missed the weekly goal. Everything else hit it, or has no goal or number yet.</div>
         </>
       )}
 
@@ -6059,22 +6059,16 @@ function Headlines({ company, onSave, onAdd }) {
   // Called as a function (not <HeadlineRow/>) so an open note box keeps focus while typing.
   const HeadlineRow = ({ h, isReviewed, older }) => (
     <React.Fragment key={h.id}>
-    <div className="lrow" style={{ opacity: isReviewed ? 0.75 : 1, borderBottom: noteOpen[h.id] ? "none" : undefined }}>
-      <span className="chip lchip" style={{ minWidth: 80, justifyContent: "center" }}>{h.type}</span>
-      <span className="lmeta lhuddle" title={huddleNameOf(h.huddleId)}>{huddleNameOf(h.huddleId) || "—"}</span>
-      <span className="grow"><span style={{ textDecoration: isReviewed ? "line-through" : "none" }}>{h.text}</span>{!noteOpen[h.id] && <NotePreview text={h.notes} />}</span>
-      {isReviewed && <span className="lmeta">{h.reviewedAt ? <>Reviewed <span className="num">{dateStr(new Date(h.reviewedAt))}</span></> : "Reviewed"}</span>}
-      <HlAdded h={h} older={older} />
+    <div className="lrow" style={{ borderBottom: noteOpen[h.id] ? "none" : undefined }}>
+      <span className="grow"><span style={{ fontWeight: 600, color: isReviewed ? C.textMuted : undefined, textDecoration: isReviewed ? "line-through" : "none" }}>{h.text}</span>
+        <span className="sub">{h.type}{huddleNameOf(h.huddleId) ? ` · ${huddleNameOf(h.huddleId)}` : ""} · <HlAdded h={h} older={older} />{isReviewed && <> · {h.reviewedAt ? <>Reviewed <span className="num">{dateStr(new Date(h.reviewedAt))}</span></> : "Reviewed"}</>}</span>
+        {!noteOpen[h.id] && <NotePreview text={h.notes} />}</span>
       <span className="lact">
-        {!isReviewed && (
-          <button className="btn-secondary lbtn" onClick={() => markReviewed(h.id)}><Icon.check /> Reviewed</button>
-        )}
-        {isReviewed && (
-          <button className="btn-secondary lbtn" onClick={() => unmarkReviewed(h.id)}>Reopen</button>
-        )}
+        <ProblemFlag worded company={company} id={h.id} onClick={() => queueProblem(company, onAdd, h.huddleId || null, { id: h.id, title: h.text, source: "headline", sourceLabel: h.type + " Headline" })} />
+        {!isReviewed && <button className="btn-secondary lbtn" onClick={() => markReviewed(h.id)}><Icon.check /> Reviewed</button>}
+        {isReviewed && <button className="btn-secondary lbtn" onClick={() => unmarkReviewed(h.id)}>Reopen</button>}
         <NoteToggle open={noteOpen[h.id]} hasNote={!!h.notes} onClick={() => toggleNote(h.id)} />
         <button className="icon-btn danger" title="Delete" aria-label={`Delete headline: ${h.text}`} onClick={() => del(h.id)}><Icon.trash /></button>
-        <ProblemFlag company={company} id={h.id} onClick={() => queueProblem(company, onAdd, h.huddleId || null, { id: h.id, title: h.text, source: "headline", sourceLabel: h.type + " Headline" })} />
       </span>
     </div>
     {noteOpen[h.id] && <NoteBox value={h.notes} placeholder="Add notes about this headline..." onChange={text => saveNote(h.id, text)} />}
@@ -6082,50 +6076,44 @@ function Headlines({ company, onSave, onAdd }) {
   );
 
   return (
-    <Layout title="Headlines" subtitle="Customer & Employee news from the week">
-      <div>
-        <div className="panel addbar" style={{ marginBottom: 12 }}>
-          <select aria-label="Headline type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))} style={{ width: 130 }}>
+    <Layout title="Headlines" subtitle="Customer & Employee news from the week"
+      action={<>
+        <div className="tabs" role="tablist" aria-label="Show headlines">
+          <button role="tab" aria-selected={!showReviewed} className={`tab ${!showReviewed ? "active" : ""}`} onClick={() => setShowReviewed(false)}>Active<span className="cnt">{active.length}</span></button>
+          <button role="tab" aria-selected={showReviewed} className={`tab ${showReviewed ? "active" : ""}`} onClick={() => setShowReviewed(true)}>Reviewed<span className="cnt">{reviewed.length}</span></button>
+        </div>
+        <HuddleFilter value={huddleFilter} onChange={setHuddleFilter} huddles={huddles} />
+      </>}>
+      <div className="stack">
+        <div className="panel addbar">
+          <input className="addbar-main" aria-label="New headline" placeholder="Add a headline — what happened this week?" value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} onKeyDown={e => e.key === "Enter" && add()} />
+          <select aria-label="Headline type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
             <option>Customer</option><option>Employee</option>
           </select>
-          <select aria-label="Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))} style={{ width: 170 }}>
+          <select aria-label="Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))} style={{ maxWidth: 200 }}>
             <option value="">No Huddle</option>
             {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
-          <input className="addbar-main" aria-label="New headline" placeholder="Add a headline — what happened this week?" value={form.text} onChange={e => setForm(f => ({ ...f, text: e.target.value }))} onKeyDown={e => e.key === "Enter" && add()} />
           <button className="btn-primary" onClick={add}><Icon.plus /> Add</button>
         </div>
-
-        <div className="panel">
-          <div className="panel-h" style={{ paddingTop: 0, paddingBottom: 0 }}>
-            <div className="tabs" role="tablist" style={{ borderBottom: "none" }}>
-              <button role="tab" aria-selected={!showReviewed} className={`tab ${!showReviewed ? "active" : ""}`} onClick={() => setShowReviewed(false)}>Active<span className="cnt">{active.length}</span></button>
-              <button role="tab" aria-selected={showReviewed} className={`tab ${showReviewed ? "active" : ""}`} onClick={() => setShowReviewed(true)}>Reviewed<span className="cnt">{reviewed.length}</span></button>
-            </div>
-            <select aria-label="Filter by huddle" value={huddleFilter} onChange={e => setHuddleFilter(e.target.value)}
-              style={{ fontSize: C.fs.sm, width: "auto", minWidth: 160 }}>
-              <option value="all">All Huddles</option>
-              {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-            </select>
-          </div>
-          {!showReviewed && (active.length === 0
-            ? <div className="lempty">No active headlines. All caught up!</div>
-            : hlGroups(active, h => hlLastMeeting(company, h.huddleId)).map(g => (
-                <React.Fragment key={g.key}>
-                  <HlGroupHead title={g.title} count={g.items.length} />
-                  {g.items.map(h => HeadlineRow({ h, isReviewed: false, older: g.older }))}
-                </React.Fragment>
-              )))}
-          {showReviewed && (reviewed.length === 0
-            ? <div className="lempty">No reviewed headlines yet.</div>
-            : [...hlNewestFirst(reviewed.filter(hlDate)), ...reviewed.filter(h => !hlDate(h))].map(h => HeadlineRow({ h, isReviewed: true })))}
-        </div>
+        {!showReviewed && (active.length === 0
+          ? <div className="card empty-state">No active headlines. All caught up!</div>
+          : hlGroups(active, h => hlLastMeeting(company, h.huddleId)).map(g => (
+              <div key={g.key} className="panel">
+                <HlGroupHead title={g.title} count={g.items.length} />
+                {g.items.map(h => HeadlineRow({ h, isReviewed: false, older: g.older }))}
+              </div>
+            )))}
+        {showReviewed && (reviewed.length === 0
+          ? <div className="card empty-state">No reviewed headlines yet.</div>
+          : <div className="panel">{[...hlNewestFirst(reviewed.filter(hlDate)), ...reviewed.filter(h => !hlDate(h))].map(h => HeadlineRow({ h, isReviewed: true }))}</div>)}
       </div>
     </Layout>
   );
 }
 
 // ─── ISSUES ───────────────────────────────────────────────────────────
+const prioWord = (p) => ({ 1: "Critical", 2: "Important", 3: "Minor" })[p] || `P${p}`;
 function Issues({ company, onSave, onAdd }) {
   const isMobile = useMobile();
   // Default new items to the team's first/active huddle (no orphans).
@@ -6190,43 +6178,33 @@ function Issues({ company, onSave, onAdd }) {
 
   return (
     <Layout title="Issues" subtitle="Identify, Discuss & Solve"
-      action={<button className="btn-primary" onClick={() => setShowAdd(true)}><Icon.plus /> Add Issue</button>}>
+      action={<>
+        <div className="tabs" role="tablist" aria-label="Show issues">
+          <button role="tab" aria-selected={issueTab === "open"} className={`tab ${issueTab === "open" ? "active" : ""}`} onClick={() => setIssueTab("open")}>Open<span className="cnt">{open.length}</span></button>
+          <button role="tab" aria-selected={issueTab === "resolved"} className={`tab ${issueTab === "resolved" ? "active" : ""}`} onClick={() => setIssueTab("resolved")}>Resolved<span className="cnt">{resolved.length}</span></button>
+        </div>
+        <HuddleFilter value={huddleFilter} onChange={setHuddleFilter} huddles={huddles} />
+        <button className="btn-primary" onClick={() => setShowAdd(true)}><Icon.plus /> Add Issue</button>
+      </>}>
 
       <div>
-        {issueError && <div style={{ color: C.red, background: C.redTint1, border: `1px solid ${C.redTint3}`, borderRadius: C.radius.control, padding: "8px 12px", marginBottom: 12, fontSize: C.fs.sm }}>{issueError}</div>}
-        <div className="panel">
-          <div className="panel-h" style={{ paddingTop: 0, paddingBottom: 0 }}>
-            <div className="tabs" role="tablist" style={{ borderBottom: "none" }}>
-              <button role="tab" aria-selected={issueTab === "open"} className={`tab ${issueTab === "open" ? "active" : ""}`} onClick={() => setIssueTab("open")}>Open<span className="cnt">{open.length}</span></button>
-              <button role="tab" aria-selected={issueTab === "resolved"} className={`tab ${issueTab === "resolved" ? "active" : ""}`} onClick={() => setIssueTab("resolved")}>Resolved<span className="cnt">{resolved.length}</span></button>
-            </div>
-            <select aria-label="Filter by huddle" value={huddleFilter} onChange={e => setHuddleFilter(e.target.value)}
-              style={{ fontSize: C.fs.sm, width: "auto", minWidth: 160 }}>
-              <option value="all">All Huddles</option>
-              {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-            </select>
-          </div>
-          {issueTab === "open" && (open.length === 0 ? <div className="lempty">No open issues.</div> : open.map(iss => (
-            <div key={iss.id} className="lrow">
-              <span className="chip lchip" title={`Priority ${iss.priority}`} style={{ fontWeight: 600, color: iss.priority == 1 ? C.text : C.textMuted, minWidth: 36, justifyContent: "center" }}>P{iss.priority}</span>
-              <span className="lmeta lhuddle" title={huddleNameOf(iss.huddleId)}>{huddleNameOf(iss.huddleId) || "—"}</span>
-              <span className="grow"><span style={{ fontWeight: 600 }}>{iss.title}</span>{iss.notes && <span style={{ color: C.textMuted, fontSize: C.fs.sm }}> — {iss.notes}</span>}</span>
-              <span className="lmeta num ldate">{dateStr(new Date(iss.createdAt))}</span>
+        {issueError && <div className="err" role="alert" style={{ marginBottom: 14 }}>{issueError}</div>}
+          {issueTab === "open" && (open.length === 0 ? <div className="card empty-state">No open issues.</div> : open.map(iss => (
+            <div key={iss.id} className="item-card">
+              <span className="grow"><b>{iss.title}</b><span className="sub">{huddleNameOf(iss.huddleId) ? `${huddleNameOf(iss.huddleId)} · ` : ""}<span className="num">{dateStr(new Date(iss.createdAt))}</span>{iss.notes && <> · {iss.notes}</>}</span></span>
+              <span className={`prio p${iss.priority}`}>{prioWord(iss.priority)}</span>
               <span className="lact">
-                <button className="btn-secondary lbtn" onClick={() => resolve(iss.id)} disabled={savingId === iss.id}>{savingId === iss.id ? "Saving…" : <><Icon.check /> Resolve</>}</button>
+                <button className="btn-secondary" onClick={() => resolve(iss.id)} disabled={savingId === iss.id}>{savingId === iss.id ? "Saving…" : "Resolve"}</button>
                 <button className="icon-btn danger" title="Delete" aria-label={`Delete issue: ${iss.title}`} onClick={() => del(iss.id)} disabled={savingId === iss.id}><Icon.trash /></button>
               </span>
             </div>
           )))}
-          {issueTab === "resolved" && (resolved.length === 0 ? <div className="lempty">No resolved issues yet.</div> : [...resolved].reverse().map(iss => (
-            <div key={iss.id} className="lrow" style={{ opacity: 0.75 }}>
-              <span className="chip lchip" style={{ minWidth: 36, justifyContent: "center" }}>P{iss.priority}</span>
-              <span className="lmeta lhuddle" title={huddleNameOf(iss.huddleId)}>{huddleNameOf(iss.huddleId) || "—"}</span>
-              <span className="grow" style={{ textDecoration: "line-through", color: C.textMuted }}>{iss.title}</span>
-              <span className="lmeta num ldate">{iss.createdAt ? dateStr(new Date(iss.createdAt)) : "—"}</span>
+          {issueTab === "resolved" && (resolved.length === 0 ? <div className="card empty-state">No resolved issues yet.</div> : [...resolved].reverse().map(iss => (
+            <div key={iss.id} className="item-card">
+              <span className="grow"><b style={{ textDecoration: "line-through", color: C.textMuted }}>{iss.title}</b><span className="sub">{huddleNameOf(iss.huddleId) ? `${huddleNameOf(iss.huddleId)} · ` : ""}<span className="num">{iss.createdAt ? dateStr(new Date(iss.createdAt)) : "—"}</span></span></span>
+              <span className="prio" style={{ color: C.textMuted }}>{prioWord(iss.priority)}</span>
             </div>
           )))}
-        </div>
       </div>
 
       {showAdd && (
@@ -6313,57 +6291,19 @@ function Todos({ company, onSave, onAdd }) {
 
     if (isEditing) {
       return (
-        <div key={t.id} style={{ padding: "12px", borderBottom: `1px solid ${C.border}`, background: C.selBg }}>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-            <input
-              value={editFields.title}
-              onChange={e => setEditFields(f => ({ ...f, title: e.target.value }))}
-              style={{ flex: 2, minWidth: 180 }}
-              autoFocus
-            />
-            <input
-              type="date"
-              value={editFields.dueDate}
-              onChange={e => setEditFields(f => ({ ...f, dueDate: e.target.value }))}
-              style={{ flex: 1, minWidth: 130 }}
-            />
-            <select
-              value={editFields.huddleId}
-              onChange={e => setEditFields(f => ({ ...f, huddleId: e.target.value }))}
-              style={{ flex: 1, minWidth: 140 }}
-            >
+        <div key={t.id} style={{ padding: "14px 24px", borderBottom: `.5px solid ${C.border}`, background: C.selBg, display: "grid", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <input aria-label="To-do" value={editFields.title} onChange={e => setEditFields(f => ({ ...f, title: e.target.value }))} style={{ flex: "2 1 220px" }} autoFocus />
+            <input type="date" aria-label="Due date" value={editFields.dueDate} onChange={e => setEditFields(f => ({ ...f, dueDate: e.target.value }))} style={{ flex: "1 1 150px" }} />
+            <select aria-label="Huddle" value={editFields.huddleId} onChange={e => setEditFields(f => ({ ...f, huddleId: e.target.value }))} style={{ flex: "1 1 150px" }}>
               <option value="">No Huddle</option>
               {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
             </select>
           </div>
-          {activeMembers(company).length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: C.fs.xs, color: C.textMuted, marginRight: 4 }}>Assign to:</span>
-              {activeMembers(company).map(m => {
-                const sel = (editFields.assignees || []).includes(m.name);
-                return (
-                  <button key={m.id}
-                    onClick={() => setEditFields(f => ({ ...f, assignees: sel ? f.assignees.filter(a => a !== m.name) : [...(f.assignees || []), m.name] }))}
-                    style={{ padding: "4px 12px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, transition: "all 0.15s",
-                      background: sel ? C.selBg : C.surface2,
-                      color: sel ? C.text : C.textMuted,
-                      border: `1px solid ${sel ? C.selBorder : C.border}` }}>
-                    {sel && <Icon.check />}{m.name}
-                  </button>
-                );
-              })}
-              <button onClick={() => {
-                const allNames = activeMembers(company).map(m => m.name);
-                const allSel = allNames.every(n => (editFields.assignees || []).includes(n));
-                setEditFields(f => ({ ...f, assignees: allSel ? [] : allNames }));
-              }} style={{ padding: "4px 12px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, background: C.surface2, color: C.textMuted, border: `1px solid ${C.border}` }}>
-                {activeMembers(company).every(m => (editFields.assignees || []).includes(m.name)) && <Icon.check />}Everyone
-              </button>
-            </div>
-          )}
+          <AssignPicker members={activeMembers(company)} value={editFields.assignees} onChange={assignees => setEditFields(f => ({ ...f, assignees }))} />
           <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn-primary" style={{ padding: "6px 16px", fontSize: C.fs.xs }} onClick={() => saveEdit(t.id)}>Save</button>
-            <button className="btn-ghost" style={{ padding: "6px 12px", fontSize: C.fs.xs }} onClick={cancelEdit}>Cancel</button>
+            <button className="btn-secondary" onClick={() => saveEdit(t.id)}>Save</button>
+            <button className="btn-ghost" onClick={cancelEdit}>Cancel</button>
           </div>
         </div>
       );
@@ -6373,10 +6313,9 @@ function Todos({ company, onSave, onAdd }) {
       <React.Fragment key={t.id}>
       <div className="lrow keep-order" style={noteOpen[t.id] ? { borderBottom: "none" } : undefined}>
         <CheckBox checked={t.done} label={`Mark done: ${t.title}`} onToggle={() => toggle(t.id)} />
-        <span className="grow" style={{ fontWeight: 500 }}>{t.title}{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
-        <span className="lmeta lowner" title={getAssignees(t).join(", ")}>{getAssignees(t).join(", ") || "—"}</span>
-        <span className="lmeta num ldate wide" style={{ color: isOverdue ? C.behind : undefined, fontWeight: isOverdue ? 600 : 400 }}>{t.dueDate ? <>{isOverdue ? "Overdue " : ""}{dateStr(new Date(t.dueDate))}</> : "—"}</span>
-        <span className="lmeta lhuddle" title={huddleName || ""}>{huddleName || "—"}</span>
+        <span className="grow"><span style={{ fontWeight: 600 }}>{t.title}</span>{huddleName && <span className="sub">{huddleName}</span>}{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
+        <span className="lmeta num ldate" style={{ color: isOverdue ? C.behind : undefined, fontWeight: isOverdue ? 600 : 400 }}>{t.dueDate ? <>{isOverdue ? "Overdue, " : ""}{dateStr(new Date(t.dueDate))}</> : "—"}</span>
+        <span className="lowner"><Who names={getAssignees(t)} /></span>
         <span className="lact">
           <NoteToggle open={noteOpen[t.id]} hasNote={!!t.notes} onClick={() => toggleNote(t.id)} />
           <button className="icon-btn" title="Edit" aria-label={`Edit to-do: ${t.title}`} onClick={() => startEdit(t)}><Icon.edit /></button>
@@ -6389,64 +6328,36 @@ function Todos({ company, onSave, onAdd }) {
   };
 
   return (
-    <Layout title="To-Dos" subtitle="Weekly action items">
-      <div>
-        <div className="panel addbar" style={{ marginBottom: 12 }}>
+    <Layout title="To-Dos" subtitle="Weekly action items"
+      action={<>
+        <div className="tabs" role="tablist" aria-label="Show to-dos">
+          <button role="tab" aria-selected={todoTab === "open"} className={`tab ${todoTab === "open" ? "active" : ""}`} onClick={() => setTodoTab("open")}>Open<span className="cnt">{pending.length}</span></button>
+          <button role="tab" aria-selected={todoTab === "done"} className={`tab ${todoTab === "done" ? "active" : ""}`} onClick={() => setTodoTab("done")}>Done<span className="cnt">{done.length}</span></button>
+        </div>
+        <HuddleFilter value={huddleFilter} onChange={setHuddleFilter} huddles={huddles} />
+      </>}>
+      <div className="stack">
+        <div className="panel addbar">
           <input className="addbar-main" aria-label="New to-do" placeholder="Add a to-do — what needs to happen?" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} onKeyDown={e => e.key === "Enter" && add()} />
-          <input type="date" aria-label="Due date" value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} style={{ width: 150 }} />
-          <select aria-label="Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))} style={{ width: 170 }}>
+          <input type="date" aria-label="Due date" value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} />
+          <select aria-label="Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))} style={{ maxWidth: 200 }}>
             <option value="">No Huddle</option>
             {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
           </select>
-          {activeMembers(company).length > 0 && (
-            <div className="addbar-people" style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-              <span style={{ fontSize: C.fs.xs, color: C.textMuted }}>Assign to:</span>
-              {activeMembers(company).map(m => {
-                const sel = (form.assignees || []).includes(m.name);
-                return (
-                  <button key={m.id} onClick={() => setForm(f => ({ ...f, assignees: sel ? f.assignees.filter(a => a !== m.name) : [...(f.assignees||[]), m.name] }))}
-                    style={{ padding: "4px 10px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, transition: "all 0.15s",
-                      background: sel ? C.selBg : C.surface2,
-                      color: sel ? C.text : C.textMuted,
-                      border: `1px solid ${sel ? C.selBorder : C.border}` }}>
-                    {sel && <Icon.check />}{m.name}
-                  </button>
-                );
-              })}
-              <button onClick={() => {
-                const allNames = activeMembers(company).map(m => m.name);
-                const allSel = allNames.every(n => (form.assignees||[]).includes(n));
-                setForm(f => ({ ...f, assignees: allSel ? [] : allNames }));
-              }} style={{ padding: "4px 10px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, background: C.surface2, color: C.textMuted, border: `1px solid ${C.border}` }}>
-                {activeMembers(company).every(m => (form.assignees||[]).includes(m.name)) && <Icon.check />}Everyone
-              </button>
-            </div>
-          )}
           <button className="btn-primary" onClick={add}><Icon.plus /> Add</button>
+          <AssignPicker members={activeMembers(company)} value={form.assignees} onChange={assignees => setForm(f => ({ ...f, assignees }))} />
         </div>
 
         <div className="panel">
-          <div className="panel-h" style={{ paddingTop: 0, paddingBottom: 0 }}>
-            <div className="tabs" role="tablist" style={{ borderBottom: "none" }}>
-              <button role="tab" aria-selected={todoTab === "open"} className={`tab ${todoTab === "open" ? "active" : ""}`} onClick={() => setTodoTab("open")}>Open<span className="cnt">{pending.length}</span></button>
-              <button role="tab" aria-selected={todoTab === "done"} className={`tab ${todoTab === "done" ? "active" : ""}`} onClick={() => setTodoTab("done")}>Done<span className="cnt">{done.length}</span></button>
-            </div>
-            <select aria-label="Filter by huddle" value={huddleFilter} onChange={e => setHuddleFilter(e.target.value)}
-              style={{ fontSize: C.fs.sm, width: "auto", minWidth: 160 }}>
-              <option value="all">All Huddles</option>
-              {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-            </select>
-          </div>
           {todoTab === "open" && (pending.length === 0
-            ? <div className="lempty">No open to-dos{huddleFilter !== "all" ? " for this huddle" : ""}.</div>
+            ? <div className="empty-state">No open to-dos{huddleFilter !== "all" ? " for this huddle" : ""}.</div>
             : pending.map(t => TodoRow({ t })))}
-          {todoTab === "done" && (done.length === 0 ? <div className="lempty">No completed to-dos yet.</div> : [...done].reverse().map(t => (
+          {todoTab === "done" && (done.length === 0 ? <div className="empty-state">No completed to-dos yet.</div> : [...done].reverse().map(t => (
             <React.Fragment key={t.id}>
-            <div className="lrow keep-order" style={{ opacity: 0.75, borderBottom: noteOpen[t.id] ? "none" : undefined }}>
-              <div className="checkbox checked" aria-label="Done"><Icon.check /></div>
-              <span className="grow" style={{ color: C.textMuted }}><span style={{ textDecoration: "line-through" }}>{t.title}</span>{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
-              <span className="lmeta lowner">{getAssignees(t).join(", ") || "—"}</span>
-              <span className="lmeta lhuddle">{huddles.find(h => h.id === t.huddleId)?.name || "—"}</span>
+            <div className="lrow keep-order" style={{ borderBottom: noteOpen[t.id] ? "none" : undefined }}>
+              <div className="checkbox checked" aria-label="Done" style={{ cursor: "default" }}><Icon.check /></div>
+              <span className="grow" style={{ color: C.textMuted }}><span style={{ textDecoration: "line-through" }}>{t.title}</span>{huddles.find(h => h.id === t.huddleId) && <span className="sub">{huddles.find(h => h.id === t.huddleId).name}</span>}{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
+              <span className="lowner"><Who names={getAssignees(t)} /></span>
               <span className="lact">
                 <NoteToggle open={noteOpen[t.id]} hasNote={!!t.notes} onClick={() => toggleNote(t.id)} />
                 <button className="icon-btn danger" title="Delete" aria-label={`Delete to-do: ${t.title}`} onClick={() => del(t.id)}><Icon.trash /></button>
@@ -6462,13 +6373,33 @@ function Todos({ company, onSave, onAdd }) {
 }
 
 // ─── ORG CHART ────────────────────────────────────────────────────────
-function PreviewBox({ label, name, note, color }) {
-  color = color || C.text;
+// The chart as a page to read. An empty name is an open seat.
+function ChartView({ leaders, departments }) {
   return (
-    <div style={{ background: C.surface, border: `2px solid ${color}`, borderRadius: C.radius.control, padding: "8px 12px", minWidth: 140, maxWidth: 200, flexShrink: 0 }}>
-      <div style={{ fontFamily: C.fontUI, fontSize: C.fs.base, fontWeight: 600, color, marginBottom: 4 }}>{label}</div>
-      {name && <div style={{ fontSize: C.fs.sm, fontWeight: 600, marginBottom: 4 }}>{name}</div>}
-      {note && <div style={{ fontSize: C.fs.xs, color: C.textMuted, lineHeight: 1.4 }}>{note}</div>}
+    <div>
+      <div className="oc-lead">
+        {leaders.map((l, i) => (
+          <React.Fragment key={l.id}>
+            {i > 0 && <div className="oc-line" />}
+            <div className="card">
+              <div className="oc-person">{l.name && <Avatar name={l.name} />}<span><b>{l.name || "Open seat"}</b><span className="muted">{l.title}</span></span></div>
+              {l.responsibilities && <div className="hint" style={{ marginTop: 10, overflowWrap: "anywhere" }}>{l.responsibilities}</div>}
+            </div>
+          </React.Fragment>
+        ))}
+        {departments.length > 0 && <div className="oc-line" />}
+      </div>
+      {departments.length > 1 && <div className="oc-cross" />}
+      <div className="oc-depts">
+        {departments.map(d => (
+          <div key={d.id} className="card oc-dept">
+            <h3><i style={{ background: deptColor(d.color) }} />{d.label}</h3>
+            {(d.headName || d.headTitle) && <div className="oc-person" style={{ marginBottom: 6 }}>{d.headName && <Avatar name={d.headName} />}<span><b>{d.headName || "Open seat"}</b><span className="muted">{d.headTitle || "Department Head"}</span></span></div>}
+            {(d.staff || []).map(s => <div key={s.id} className="oc-seat"><span>{s.title || "Role"}</span><span>{s.name || "Open seat"}</span></div>)}
+            {!d.headName && !d.headTitle && !(d.staff || []).length && <div className="hint">Nobody added yet.</div>}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -6509,51 +6440,55 @@ function OrgChart({ company, onSave, orgChartId, orgChartName }) {
   const rawObj = orgCharts.find(o => o.id === orgChartId) || orgCharts[0] || {};
   const [chart, setChart] = useState(() => migrateChart(rawObj));
   const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);   // opens as a page to read
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     const raw = (company.orgCharts || []).find(x => x.id === orgChartId) || {};
-    setChart(migrateChart(raw));
+    setChart(migrateChart(raw)); setEditing(false); setDirty(false);
   }, [orgChartId]);
 
   const save = () => {
     const updated = orgCharts.map(o => o.id === orgChartId ? { ...chart, id: orgChartId, name: orgChartName } : o);
-    onSave({ orgCharts: updated });
+    onSave({ orgCharts: updated }); setDirty(false);
     setSaved(true); setTimeout(() => setSaved(false), 2000);
   };
 
+  const change = (fn) => { setDirty(true); setChart(fn); };
+
   // Leaders
-  const setLeader = (id, k, v) => setChart(c => ({ ...c, leaders: (c.leaders || DEFAULT_CHART_LEADERS).map(l => l.id === id ? { ...l, [k]: v } : l) }));
-  const addLeader = () => setChart(c => ({ ...c, leaders: [...(c.leaders || DEFAULT_CHART_LEADERS), { id: uid(), title: "New Role", name: "", responsibilities: "" }] }));
-  const removeLeader = (id) => setChart(c => ({ ...c, leaders: (c.leaders || []).filter(l => l.id !== id) }));
+  const setLeader = (id, k, v) => change(c => ({ ...c, leaders: (c.leaders || DEFAULT_CHART_LEADERS).map(l => l.id === id ? { ...l, [k]: v } : l) }));
+  const addLeader = () => change(c => ({ ...c, leaders: [...(c.leaders || DEFAULT_CHART_LEADERS), { id: uid(), title: "New Role", name: "", responsibilities: "" }] }));
+  const removeLeader = (id) => change(c => ({ ...c, leaders: (c.leaders || []).filter(l => l.id !== id) }));
 
   // Departments
-  const setDept = (id, k, v) => setChart(c => ({ ...c, departments: (c.departments || DEFAULT_CHART_DEPTS).map(d => d.id === id ? { ...d, [k]: v } : d) }));
-  const addDept = () => setChart(c => ({ ...c, departments: [...(c.departments || DEFAULT_CHART_DEPTS), { id: uid(), label: "New Department", color: DEPT_COLORS[(c.departments||[]).length % DEPT_COLORS.length], headName: "", headTitle: "", staff: [] }] }));
-  const removeDept = (id) => setChart(c => ({ ...c, departments: (c.departments || []).filter(d => d.id !== id) }));
+  const setDept = (id, k, v) => change(c => ({ ...c, departments: (c.departments || DEFAULT_CHART_DEPTS).map(d => d.id === id ? { ...d, [k]: v } : d) }));
+  const addDept = () => change(c => ({ ...c, departments: [...(c.departments || DEFAULT_CHART_DEPTS), { id: uid(), label: "New Department", color: DEPT_COLORS[(c.departments||[]).length % DEPT_COLORS.length], headName: "", headTitle: "", staff: [] }] }));
+  const removeDept = (id) => change(c => ({ ...c, departments: (c.departments || []).filter(d => d.id !== id) }));
 
   // Staff
-  const addStaff = (deptId) => setChart(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: [...(d.staff||[]), { id: uid(), title: "", name: "" }] } : d) }));
-  const setStaff = (deptId, staffId, k, v) => setChart(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: (d.staff||[]).map(s => s.id === staffId ? { ...s, [k]: v } : s) } : d) }));
-  const removeStaff = (deptId, staffId) => setChart(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: (d.staff||[]).filter(s => s.id !== staffId) } : d) }));
+  const addStaff = (deptId) => change(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: [...(d.staff||[]), { id: uid(), title: "", name: "" }] } : d) }));
+  const setStaff = (deptId, staffId, k, v) => change(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: (d.staff||[]).map(s => s.id === staffId ? { ...s, [k]: v } : s) } : d) }));
+  const removeStaff = (deptId, staffId) => change(c => ({ ...c, departments: (c.departments||[]).map(d => d.id === deptId ? { ...d, staff: (d.staff||[]).filter(s => s.id !== staffId) } : d) }));
 
   const leaders = chart.leaders || DEFAULT_CHART_LEADERS;
   const departments = chart.departments || DEFAULT_CHART_DEPTS;
 
-  // PreviewBox defined at module level to avoid remount
-
   return (
     <Layout title={orgChartName} subtitle="Define roles and accountability"
-      action={<button className="btn-primary" onClick={save}>{saved ? "✓ Saved" : "Save Chart"}</button>}>
+      stick action={<ReadEditActions editing={editing} setEditing={setEditing} dirty={dirty} saved={saved} onSave={save} label="Save Chart" />}>
+      {!editing && <ChartView leaders={leaders} departments={departments} />}
+      {editing && <div className="stack">
 
       {/* ── LEADERSHIP TIER ── */}
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h3 style={{ fontSize: C.fs.md, margin: 0 }}>Leadership</h3>
-          <button className="btn-secondary" style={{ fontSize: C.fs.xs, padding: "6px 12px" }} onClick={addLeader}>+ Add Role</button>
+      <div className="card">
+        <div className="section-header">
+          <h3>Leadership</h3>
+          <button className="btn-secondary lbtn" onClick={addLeader}>+ Add Role</button>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div>
           {leaders.map((l, i) => (
-            <div key={l.id} className="grid2" style={{ display: "grid", gap: 8, alignItems: "start", padding: "12px 12px", background: C.surface2, borderRadius: C.radius.control, border: `1px solid ${C.border}` }}>
+            <div key={l.id} className="oc-form">
               <div className="field" style={{ margin: 0 }}>
                 <label className="label">Title</label>
                 <input value={l.title} onChange={e => setLeader(l.id, "title", e.target.value)} placeholder="e.g. CEO, Visionary" />
@@ -6576,7 +6511,7 @@ function OrgChart({ company, onSave, orgChartId, orgChartName }) {
                 <input value={l.responsibilities} onChange={e => setLeader(l.id, "responsibilities", e.target.value)} placeholder="Key responsibilities..." />
               </div>
               {leaders.length > 1 && (
-                <button className="btn-danger" style={{ padding: "6px 8px", marginTop: 20 }} onClick={() => removeLeader(l.id)}><Icon.trash /></button>
+                <button className="icon-btn danger" style={{ marginBottom: 5 }} aria-label={`Remove ${l.title || "role"}`} onClick={() => removeLeader(l.id)}><Icon.trash /></button>
               )}
             </div>
           ))}
@@ -6584,106 +6519,74 @@ function OrgChart({ company, onSave, orgChartId, orgChartName }) {
       </div>
 
       {/* ── DEPARTMENTS ── */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16, marginBottom: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px,100%), 1fr))", gap: 18, alignItems: "start" }}>
         {departments.map(dept => (
-          <div key={dept.id} className="card" style={{ borderTop: `3px solid ${deptColor(dept.color)}` }}>
+          <div key={dept.id} className="card">
             {/* Dept name + color + delete */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-              <input value={dept.label} onChange={e => setDept(dept.id, "label", e.target.value)}
-                style={{ flex: 1, fontFamily: C.fontUI, fontSize: C.fs.md, fontWeight: 600, background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, color: C.text, padding: "4px 0" }} />
-              <select value={dept.color} onChange={e => setDept(dept.id, "color", e.target.value)}
-                style={{ width: 80, fontSize: C.fs.xs, padding: "4px 6px", background: C.surface2, border: `1px solid ${C.border}`, borderRadius: C.radius.control, color: C.text }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+              <span aria-hidden="true" style={{ width: 11, height: 11, borderRadius: 3, flexShrink: 0, background: deptColor(dept.color) }} />
+              <input aria-label="Department name" value={dept.label} onChange={e => setDept(dept.id, "label", e.target.value)} style={{ flex: 1, minWidth: 0, fontWeight: 600 }} />
+              <select aria-label="Department color" value={dept.color} onChange={e => setDept(dept.id, "color", e.target.value)} style={{ width: 104 }}>
                 <option value="blue">Blue</option>
                 <option value="yellow">Yellow</option>
                 <option value="green">Green</option>
                 <option value="red">Red</option>
                 <option value="purple">Purple</option>
               </select>
-              <button className="btn-danger" style={{ padding: "4px 8px", fontSize: C.fs.xs }} onClick={() => removeDept(dept.id)}><Icon.trash /></button>
+              <button className="icon-btn danger" aria-label={`Remove ${dept.label || "department"}`} onClick={() => removeDept(dept.id)}><Icon.trash /></button>
             </div>
 
             {/* Department Head */}
-            <div style={{ padding: "8px 12px", marginBottom: 12, background: `${deptColor(dept.color)}18`, border: `1px solid ${deptColor(dept.color)}40`, borderRadius: C.radius.control }}>
-              <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: deptColor(dept.color), marginBottom: 8 }}>Department Head</div>
+            <div style={{ marginBottom: 14 }}>
+              <span className="label">Department Head</span>
               <div style={{ display: "flex", gap: 8 }}>
                 <input value={dept.headTitle || ""} onChange={e => setDept(dept.id, "headTitle", e.target.value)}
-                  placeholder="Title (e.g. Director)" style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }} />
+                  placeholder="Title (e.g. Director)" style={{ flex: "1 1 0", minWidth: 0 }} />
                 {activeMembers(company).length > 0 ? (
-                  <select value={dept.headName || ""} onChange={e => setDept(dept.id, "headName", e.target.value)} style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }}>
+                  <select value={dept.headName || ""} onChange={e => setDept(dept.id, "headName", e.target.value)} style={{ flex: "1 1 0", minWidth: 0 }}>
                     <option value="">— Select —</option>
                     {activeMembers(company).map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
                   </select>
                 ) : (
                   <input value={dept.headName || ""} onChange={e => setDept(dept.id, "headName", e.target.value)}
-                    placeholder="Name" style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }} />
+                    placeholder="Name" style={{ flex: "1 1 0", minWidth: 0 }} />
                 )}
               </div>
             </div>
 
             {/* Staff rows */}
             {(dept.staff || []).length > 0 && (
-              <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8 }}>Staff</div>
+              <span className="label">Staff</span>
             )}
             {(dept.staff || []).map(s => (
               <div key={s.id} style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "center" }}>
                 <input value={s.title} onChange={e => setStaff(dept.id, s.id, "title", e.target.value)}
-                  placeholder="Role" style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }} />
+                  placeholder="Role" style={{ flex: "1 1 0", minWidth: 0 }} />
                 {activeMembers(company).length > 0 ? (
-                  <select value={s.name} onChange={e => setStaff(dept.id, s.id, "name", e.target.value)} style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }}>
+                  <select value={s.name} onChange={e => setStaff(dept.id, s.id, "name", e.target.value)} style={{ flex: "1 1 0", minWidth: 0 }}>
                     <option value="">— Name —</option>
                     {activeMembers(company).map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
                   </select>
                 ) : (
                   <input value={s.name} onChange={e => setStaff(dept.id, s.id, "name", e.target.value)}
-                    placeholder="Name" style={{ flex: 1, fontSize: C.fs.xs, padding: "6px 8px" }} />
+                    placeholder="Name" style={{ flex: "1 1 0", minWidth: 0 }} />
                 )}
-                <button className="btn-ghost" style={{ padding: "4px 8px", color: C.textDim, flexShrink: 0 }} onClick={() => removeStaff(dept.id, s.id)}><Icon.trash /></button>
+                <button className="icon-btn danger" aria-label={`Remove ${s.title || s.name || "staff"}`} onClick={() => removeStaff(dept.id, s.id)}><Icon.trash /></button>
               </div>
             ))}
-            <button className="btn-secondary" style={{ width: "100%", fontSize: C.fs.xs, padding: "6px", marginTop: 4 }} onClick={() => addStaff(dept.id)}>
+            <button className="btn-secondary" style={{ width: "100%", marginTop: 4 }} onClick={() => addStaff(dept.id)}>
               + Add Staff
             </button>
           </div>
         ))}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <button className="btn-secondary" style={{ padding: "12px 20px", fontSize: C.fs.sm }} onClick={addDept}>+ Add Department</button>
+          <button className="btn-secondary" onClick={addDept}>+ Add Department</button>
         </div>
       </div>
 
       {/* ── VISUAL PREVIEW ── */}
-      <div className="card" style={{ marginTop: 4, overflowX: "auto" }}>
-        <h3 style={{ fontSize: C.fs.md, marginBottom: 20 }}>Chart Preview</h3>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", minWidth: 400 }}>
-          {/* Leaders chain */}
-          {leaders.map((l, i) => (
-            <React.Fragment key={l.id}>
-              <PreviewBox label={l.title} name={l.name} note={l.responsibilities} color={C.text} />
-              {i < leaders.length - 1 && <div style={{ width: 2, height: 20, background: C.border }} />}
-            </React.Fragment>
-          ))}
-          {/* Connector to departments */}
-          {departments.length > 0 && (
-            <>
-              <div style={{ width: 2, height: 20, background: C.border }} />
-              <div style={{ display: "flex", alignItems: "flex-start", gap: 16, position: "relative", flexWrap: "wrap", justifyContent: "center" }}>
-                {departments.length > 1 && (
-                  <div style={{ position: "absolute", top: 0, left: "10%", right: "10%", height: 2, background: C.border, zIndex: 0 }} />
-                )}
-                {departments.map(dept => (
-                  <div key={dept.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", zIndex: 1 }}>
-                    <PreviewBox
-                      label={dept.label}
-                      name={dept.headName ? `${dept.headTitle ? dept.headTitle + ": " : ""}${dept.headName}` : ""}
-                      note={(dept.staff||[]).map(s => `${s.title}${s.name ? `: ${s.name}` : ""}`).join(" · ") || undefined}
-                      color={deptColor(dept.color)}
-                    />
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+      <div><h3 style={{ marginBottom: 14 }}>Chart Preview</h3><ChartView leaders={leaders} departments={departments} /></div>
+      </div>}
     </Layout>
   );
 }
@@ -6880,7 +6783,7 @@ function RecapView({ text }) {
 }
 
 // ─── SETTINGS ────────────────────────────────────────────────────────
-function Settings({ company, onSave, session }) {
+function Settings({ company, onSave, session, theme, toggleTheme }) {
   const [quarterLabel, setQuarterLabel] = useState(company.currentQuarter || "");
   const [quarterStart, setQuarterStart] = useState(company.quarterStart || new Date().toISOString().slice(0,10));
   const [quarterEnd, setQuarterEnd] = useState(company.quarterEnd || new Date(Date.now() + 90 * 86400000).toISOString().slice(0,10));
@@ -7003,247 +6906,175 @@ function Settings({ company, onSave, session }) {
   // Team members are read-only here — the roster syncs from Cortex staff on
   // every load (see reconcileMembers). Invites / add / delete / rename are gone.
 
-  // Wide screens: section list on the left, the chosen section on the right.
-  const settingsWide = useViewportWidth() >= 1100;
-  const [settingsSec, setSettingsSec] = useState("company");
-  const SETTINGS_SECTIONS = [["company", "Company name"], ["huddles", "Huddles"], ["navigators", "Navigators"], ["charts", "Responsibility charts"], ["team", "Team members"], ["quarter", "Current quarter"], ["goals", "Annual goals"]];
-  const secCls = (id) => `card set-sec${settingsWide && settingsSec !== id ? " set-hidden" : ""}`;
+  const addGoal = () => {
+    if (!newGoalName.trim()) return;
+    const updated = [...annualGoals, { id: "goal-" + uid(), name: newGoalName.trim(), futureDate: "", revenue: "", profit: "" }];
+    setAnnualGoals(updated);
+    onSave({ annualGoals: updated });
+    setNewGoalName("");
+  };
+  const roster = toArray(company.members);
 
   return (
     <Layout title="Settings" subtitle={company.name}>
-      <div className={settingsWide ? "set-wide" : ""}>
-      {settingsWide && (
-        <div className="panel md-list" role="tablist" aria-label="Settings sections" style={{ alignSelf: "start" }}>
-          {SETTINGS_SECTIONS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={settingsSec === id} className={`md-row ${settingsSec === id ? "sel" : ""}`} onClick={() => setSettingsSec(id)}>{label}</button>
-          ))}
-        </div>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: settingsWide ? "minmax(0,1fr)" : "repeat(auto-fill,minmax(320px,1fr))", gap: 12, alignContent: "start" }}>
-        <div>
-          <div className={secCls("company")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 16 }}>Company Name</h3>
-            <div className="field">
-              <input placeholder="Your Company Name" value={companyName} onChange={e => setCompanyName(e.target.value)} onKeyDown={e => e.key === "Enter" && onSave({ name: companyName })} />
-            </div>
+      <div className="set-col">
+        <h2 className="set-h">Company Name</h2>
+        <div className="mgroup sgroup">
+          <div className="field" style={{ flexWrap: "nowrap" }}>
+            <input className="set-name" aria-label="Company Name" placeholder="Your Company Name" value={companyName} onChange={e => setCompanyName(e.target.value)} onKeyDown={e => e.key === "Enter" && onSave({ name: companyName })} />
             <button className="btn-secondary" onClick={() => onSave({ name: companyName })}>Save Name</button>
           </div>
-          <div className={secCls("huddles")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 4 }}>Huddles</h3>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 16 }}>Assign team members to each huddle. Members only appear in their assigned huddle's attendance & spotlight.</div>
-            {huddles.map(h => {
-              const hMemberIds = h.memberIds || [];
-              const toggleMember = (mid) => {
-                const next = hMemberIds.includes(mid) ? hMemberIds.filter(id => id !== mid) : [...hMemberIds, mid];
-                onSave({ huddles: huddles.map(x => x.id === h.id ? { ...x, memberIds: next } : x) });
-              };
-              const allMembers = activeMembers(company);
-              return (
-                <div key={h.id} style={{ marginBottom: 16, paddingBottom: 16, borderBottom: `1px solid ${C.border}` }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: allMembers.length ? 8 : 0 }}>
-                    <input value={h.name} onChange={e => renameHuddle(h.id, e.target.value)} style={{ flex: 1, background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: C.fs.base, padding: "4px 0" }} />
-                    {huddles.length > 1 && <button className="btn-danger" style={{ padding: "4px 8px", fontSize: C.fs.xs }} onClick={() => deleteHuddle(h.id)}><Icon.trash /></button>}
-                  </div>
-                  {allMembers.length === 0 && (
-                    <div style={{ fontSize: C.fs.xs, color: C.textDim, fontStyle: "italic" }}>Add staff in Cortex — they appear here the next time VAST loads.</div>
-                  )}
-                  {allMembers.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      {allMembers.map(m => {
-                        const assigned = hMemberIds.includes(m.id);
-                        return (
-                          <button key={m.id} onClick={() => toggleMember(m.id)}
-                            style={{ padding: "4px 12px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, transition: "all 0.15s",
-                              background: assigned ? C.selBg : C.surface2,
-                              color: assigned ? C.text : C.textMuted,
-                              border: `1px solid ${assigned ? C.selBorder : C.border}` }}>
-                            {assigned ? "✓ " : ""}{m.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                  {allMembers.length > 0 && hMemberIds.length === 0 && (
-                    <div style={{ fontSize: C.fs.xs, color: C.textDim, marginTop: 6, fontStyle: "italic" }}>No members assigned — all team members will appear.</div>
-                  )}
-                </div>
-              );
-            })}
-            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-              <input placeholder="New huddle name..." value={newHuddleName} onChange={e => setNewHuddleName(e.target.value)} onKeyDown={e => e.key === "Enter" && addHuddle()} style={{ flex: 1 }} />
-              <button className="btn-secondary" style={{ padding: "8px 12px" }} onClick={addHuddle}>+ Add</button>
-            </div>
-          </div>
-
-          <div className={secCls("navigators")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 16 }}>Navigators</h3>
-            {navigators.map(n => (
-              <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: `1px solid ${C.border}` }}>
-                <input value={n.name} onChange={e => renameNavigator(n.id, e.target.value)} style={{ flex: 1, background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: C.fs.base, padding: "4px 0" }} />
-                {navigators.length > 1 && <button className="btn-danger" style={{ padding: "4px 8px", fontSize: C.fs.xs }} onClick={() => deleteNavigator(n.id)}><Icon.trash /></button>}
-              </div>
-            ))}
-            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-              <input placeholder="New navigator name..." value={newNavName} onChange={e => setNewNavName(e.target.value)} onKeyDown={e => e.key === "Enter" && addNavigator()} style={{ flex: 1 }} />
-              <button className="btn-secondary" style={{ padding: "8px 12px" }} onClick={addNavigator}>+ Add</button>
-            </div>
-          </div>
-
-          <div className={secCls("charts")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 16 }}>Responsibility Charts</h3>
-            {orgCharts.map(o => (
-              <div key={o.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: `1px solid ${C.border}` }}>
-                <input value={o.name} onChange={e => renameOrgChart(o.id, e.target.value)} style={{ flex: 1, background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: C.fs.base, padding: "4px 0" }} />
-                {orgCharts.length > 1 && <button className="btn-danger" style={{ padding: "4px 8px", fontSize: C.fs.xs }} onClick={() => deleteOrgChart(o.id)}><Icon.trash /></button>}
-              </div>
-            ))}
-            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-              <input placeholder="New chart name..." value={newOrgName} onChange={e => setNewOrgName(e.target.value)} onKeyDown={e => e.key === "Enter" && addOrgChart()} style={{ flex: 1 }} />
-              <button className="btn-secondary" style={{ padding: "8px 12px" }} onClick={addOrgChart}>+ Add</button>
-            </div>
-          </div>
-
-          <div className={secCls("team")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 4 }}>Team Members</h3>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 16 }}>Your VAST team is your Cortex staff list. Names, emails and roles sync from Cortex each time VAST loads.</div>
-            {toArray(company.members).map(m => (
-              <div key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: `1px solid ${C.border}`, opacity: m.inactive ? 0.55 : 1 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: C.fs.base, fontWeight: 600, color: C.text, overflowWrap: "anywhere" }}>{m.name}</div>
-                  <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>{m.email}{m.email && m.role ? " · " : ""}{m.role}</div>
-                </div>
-                {m.inactive && <span className="chip" style={{ flexShrink: 0 }}>Inactive</span>}
-              </div>
-            ))}
-            {!toArray(company.members).length && (
-              <div style={{ fontSize: C.fs.xs, color: C.textDim, fontStyle: "italic" }}>No staff found. Add staff in Cortex and reload VAST.</div>
-            )}
-            <div style={{ fontSize: C.fs.xs, color: C.textDim, marginTop: 12, fontStyle: "italic" }}>
-              Team members and roles are managed in Cortex → Settings → Staff.{" "}
-              <a href={cortexAccountUrl(session)} target="_blank" rel="noopener" style={{ color: C.blue }}>Open Cortex</a>
-            </div>
-          </div>
         </div>
 
-        <div>
-          <div className={secCls("quarter")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 16 }}>Current Quarter</h3>
-            <div className="field">
-              <label className="label">Quarter Label</label>
-              <input placeholder="e.g. Q1 2025 or Spring Sprint" value={quarterLabel} onChange={e => setQuarterLabel(e.target.value)} />
-            </div>
-            <div className="grid2" style={{ marginBottom: 12 }}>
-              <div className="field">
-                <label className="label">Start Date</label>
-                <input type="date" value={quarterStart} onChange={e => setQuarterStart(e.target.value)} />
-              </div>
-              <div className="field">
-                <label className="label">End Date</label>
-                <input type="date" value={quarterEnd} onChange={e => setQuarterEnd(e.target.value)} />
-              </div>
-            </div>
-            {quarterStart && quarterEnd && (() => {
-              const s = parseLocalDate(quarterStart), e2 = parseLocalDate(quarterEnd), t = new Date();
-              const total = Math.max(1, Math.round((e2 - s) / 86400000));
-              const remaining = Math.max(0, Math.round((e2 - t) / 86400000));
-              const elapsed = Math.min(100, Math.round(((t - s) / 86400000 / total) * 100));
-              return (
-                <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 12, padding: "8px 12px", background: C.surface2, borderRadius: C.radius.control }}>
-                  <span style={{ color: C.text, fontWeight: 600 }}><span className="num">{total}</span> days total</span>
-                  {" · "}
-                  <span style={{ color: remaining <= 30 ? C.behind : C.text, fontWeight: 600 }}><span className="num">{remaining}</span> days remaining</span>
-                  {" · "}
-                  {elapsed}% elapsed
-                </div>
-              );
-            })()}
-            <div style={{ fontSize: C.fs.sm, color: C.textMuted, marginBottom: 8 }}>Running a Quarterly or Annual Meeting does this for you.</div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button className="btn-secondary" onClick={() => onSave({ currentQuarter: quarterLabel, quarterStart, quarterEnd })}>Save Quarter</button>
-              <button className="btn-secondary" onClick={openNewQuarter}>Start New Quarter</button>
-              <button className="btn-ghost" style={{ fontSize: C.fs.xs }} onClick={() => {
-                const s = new Date().toISOString().slice(0,10);
-                const e2 = new Date(Date.now() + 90 * 86400000).toISOString().slice(0,10);
-                setQuarterStart(s); setQuarterEnd(e2);
-              }}>Reset to 90 days from today</button>
-            </div>
+        <h2 className="set-h">Current Quarter</h2>
+        <div className="mgroup sgroup">
+          <div className="field"><label className="label">Quarter Label</label><input aria-label="Quarter Label" placeholder="e.g. Q1 2025 or Spring Sprint" value={quarterLabel} onChange={e => setQuarterLabel(e.target.value)} /></div>
+          <div className="field"><label className="label">Start Date</label><input type="date" aria-label="Start Date" value={quarterStart} onChange={e => setQuarterStart(e.target.value)} /></div>
+          <div className="field"><label className="label">End Date</label><input type="date" aria-label="End Date" value={quarterEnd} onChange={e => setQuarterEnd(e.target.value)} /></div>
+          {quarterStart && quarterEnd && (() => {
+            const s = parseLocalDate(quarterStart), e2 = parseLocalDate(quarterEnd), t = new Date();
+            const total = Math.max(1, Math.round((e2 - s) / 86400000));
+            const remaining = Math.max(0, Math.round((e2 - t) / 86400000));
+            const elapsed = Math.min(100, Math.round(((t - s) / 86400000 / total) * 100));
+            return <div className="field num" style={{ color: C.textMuted, fontSize: C.fs.sm, gap: 5 }}><span>{total} days total ·</span><span style={{ color: remaining <= 30 ? C.behind : C.text, fontWeight: 600 }}>{remaining} days remaining</span><span>· {elapsed}% elapsed</span></div>;
+          })()}
+          <div className="field" style={{ gap: 8 }}>
+            <button className="btn-secondary" onClick={() => onSave({ currentQuarter: quarterLabel, quarterStart, quarterEnd })}>Save Quarter</button>
+            <button className="btn-secondary" onClick={openNewQuarter}>Start New Quarter</button>
+            <button className="btn-ghost" onClick={() => {
+              const s = new Date().toISOString().slice(0,10);
+              const e2 = new Date(Date.now() + 90 * 86400000).toISOString().slice(0,10);
+              setQuarterStart(s); setQuarterEnd(e2);
+            }}>Reset to 90 days from today</button>
           </div>
+        </div>
+        <div className="set-note">Running a Quarterly or Annual Meeting does this for you.</div>
 
-          <div className={secCls("goals")} style={{ marginBottom: 12 }}>
-            <h3 style={{ fontSize: C.fs.md, marginBottom: 4 }}>Annual Goals</h3>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 16 }}>Set goals for each company or division. Each can have its own label, target date, revenue, and profit goal.</div>
-
-            {annualGoals.map((g, i) => (
-              <div key={g.id} style={{ marginBottom: 20, paddingBottom: 20, borderBottom: `1px solid ${C.border}` }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
-                  <input
-                    value={g.name}
-                    onChange={e => {
-                      const updated = annualGoals.map(x => x.id === g.id ? { ...x, name: e.target.value } : x);
-                      setAnnualGoals(updated);
-                      onSave({ annualGoals: updated });
-                    }}
-                    style={{ flex: 1, background: "transparent", border: "none", borderBottom: `1px solid ${C.border}`, color: C.text, fontSize: C.fs.md, fontWeight: 600, padding: "4px 0", fontFamily: C.fontUI}}
-                  />
-                  {annualGoals.length > 1 && (
-                    <button className="btn-danger" style={{ padding: "4px 8px", fontSize: C.fs.xs }} onClick={() => {
-                      const updated = annualGoals.filter(x => x.id !== g.id);
-                      setAnnualGoals(updated);
-                      onSave({ annualGoals: updated });
-                    }}><Icon.trash /></button>
-                  )}
+        <h2 className="set-h">Huddles</h2>
+        <div className="mgroup sgroup">
+          {huddles.map(h => {
+            const hMemberIds = h.memberIds || [];
+            const toggleMember = (mid) => {
+              const next = hMemberIds.includes(mid) ? hMemberIds.filter(id => id !== mid) : [...hMemberIds, mid];
+              onSave({ huddles: huddles.map(x => x.id === h.id ? { ...x, memberIds: next } : x) });
+            };
+            const allMembers = activeMembers(company);
+            return (
+              <div key={h.id} className="field">
+                <input className="set-name" aria-label="Huddle name" value={h.name} onChange={e => renameHuddle(h.id, e.target.value)} />
+                {huddles.length > 1 && <button className="icon-btn danger" aria-label={`Delete ${h.name}`} onClick={() => deleteHuddle(h.id)}><Icon.trash /></button>}
+                <div className="picks">
+                  {allMembers.length === 0 && <span>Add staff in Cortex — they appear here the next time VAST loads.</span>}
+                  {allMembers.map(m => { const on = hMemberIds.includes(m.id); return <button key={m.id} className={`pick ${on ? "on" : ""}`} aria-pressed={on} onClick={() => toggleMember(m.id)}>{on && <Icon.check />}{m.name}</button>; })}
+                  {allMembers.length > 0 && hMemberIds.length === 0 && <span style={{ flexBasis: "100%" }}>No members assigned — all team members will appear.</span>}
                 </div>
-                <div className="field">
-                  <label className="label">Target Date</label>
-                  <input type="date" value={g.futureDate || ""} onChange={e => {
-                    const updated = annualGoals.map(x => x.id === g.id ? { ...x, futureDate: e.target.value } : x);
+              </div>
+            );
+          })}
+          <div className="field" style={{ flexWrap: "nowrap" }}>
+              <input className="set-name" style={{ fontWeight: 400 }} placeholder="New huddle name..." value={newHuddleName} onChange={e => setNewHuddleName(e.target.value)} onKeyDown={e => e.key === "Enter" && addHuddle()} />
+              <button className="btn-secondary" onClick={addHuddle}>+ Add</button>
+            </div>
+        </div>
+        <div className="set-note">Assign team members to each huddle. Members only appear in their assigned huddle's attendance & spotlight.</div>
+
+        <h2 className="set-h">Navigators</h2>
+        <div className="mgroup sgroup">
+            {navigators.map(n => (
+              <div key={n.id} className="field" style={{ flexWrap: "nowrap" }}>
+                <input className="set-name" aria-label="Navigator name" value={n.name} onChange={e => renameNavigator(n.id, e.target.value)} />
+                {navigators.length > 1 && <button className="icon-btn danger" aria-label={`Delete ${n.name}`} onClick={() => deleteNavigator(n.id)}><Icon.trash /></button>}
+              </div>
+            ))}
+            <div className="field" style={{ flexWrap: "nowrap" }}>
+              <input className="set-name" style={{ fontWeight: 400 }} placeholder="New navigator name..." value={newNavName} onChange={e => setNewNavName(e.target.value)} onKeyDown={e => e.key === "Enter" && addNavigator()} />
+              <button className="btn-secondary" onClick={addNavigator}>+ Add</button>
+            </div>
+        </div>
+
+        <h2 className="set-h">Responsibility Charts</h2>
+        <div className="mgroup sgroup">
+            {orgCharts.map(o => (
+              <div key={o.id} className="field" style={{ flexWrap: "nowrap" }}>
+                <input className="set-name" aria-label="Chart name" value={o.name} onChange={e => renameOrgChart(o.id, e.target.value)} />
+                {orgCharts.length > 1 && <button className="icon-btn danger" aria-label={`Delete ${o.name}`} onClick={() => deleteOrgChart(o.id)}><Icon.trash /></button>}
+              </div>
+            ))}
+            <div className="field" style={{ flexWrap: "nowrap" }}>
+              <input className="set-name" style={{ fontWeight: 400 }} placeholder="New chart name..." value={newOrgName} onChange={e => setNewOrgName(e.target.value)} onKeyDown={e => e.key === "Enter" && addOrgChart()} />
+              <button className="btn-secondary" onClick={addOrgChart}>+ Add</button>
+            </div>
+        </div>
+
+        <h2 className="set-h">Annual Goals</h2>
+        <div className="mgroup sgroup">
+          {annualGoals.map(g => (
+            <div key={g.id} className="field">
+              <input className="set-name" aria-label="Goal name" value={g.name} onChange={e => {
+                    const updated = annualGoals.map(x => x.id === g.id ? { ...x, name: e.target.value } : x);
                     setAnnualGoals(updated);
                     onSave({ annualGoals: updated });
                   }} />
-                </div>
-                <div className="grid2">
-                  <div className="field">
-                    <label className="label">Revenue Goal</label>
-                    <input placeholder="$1,000,000" value={g.revenue || ""} onChange={e => {
-                      const updated = annualGoals.map(x => x.id === g.id ? { ...x, revenue: e.target.value } : x);
-                      setAnnualGoals(updated);
-                      onSave({ annualGoals: updated });
-                    }} />
-                  </div>
-                  <div className="field">
-                    <label className="label">Profit Goal</label>
-                    <input placeholder="$200,000" value={g.profit || ""} onChange={e => {
-                      const updated = annualGoals.map(x => x.id === g.id ? { ...x, profit: e.target.value } : x);
-                      setAnnualGoals(updated);
-                      onSave({ annualGoals: updated });
-                    }} />
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
-              <input placeholder="New goal label (e.g. Subsidiary A)..." value={newGoalName} onChange={e => setNewGoalName(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === "Enter" && newGoalName.trim()) {
-                    const updated = [...annualGoals, { id: "goal-" + uid(), name: newGoalName.trim(), futureDate: "", revenue: "", profit: "" }];
+              {annualGoals.length > 1 && (
+                <button className="icon-btn danger" aria-label={`Delete ${g.name}`} onClick={() => {
+                  const updated = annualGoals.filter(x => x.id !== g.id);
+                  setAnnualGoals(updated);
+                  onSave({ annualGoals: updated });
+                }}><Icon.trash /></button>
+              )}
+              <div className="set-goal">
+                <label><span>Target Date</span><input type="date" value={g.futureDate || ""} onChange={e => {
+                    const updated = annualGoals.map(x => x.id === g.id ? { ...x, futureDate: e.target.value } : x);
                     setAnnualGoals(updated);
                     onSave({ annualGoals: updated });
-                    setNewGoalName("");
-                  }
-                }}
-                style={{ flex: 1 }} />
-              <button className="btn-secondary" style={{ padding: "8px 12px" }} onClick={() => {
-                if (!newGoalName.trim()) return;
-                const updated = [...annualGoals, { id: "goal-" + uid(), name: newGoalName.trim(), futureDate: "", revenue: "", profit: "" }];
-                setAnnualGoals(updated);
-                onSave({ annualGoals: updated });
-                setNewGoalName("");
-              }}>+ Add</button>
+                  }} /></label>
+                <label><span>Revenue Goal</span><input placeholder="$1,000,000" value={g.revenue || ""} onChange={e => {
+                    const updated = annualGoals.map(x => x.id === g.id ? { ...x, revenue: e.target.value } : x);
+                    setAnnualGoals(updated);
+                    onSave({ annualGoals: updated });
+                  }} /></label>
+                <label><span>Profit Goal</span><input placeholder="$200,000" value={g.profit || ""} onChange={e => {
+                    const updated = annualGoals.map(x => x.id === g.id ? { ...x, profit: e.target.value } : x);
+                    setAnnualGoals(updated);
+                    onSave({ annualGoals: updated });
+                  }} /></label>
+              </div>
+            </div>
+          ))}
+          <div className="field" style={{ flexWrap: "nowrap" }}>
+              <input className="set-name" style={{ fontWeight: 400 }} placeholder="New goal label (e.g. Subsidiary A)..." value={newGoalName} onChange={e => setNewGoalName(e.target.value)} onKeyDown={e => e.key === "Enter" && addGoal()} />
+              <button className="btn-secondary" onClick={addGoal}>+ Add</button>
+            </div>
+        </div>
+        <div className="set-note">Set goals for each company or division. Each can have its own label, target date, revenue, and profit goal.</div>
+
+        <h2 className="set-h">Team Members</h2>
+        <div className="mgroup sgroup">
+          {roster.map(m => (
+            <div key={m.id} className="field" style={{ flexWrap: "nowrap", opacity: m.inactive ? 0.65 : 1 }}>
+              <Avatar name={m.name} />
+              <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}><span style={{ fontWeight: 600 }}>{m.name}</span><span className="sub">{m.email}{m.email && m.role ? " · " : ""}{m.role}</span></div>
+              {m.inactive && <span className="chip" style={{ flexShrink: 0 }}>Inactive</span>}
+            </div>
+          ))}
+          {!roster.length && <div className="field muted">No staff found. Add staff in Cortex and reload VAST.</div>}
+        </div>
+        <div className="set-note">Your VAST team is your Cortex staff list. Names, emails and roles sync from Cortex each time VAST loads. Team members and roles are managed in Cortex → Settings → Staff.{" "}<a href={cortexAccountUrl(session)} target="_blank" rel="noopener">Open Cortex</a></div>
+
+        <h2 className="set-h">Appearance</h2>
+        <div className="mgroup sgroup">
+          <div className="field"><span className="label">Theme</span>
+            <div className="tabs" role="group" aria-label="Theme" style={{ marginLeft: "auto" }}>
+              {["light", "dark"].map(k => <button key={k} className={`tab ${theme === k ? "active" : ""}`} aria-pressed={theme === k} onClick={() => theme !== k && toggleTheme()}>{k === "light" ? "Light" : "Dark"}</button>)}
             </div>
           </div>
         </div>
-      </div>
+
+        <h2 className="set-h">Account</h2>
+        <div className="mgroup sgroup">
+          <div className="field"><button className="set-link" onClick={() => { window.location.href = COACHING_MAILTO; }}>Apply for Coaching</button></div>
+          <div className="field"><button className="set-link" onClick={() => logoutAndClear()}>Sign Out</button></div>
+        </div>
       </div>
 
       {showNewQuarter && (() => {
@@ -9046,7 +8877,7 @@ function VASTApp() {
       })()}
       {view === "history" && <MeetingHistory {...viewProps} />}
       {view === "quarterhistory" && <QuarterHistory {...viewProps} />}
-      {view === "settings" && <Settings {...viewProps} />}
+      {view === "settings" && <Settings {...viewProps} theme={theme} toggleTheme={toggleTheme} />}
       {view === "reports" && <Reports {...viewProps} />}
     </div>
     </SidebarCollapsedContext.Provider>
