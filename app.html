@@ -565,7 +565,7 @@ const makeSTYLE = (C) => `
   .stack{display:grid;gap:${C.space.gap || 22}px;grid-template-columns:minmax(0,1fr)}
   .who{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%}
   .who > span:last-child{overflow:hidden;text-overflow:ellipsis}
-  .who .tr-av + .tr-av{margin-left:-15px;box-shadow:0 0 0 2px var(--c-surface2)}
+  .who .tr-av + .tr-av{margin-left:-13px;box-shadow:0 0 0 2px var(--c-surface2)}
   .pick{min-height:${C.h.small}px;padding:5px 13px;border-radius:17px;background:${C.surface3};color:${C.textMuted};font-size:${C.fs.sm}px;font-weight:500;white-space:normal;text-align:left;overflow-wrap:anywhere}
   .pick:hover{background:${C.btnBg}}
   .pick.on{background:${C.selBg};color:${C.link};font-weight:600}
@@ -759,267 +759,318 @@ const makeSTYLE = (C) => `
     .tr-table .tr-small{flex-basis:100%;text-align:right}
     .tr-link{min-height:44px!important}
   }
-  /* ── Meetings ── */
-  .rating-btn{width:44px;height:44px;border-radius:${C.radius.control}px;border:1px solid transparent;background:${C.btnBg};color:${C.textMuted};font-size:${C.fs.md}px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:${C.fontMono};font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
-  .rating-btn:hover{background:${C.btnHover};color:${C.text}}
-  .rating-btn.sel{background:${C.selBg};border-color:${C.selBorder};color:${C.link};box-shadow:inset 0 0 0 1px ${C.selBorder}}
-  .huddle-item{padding:12px 16px;border-radius:${C.radius.card}px;border:1px solid ${C.border};background:${C.surface};margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s}
-  .huddle-item.active{border-color:${C.selBorder};background:${C.selBg};box-shadow:inset 3px 0 0 ${C.selBorder}}
-  .huddle-item.done{opacity:0.5}
-  .timer-display{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.display}px;font-weight:600;color:${C.text}}
-  /* Segue attendee circles: fixed columns, one top-aligned line, one-line names */
-  .seg-row{display:flex;flex-wrap:wrap;gap:8px 4px;justify-content:center;align-items:flex-start;padding:2px 0 0}
-  .seg-col{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:136px;min-width:0}
+  /* ── Meetings: ratings and the good-news circles ── */
+  .rating-btn{width:40px;min-height:40px;height:40px;padding:0;border-radius:20px;background:${C.btnBg};color:${C.text};font-size:${C.fs.base}px;font-weight:600;font-variant-numeric:tabular-nums;justify-content:center;flex-shrink:0}
+  .rating-btn:hover{background:${C.btnHover}}
+  .rating-btn.sel{background:${C.primary};color:${C.onAccent}}
+  .seg-row{display:flex;flex-wrap:wrap;gap:12px 4px;justify-content:center;align-items:flex-start;padding:2px 0 0}
+  .seg-col{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:136px;min-width:0;border-radius:18px}
   .seg-row.one-line{display:grid;gap:4px;justify-content:center}
   .seg-row.one-line .seg-col{width:auto}
   .seg-circle-slot{height:96px;display:flex;align-items:center;justify-content:center}
   .seg-name{font-weight:600;text-align:center;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* ── Live Huddle (desktop): meeting bar + agenda rail + scrolling content ── */
-  .hd-bar{display:flex;align-items:center;gap:16px;width:100%;min-width:0;min-height:56px;position:relative}
-  .hd-bar > *{min-width:0}
-  .hd-bar-name{display:flex;flex-direction:column;line-height:1.25;flex:0 1 auto;max-width:200px}
-  .hd-live{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:${C.green};font-weight:600;white-space:nowrap}
-  .hd-bar-step{display:flex;flex-direction:column;line-height:1.25;flex:1 1 auto;padding-left:16px;border-left:1px solid ${C.border}}
-  .hd-muted{color:${C.textMuted};font-size:${C.fs.xs}px;white-space:nowrap}
-  .hd-ellip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:block}
-  .hd-bar-timer{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.md}px;font-weight:600;white-space:nowrap;flex-shrink:0}
-  .hd-bar-total{white-space:nowrap;flex-shrink:0;font-size:${C.fs.sm}px;color:${C.textMuted}}
-  .hd-bar-total .num{color:${C.text};font-weight:600;margin-left:6px}
-  .hd-bar-actions{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0}
-  .hd-qa{display:inline-flex;align-items:center;gap:6px;color:${C.textMuted};padding:6px 10px}
+  /* ── A running meeting: agenda in the menu's place, controls floating at the bottom ── */
+  .hd-rail{padding:12px 10px 10px}
+  .hd-menu{align-self:flex-start;background:transparent;color:${C.link};font-weight:600;min-height:38px;padding:6px 12px 6px 8px;flex-shrink:0}
+  .hd-menu:hover{background:${C.selBg}}
+  .hd-menu svg{width:18px;height:18px}
+  .hd-rail-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 10px 10px;flex-shrink:0}
+  .hd-rail-h h3{font-size:19px;min-width:0;overflow-wrap:anywhere}
+  .hd-rail-h span{font-size:13px;color:${C.textMuted};white-space:nowrap}
+  .hd-sec{padding:12px 10px 4px;font-size:12px;color:${C.textMuted};font-weight:600}
+  .hd-step{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:5px 10px;background:transparent;border-radius:12px;color:${C.text};font-size:${C.fs.sm}px;font-weight:400;line-height:1.25;text-align:left;white-space:normal;justify-content:flex-start}
+  .hd-step:hover{background:${C.rail.hover}}
+  .hd-step.active{background:${C.selBg};color:${C.link};font-weight:600}
+  .hd-step-l{flex:1;min-width:0;overflow-wrap:anywhere}
+  .hd-step-n{width:22px;height:22px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:600;color:${C.text};box-shadow:inset 0 0 0 1px ${C.border};font-variant-numeric:tabular-nums}
+  .hd-step.active .hd-step-n{background:${C.primary};color:${C.onAccent};box-shadow:none}
+  .hd-step.done .hd-step-n{background:${C.btnBg};color:${C.textMuted};box-shadow:none}
+  .hd-step.done .hd-step-n svg{width:11px;height:11px}
+  .hd-step-t{flex-shrink:0;font-size:12px;font-weight:400;color:${C.textMuted};font-variant-numeric:tabular-nums}
+  .hd-step.active .hd-step-t{color:${C.link};font-weight:600}
+  .hd-step .hd-step-t.over{color:${C.behind};font-weight:600}
+  .hd-here{display:flex;align-items:center;flex-shrink:0;font-size:${C.fs.sm}px;color:${C.textMuted}}
+  .hd-here .tr-av{width:34px;height:34px;box-shadow:0 0 0 2px ${C.bg}}
+  .hd-here .tr-av + .tr-av{margin-left:-6px}
+  .hd-here .num{margin-left:10px}
+  .page.mtg{padding-bottom:128px}
+  .hd-dock{position:fixed;left:${C.menu.edge + C.menu.width}px;right:0;bottom:20px;z-index:45;display:flex;justify-content:center;padding:0 16px;pointer-events:none}
+  .hd-dock.slim{left:${C.menu.edge + C.menu.slim}px}
+  .hd-dock > *{pointer-events:auto}
+  .hd-bar{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0;border-radius:34px;padding:8px}
+  .hd-bar-info{display:flex;align-items:center;gap:14px;padding:0 10px 0 16px;min-width:0}
+  .hd-time{font-size:24px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+  .hd-time small{font-size:13px;font-weight:400;letter-spacing:0;color:${C.textMuted}}
+  .hd-bar-sub{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 10px;font-size:12px;line-height:1.35;color:${C.textMuted};white-space:nowrap;min-width:0}
+  .hd-live{grid-column:1/-1;color:${C.green};font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+  .hd-live .live-dot{margin-right:3px}
+  .hd-qas{display:flex;gap:2px;flex-shrink:0}
+  .hd-qa{padding:8px 12px}
+  .hd-qa svg{width:18px;height:18px}
   .hd-qa.on{background:${C.selBg};color:${C.link}}
-  .hd-sep{width:1px;height:24px;background:${C.border};margin:0 4px;flex-shrink:0}
-  .hd-qa-pop{position:absolute;top:calc(100% + 4px);right:0;width:min(600px,90vw);z-index:60}
-  .hd-grid{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px}
-  .hd-agenda{align-self:start;max-height:100%;overflow:auto}
-  .hd-agenda-h{display:flex;justify-content:space-between;align-items:center;height:34px;padding:0 12px;font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};border-bottom:1px solid ${C.border}}
-  .hd-step{display:flex;align-items:center;gap:8px;width:100%;height:34px;min-height:34px;padding:0 10px 0 12px;background:transparent;border:none;border-radius:0;border-bottom:1px solid ${C.border};color:${C.text};font-size:${C.fs.sm}px;font-weight:500;text-align:left;cursor:pointer}
-  .hd-step:last-child{border-bottom:none}
-  .hd-step:hover{background:${C.tableHover}}
-  .hd-step.active{background:${C.selBg};box-shadow:inset 3px 0 0 ${C.selBorder};font-weight:600}
-  .hd-step.done{color:${C.textMuted}}
-  .hd-step-n{width:18px;height:18px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-family:${C.fontMono};font-size:11px;color:${C.textMuted};border:1px solid ${C.border}}
-  .hd-step.active .hd-step-n{border-color:${C.selBorder};color:${C.link}}
-  .hd-step.done .hd-step-n{background:${C.green};border-color:${C.green};color:${C.onAccent}}
-  .hd-step-t{margin-left:auto;flex-shrink:0;font-family:${C.fontMono};font-size:11px;color:${C.textMuted};font-variant-numeric:tabular-nums}
-  .hd-content{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px}
-  .hd-hint{font-size:${C.fs.sm}px;color:${C.textMuted};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
-  .hd-sc{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}
-  .hd-sc .dt-wrap{flex:1 1 auto;min-height:0}
-  .hd-sc .toolbar{margin:0;border-radius:${C.radius.card}px ${C.radius.card}px 0 0;justify-content:space-between;flex-wrap:nowrap}
-  .hd-sc .sc-input{width:78px;padding:2px 6px}
-  .hd-sc .sc-table th.sc-name,.hd-sc .sc-table td.sc-name{width:220px;min-width:220px;max-width:220px}
-  @media(max-width:1399px){ .hd-sc .sc-table th.sc-name,.hd-sc .sc-table td.sc-name{width:186px;min-width:186px;max-width:186px} }
-  @media(min-width:1700px){ .hd-sc .sc-table th.sc-name,.hd-sc .sc-table td.sc-name{width:300px;min-width:300px;max-width:300px} }
-  @media(max-width:768px){ .hd-sc .sc-table th.sc-name,.hd-sc .sc-table td.sc-name{width:170px;min-width:170px;max-width:170px} }
-  .hd-thiswk{margin-left:6px;font-size:11px;font-weight:600}
-  .hd-sc .sc-input.cur{border-color:${C.inputBorder}!important;background:${C.inputBg}}
+  .hd-pop{position:absolute;bottom:calc(100% + 10px);left:16px;right:16px;margin:0 auto;max-width:600px;max-height:calc(100vh - 120px);overflow:auto;box-shadow:${C.glassShadow}}
+  .hd-phint{font-size:${C.fs.sm}px;color:${C.textMuted};margin-bottom:12px}
+  .hd-atoggle{width:100%;margin-bottom:14px}
+  .hd-alist{padding:8px;margin-bottom:14px}
+  .hd-content{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .hd-content .hint b{color:${C.text};font-weight:600}
+  .hd-row{border-bottom:.5px solid ${C.border}}
+  .hd-row:last-child{border-bottom:none}
+  .hd-row > .lrow{border-bottom:none}
+  .hd-row > .lnote{border-bottom:none}
+  .icon-btn.sel{background:${C.btnBg};color:${C.text}}
   .hd-flag.on{color:${C.link};background:${C.selBg}}
-  .hd-ids .md-row .hd-step-n{width:20px;height:20px}
-  .lnote{padding:0 12px 10px;border-bottom:1px solid ${C.border}}
-  .hd-note{font-size:${C.fs.xs}px;color:${C.textDim};font-style:italic;margin-top:2px;overflow-wrap:anywhere}
-  .hd-slot{width:30px;display:inline-flex;justify-content:center;flex-shrink:0}
-  .hd-ids{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
-  .hd-conclude{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:12px;align-items:start}
-  .hd-rate .rating-btn{width:30px;height:30px;font-size:13px;flex-shrink:0}
-  .hd-rate-row{display:flex;gap:3px;flex-wrap:nowrap}
-  .hd-rate .lowner{width:140px}
-  .hd-done-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding:8px 0;min-width:0}
-  .hd-done-h h1{font-size:${C.fs.title}px;font-weight:600;margin:0;white-space:nowrap}
-  .hd-tiles{display:flex;gap:8px;flex-wrap:wrap}
-  .hd-tile{display:inline-flex;align-items:baseline;gap:6px;padding:3px 10px;border:1px solid ${C.border};border-radius:${C.radius.control}px;background:${C.surface2};font-size:${C.fs.xs}px;color:${C.textMuted};white-space:nowrap}
-  .hd-tile b{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.md}px;color:${C.text};font-weight:600}
-  .hd-done-btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
-  @media(max-width:1279px){ .hd-qa-l{display:none} }
-  @media(max-width:1199px){ .hd-conclude{grid-template-columns:minmax(0,1fr)} }
-  @media(max-width:1100px){ .hd-bar-total{display:none} .hd-bar-name{max-width:140px} .hd-grid{grid-template-columns:200px minmax(0,1fr)} }
+  .hd-note{font-size:13px;color:${C.textMuted};margin-top:2px;overflow-wrap:anywhere}
+  .hd-note svg{display:inline;vertical-align:-1px;margin-right:5px}
+  .hd-who{width:190px;flex-shrink:0;display:flex;min-width:0}
+  .hd-solved{padding:14px 24px 18px;border-top:.5px solid ${C.border}}
+  .hd-sc .dt-wrap{max-height:calc(100vh - 290px);min-height:300px}
+  .hd-sc .sc-input{width:78px;padding:2px 8px}
+  .hd-sc .sc-input.now{width:90px}
+  .hd-sc .sc-input.day-blank{box-shadow:inset 0 0 0 1.5px ${C.behindFill}}
+  .hd-ids{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+  .hd-assign{position:absolute;bottom:calc(100% + 8px);left:0;right:0;z-index:20;min-width:230px;padding:16px;box-shadow:${C.glassShadow}}
+  .hd-conclude{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:22px;align-items:start}
+  .hd-rate-row{display:flex;gap:4px;flex-wrap:nowrap}
+  .hd-rate .rating-btn{width:34px;min-height:34px;height:34px;font-size:${C.fs.sm}px}
+  .hd-rate-n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .hd-join{max-width:520px;margin:20px auto;text-align:center;padding:36px 28px}
+  .hd-join h2{font-size:24px;margin-bottom:8px}
+  .hd-join p{color:${C.textMuted};margin-bottom:22px}
+  .hd-start{align-self:center;min-width:260px;min-height:52px;border-radius:26px;font-size:17px;display:flex;margin:0 auto}
+  .hd-done{flex:1;text-align:center;padding:26px 0 10px;min-width:0}
+  .hd-done h1{font-size:${C.fs.title}px;font-weight:${C.fw.bold};letter-spacing:-.022em;margin-top:18px}
+  .hd-done-ok{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;background:${C.greenTint};color:${C.green}}
+  .hd-done-ok svg{width:26px;height:26px}
+  .hd-done-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .stats.fit{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  @media(max-width:1199px) and (min-width:769px){ .hd-qa-l{display:none} .hd-qa{padding:8px 13px} .hd-conclude{grid-template-columns:minmax(0,1fr)} }
+  @media(max-width:1360px){ .hd-conclude{grid-template-columns:minmax(0,1fr)} }
+  @media(max-width:1100px){ .hd-ids{grid-template-columns:minmax(0,1fr)} }
   @media(max-width:768px){
-    .hd-ids,.hd-conclude{grid-template-columns:minmax(0,1fr)}
-    .hd-hint{white-space:normal}
-    .hd-done-btns{margin-left:0;width:100%}
-    .hd-done-btns > *{flex:1 1 auto}
-    .hd-rate .rating-btn{width:48px;height:48px}
-    .hd-rate-row{flex-wrap:wrap}
-    .hd-wrap{flex:1 1 100%;flex-shrink:1;justify-content:flex-start!important}
+    .page.mtg{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
+    .hd-dock,.hd-dock.slim{left:0;bottom:calc(98px + env(safe-area-inset-bottom) / 2)}
+    .hd-dock.typing .hd-bar{display:none}
+    .hd-bar{flex-wrap:wrap;justify-content:center;width:100%;gap:4px;border-radius:28px}
+    .hd-bar-info{flex:1 1 100%;justify-content:center;padding:2px 6px 4px}
+    .hd-bar .hd-time,.hd-bar-sub > :nth-child(2){display:none}
+    .hd-bar-sub{display:flex;gap:14px;max-width:100%}
+    .hd-live{max-width:220px}
+    .hd-qa-l,.hd-back span{display:none}
+    .hd-qa{padding:8px 13px}
+    .hd-bar .btn-primary,.hd-bar > .btn-secondary:last-child{flex:1}
+    .hd-pop{position:fixed;top:calc(12px + env(safe-area-inset-top));bottom:auto;left:12px;right:12px;z-index:70;max-height:calc(100dvh - 24px)}
+    .hd-who{width:auto;flex:1 1 auto}
+    .hd-conclude{grid-template-columns:minmax(0,1fr)}
+    .hd-rate .rating-btn{width:44px;height:44px;min-height:44px;border-radius:22px}
+    .hd-rate-row{flex-wrap:wrap;flex-basis:100%}
+    .hd-wrap{flex:1 1 100%;flex-shrink:1;flex-wrap:wrap;justify-content:flex-start!important;margin-left:0}
+    .hd-solved{padding:12px 18px 16px}
+    .hd-start{width:100%}
+    .stats.fit{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   /* ── Quarterly and Annual Meeting days ── */
-  .day-head{margin-bottom:0;padding-bottom:0}
-  .hd-content > div > .day-head,.day-yg .day-head{margin-bottom:8px}
+  .day-head{margin-bottom:0}
+  .hd-content > div > .day-head,.day-yg .day-head,.day-col > div > .day-head{margin-bottom:12px}
   .day-head h3,.day-big{font-size:${C.fs.md}px}
-  .day-big{font-size:18px}
   .day-count{color:${C.textMuted};font-weight:400}
-  .day-amber{color:${C.amber}}
+  .day-amber{color:${C.behind}}
   .day-green{color:${C.green}}
   .day-red{color:${C.red}}
-  .day-sm{font-size:${C.fs.xs}px;display:block}
-  .day-line{font-size:${C.fs.sm}px;margin-top:8px}
+  .day-sm{font-size:13px;display:block}
+  .day-line{font-size:${C.fs.sm}px;margin-top:10px}
   .day-line:not(.day-amber){color:${C.textMuted}}
   .nw{white-space:nowrap}
-  .day-need{border:1px solid ${C.amber}!important}
-  .hd-sc .sc-input.day-blank{border-color:${C.amber}!important;background:${C.inputBg}}
+  .day-need{background-color:${C.behindBg}!important}
+  .day-need::placeholder{color:${C.behind}}
   .day-num{text-align:right}
-  .day-num[readonly]{background:${C.surface3};color:${C.textMuted}}
-  .day-sq{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;flex-shrink:0}
+  .day-num[readonly]{background:transparent;color:${C.textMuted}}
+  .day-sq{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;flex-shrink:0}
   .day-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .day-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .day-pick{flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid ${C.borderStrong};background:${C.surface2};color:${C.text};text-align:left;white-space:normal}
-  .day-pick.on{background:${C.selBg};border-color:${C.selBorder};box-shadow:inset 0 0 0 1px ${C.selBorder}}
-  .day-pick-n{font-weight:600;font-size:${C.fs.base}px}
-  .day-pick-s{font-size:${C.fs.xs}px;color:${C.textMuted};font-weight:400}
-  .day-sec{font-size:${C.fs.sm}px;margin:16px 0 4px}
-  .day-arow{display:flex;align-items:center;gap:10px;padding:5px 8px;border-bottom:1px solid ${C.border}}
-  .day-arow.hl{background:${C.selBg}}
-  .day-arow input{width:60px;text-align:center;padding:2px 6px}
-  .day-arow .grow{flex:1}
+  .day-ask{font-size:${C.fs.md}px;margin-bottom:12px}
+  .day-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .day-pick{flex-direction:column;align-items:flex-start;gap:3px;padding:20px 24px;border-radius:${C.radius.card}px;background:${C.surface2};color:${C.text};text-align:left;white-space:normal}
+  .day-pick:hover:not(:disabled):not(.on){box-shadow:0 0 0 1px ${C.borderStrong}}
+  .day-pick.on{box-shadow:0 0 0 2px ${C.selBorder}}
+  .day-pick-n{font-weight:${C.fw.title};font-size:${C.fs.md}px}
+  .day-pick-s{font-size:${C.fs.sm}px;color:${C.textMuted};font-weight:400}
+  .day-pick-t{font-size:${C.fs.sm}px;font-weight:600;margin-top:14px}
+  .day-ahead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:2px}
+  .day-acols{columns:3 270px;column-gap:32px;margin-top:8px}
+  .day-acols > div{break-inside:avoid;padding-top:10px}
+  .day-acols.one > div{padding-top:5px}
+  .day-sec{font-size:13px;color:${C.textMuted};font-weight:600;margin-bottom:2px}
+  .day-arow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:.5px solid ${C.border};font-size:${C.fs.sm}px;min-height:48px}
+  .day-arow input{width:62px;text-align:center;padding:4px 6px;min-height:36px!important;font-size:${C.fs.sm}px}
+  .day-arow .grow{flex:1;min-width:0}
   .day-an{width:20px;color:${C.textMuted}}
-  .day-tag{font-size:${C.fs.xs}px;color:${C.link}}
-  .day-room{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-  .day-who{display:inline-flex;align-items:center;gap:8px}
-  .hd-sec{padding:10px 12px 4px;font-size:${C.fs.xs}px;color:${C.textMuted};font-weight:600}
-  .day-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 12px;border:1px solid ${C.blueBorder};background:${C.blueTint};border-radius:${C.radius.control}px;font-size:${C.fs.sm}px}
-  .day-banner .grow{flex:1;min-width:200px}
-  .day-banner.amber{border-color:${C.amberBorder};background:${C.amberBg}}
-  .day-banner.red{border-color:${C.redTint3};background:${C.redTint1};color:${C.red};margin-bottom:8px}
-  .day-lock{border:none;min-width:0;display:flex;flex-direction:column;gap:12px;margin:0;padding:0}
+  .day-tag{font-size:12px;color:${C.link}}
+  .day-room{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+  .day-who{display:inline-flex;align-items:center;gap:9px;max-width:100%;overflow-wrap:anywhere}
+  .day-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:${C.blueTint};border-radius:18px;font-size:${C.fs.sm}px}
+  .day-banner .grow{flex:1;min-width:200px;overflow-wrap:anywhere}
+  .day-banner.amber{background:${C.behindBg}}
+  .day-banner.red{background:${C.redTint1};color:${C.red};margin-bottom:8px}
+  .day-lock{border:none;min-width:0;display:flex;flex-direction:column;gap:22px;margin:0;padding:0}
   .day-lock .seg-col{pointer-events:none}
   .day-undo{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .day-gap{border-bottom:1px solid ${C.border}}
+  .day-undo .btn-ghost{background:${C.btnBg}}
+  .day-gap{border-bottom:.5px solid ${C.border}}
   .day-gap:last-child{border-bottom:none}
-  .day-gaps{margin:0 0 10px 32px;font-size:${C.fs.sm}px;columns:2;column-gap:24px}
-  .day-endrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .day-gaps{margin:0 24px 14px 46px;font-size:${C.fs.sm}px;columns:2;column-gap:24px;color:${C.textMuted};overflow-wrap:anywhere}
+  .day-endrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 24px}
   .day-endrow .grow{flex:1;min-width:220px}
-  .day-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .day-tile{background:${C.surface2};border-radius:${C.radius.card}px;padding:10px 14px}
-  .day-tile span{display:block;font-size:${C.fs.xs}px;color:${C.textMuted}}
-  .day-tile b{font-size:18px}
   .day-rt b{font-weight:600}
-  .day-rt th.day-hl,.day-rt td.day-hl{background:${C.selBg}}
-  .day-rt th.day-hl{color:${C.link}}
   .day-rt td.r{white-space:nowrap}
-  .day-target{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-start;background:${C.rail.bg};color:${C.rail.activeText};border:1px solid ${C.rail.border};border-radius:${C.radius.card}px;padding:12px 16px}
-  .day-target span{display:block;font-size:${C.fs.xs}px;color:${C.rail.text}}
-  .day-target b{font-size:${C.fs.md}px;white-space:nowrap}
-  .day-target .grow{flex:1;min-width:180px}
+  .day-target{display:flex;flex-wrap:wrap;gap:14px 36px;align-items:flex-start;background:${C.surface2};border-radius:${C.radius.card}px;padding:18px 24px}
+  .day-target span{display:block;font-size:13px;color:${C.textMuted}}
+  .day-target b{font-size:17px;font-weight:600;white-space:nowrap}
+  .day-target .grow{flex:1;min-width:180px;overflow-wrap:anywhere}
   .day-target select{min-width:140px}
-  .day-two{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;align-items:start}
-  .day-two.end{grid-template-columns:minmax(0,1fr) 280px;gap:16px}
-  .day-two.board{grid-template-columns:minmax(0,1fr) 250px;gap:12px}
-  .day-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .day-goal{padding:12px}
-  .day-gf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.15fr) minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .day-gf label{min-width:0}
-  .day-gf input,.day-gf select{padding-left:8px;padding-right:6px}
-  .day-gfoot .day-unit{width:100px;display:inline-block;padding:2px 8px;min-height:28px!important}
-  .day-gf label > span{display:flex;align-items:center;font-size:${C.fs.xs}px;color:${C.textMuted};margin-bottom:4px;white-space:nowrap}
-  .day-gfoot{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:${C.fs.sm}px;color:${C.textMuted};flex-wrap:wrap}
+  .day-two{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:22px;align-items:start}
+  .day-two.end{grid-template-columns:minmax(0,1fr) 320px}
+  .day-col{display:flex;flex-direction:column;gap:22px;min-width:0}
+  .day-goal{padding:20px 24px}
+  .day-gf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .day-gf label{min-width:0;grid-column:span 2}
+  .day-gf label.w1{grid-column:span 3}
+  .day-gf .w1 input{font-size:19px;font-weight:600}
+  .day-gf label > span{display:flex;align-items:center;font-size:13px;color:${C.textMuted};margin-bottom:5px;white-space:nowrap}
+  .day-gfoot{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:${C.fs.sm}px;color:${C.textMuted};flex-wrap:wrap}
   .day-gfoot .grow{flex:1;min-width:220px}
-  .day-gfoot select{width:auto;font-size:${C.fs.xs}px}
+  .day-gfoot select{width:auto;font-size:13px;min-height:36px;border-radius:18px;padding-top:6px;padding-bottom:6px}
+  .day-gfoot .btn-ghost{min-height:36px;color:${C.red};font-size:${C.fs.sm}px;padding:6px 14px}
+  .day-gfoot .day-unit{width:110px;display:inline-block;padding:2px 10px;min-height:32px!important;font-size:${C.fs.sm}px}
   .day-side .addbar .addbar-main{min-width:120px;flex-basis:120px}
-  .day-idea{padding:10px 12px;border-top:1px solid ${C.border}}
-  .day-idea > div{margin-bottom:6px;overflow-wrap:anywhere}
-  .day-mrow{display:grid;grid-template-columns:minmax(150px,1fr) repeat(4,minmax(0,1.15fr));border-bottom:1px solid ${C.border}}
-  .day-mrow:last-child{border-bottom:none}
-  .day-mrow > div{padding:10px;border-right:1px solid ${C.border};min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch}
-  .day-mrow > div:last-child{border-right:none}
-  .day-mrow > .now{background:${C.selBg}}
-  .day-mrow.head > div{padding:8px 10px;font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted}}
+  .day-idea{padding:12px 24px;border-top:.5px solid ${C.border}}
+  .day-idea > div{margin-bottom:8px;overflow-wrap:anywhere}
+  .day-map{display:flex;flex-direction:column;gap:14px}
+  .day-mrow{display:grid;grid-template-columns:minmax(150px,1fr) repeat(4,minmax(0,1.15fr));gap:12px}
+  .day-mrow > div{background:${C.surface2};border-radius:18px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .day-mrow.head{margin-bottom:-6px}
+  .day-mrow.head > div{background:none;padding:0 14px;font-size:${C.fs.sm}px;font-weight:600}
   .day-mrow.head > .now{color:${C.link}}
-  .day-mrow [role=rowheader]{gap:2px;font-size:${C.fs.sm}px;overflow-wrap:anywhere}
-  .day-mrow [role=rowheader] b{font-size:${C.fs.base}px}
+  .day-map input{text-align:right;padding:8px 12px}
+  .day-map .day-addstep input{text-align:left}
+  .day-mrow [role=rowheader]{gap:3px;font-size:${C.fs.sm}px;overflow-wrap:anywhere}
+  .day-mrow [role=rowheader] > .num{font-size:19px;font-weight:650;color:${C.text}!important}
+  .day-mrow [role=rowheader] b{font-weight:600}
   .day-mrow [role=rowheader] > span:not([class*=day-]){color:${C.textMuted}}
-  .day-mq{display:none;font-size:${C.fs.xs}px;color:${C.textMuted}}
-  .day-step{padding:6px 8px;border-radius:${C.radius.control}px;font-size:${C.fs.sm}px;overflow-wrap:anywhere}
-  .day-sbtn{display:flex;justify-content:flex-end}
-  .day-sbtn .icon-btn{color:${C.text}}
-  .day-addbtn{background:none;color:${C.textMuted};padding:4px 6px;font-size:${C.fs.xs}px;align-self:flex-start}
-  .day-addbtn:hover{color:${C.link}}
-  .day-addstep{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-  .day-btop{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-  .day-badd{display:flex;gap:8px;flex:1 1 280px}
-  .day-badd input{flex:1;min-width:0}
-  .day-selbar{background:${C.selBg};border:1px solid ${C.border};border-bottom:none;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+  .day-mrow [role=rowheader] > [class*=day-]{margin-top:4px}
+  .day-mq{display:none;font-size:13px;font-weight:600}
+  .day-step{padding:9px 12px 5px;border-radius:12px;font-size:${C.fs.sm}px;line-height:1.35;overflow-wrap:anywhere;color:${C.noteText}}
+  .day-sbtn{display:flex;justify-content:flex-end;margin:2px -6px 0 0}
+  .day-sbtn .icon-btn{color:${C.noteText};width:30px;min-height:28px}
+  .day-sbtn .icon-btn:hover:not(:disabled),.day-item .icon-btn:hover:not(:disabled){background:rgba(0,0,0,.08);color:${C.noteText}}
+  .day-addbtn{background:none;color:${C.link};padding:4px 6px;font-size:13px;align-self:flex-start}
+  .day-addbtn:hover{background:${C.selBg}}
+  .day-addstep{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .day-btop{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .day-badd{display:flex;gap:10px;flex:1 1 320px}
+  .day-badd input{flex:1;min-width:0;background-color:${C.surface2}}
+  .day-selbar{position:sticky;top:12px;z-index:30;border-radius:${C.radius.card}px;padding:14px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
   .day-sr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .day-sr button{background:${C.surface2};color:${C.text};border:1px solid ${C.border};padding:3px 10px;min-height:28px;font-size:${C.fs.sm}px}
-  .day-sr button.on{background:${C.text};color:${C.surface2}}
+  .day-sr button{background:${C.btnBg};color:${C.text};padding:5px 13px;min-height:34px;font-size:${C.fs.sm}px;border-radius:17px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+  .day-sr button:hover{background:${C.btnHover}}
+  .day-sr button.on{background:${C.text};color:${C.surface}}
+  .day-sr button[style]{color:${C.noteText}}
   .day-sr button.ring{box-shadow:0 0 0 2px ${C.text}}
-  .day-sr button.day-clear{margin-left:auto;background:none;border-color:transparent}
-  .day-sr select{width:auto}
-  .day-sl{width:58px;font-size:${C.fs.sm}px;color:${C.textMuted}}
-  .day-board{position:relative;border:1px solid ${C.border};background-color:${C.surface2};background-image:radial-gradient(${C.border} 1px,transparent 1px);background-size:16px 16px;overflow:hidden}
-  .day-note{position:absolute;width:23.5%;min-height:96px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;white-space:normal;padding:8px 10px;border:1px solid ${C.border};box-shadow:${C.shadow};color:${C.text};font-size:${C.fs.sm}px;line-height:1.35;touch-action:none;cursor:grab;user-select:none;transition:none}
-  .day-note.on{outline:3px solid ${C.selBorder};outline-offset:-1px}
-  .day-note.drag{pointer-events:none;z-index:5;opacity:0.85}
+  .day-sr button.day-clear{margin-left:auto;background:none;color:${C.link}}
+  .day-sr select{width:auto;min-height:34px;padding-top:5px;padding-bottom:5px;border-radius:17px;font-size:${C.fs.sm}px}
+  .day-sl{width:66px;font-size:13px;color:${C.textMuted}}
+  .day-board{position:relative;border-radius:${C.radius.card}px;background:${C.surface2};overflow:hidden}
+  .day-note{position:absolute;width:23.5%;min-height:98px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;white-space:normal;padding:9px 12px 6px;border-radius:14px;color:${C.noteText};font-size:${C.fs.sm}px;font-weight:600;line-height:1.22;touch-action:none;cursor:grab;user-select:none;transition:none;gap:2px}
+  .day-note.on{box-shadow:0 0 0 2px ${C.surface2},0 0 0 4.5px ${C.text}}
+  .day-note.drag{pointer-events:none;z-index:5;opacity:.88;box-shadow:${C.shadowLg}}
   .day-nt{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .day-nf{display:flex;justify-content:space-between;align-items:center;font-size:11px;min-height:22px;color:${C.textMuted};gap:4px}
-  .day-nf > span:first-child{line-height:1}
+  .day-nf{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:400;min-height:22px;color:${C.noteMuted};gap:4px}
+  .day-nf > span:first-child{line-height:1.1;min-width:0}
   .day-nf .day-nl{display:block}
-  .drop{box-shadow:inset 0 0 0 2px ${C.selBorder}}
+  .day-nf .tr-av{width:22px;height:22px;font-size:10px}
+  .day-note .tr-av{background:rgba(0,0,0,.09);color:${C.noteText}}
+  .day-note .day-amber,.day-item .day-amber{color:${LIGHT_THEME.behind}}
+  .drop{box-shadow:0 0 0 2px ${C.selBorder}}
   .day-board.drop{box-shadow:none}
-  .day-lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-  .day-lane{border:1px dashed ${C.borderStrong};background:${C.surface2};padding:10px 12px;font-size:${C.fs.sm}px;min-width:0}
-  .day-lrow{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .day-lanes{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  .day-lane{border-radius:${C.radius.card}px;background:${C.surface2};padding:16px 20px;font-size:${C.fs.sm}px;min-width:0;min-height:84px}
+  .day-lane b{font-size:${C.fs.base}px}
+  .day-lrow{display:flex;gap:8px;align-items:center;margin-top:8px}
   .day-lrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-  .day-sh{padding:10px 12px;border-bottom:1px solid ${C.border};font-size:${C.fs.sm}px}
-  .day-sh h3{display:flex;justify-content:space-between}
-  .day-person{padding:8px 12px;border-bottom:1px solid ${C.border};font-size:${C.fs.sm}px}
-  .day-person:last-child{border-bottom:none}
+  .day-sh{padding:18px 20px 12px;font-size:${C.fs.sm}px}
+  .day-sh h3{display:flex;justify-content:space-between;gap:8px}
+  .day-sh h3 .num{font-weight:400;color:${C.textMuted}}
+  .day-person{padding:12px 20px;border-top:.5px solid ${C.border};font-size:${C.fs.sm}px}
   .day-person b{font-weight:600}
-  .day-item{margin-top:6px;padding:6px 8px;border-radius:${C.radius.control}px;overflow-wrap:anywhere}
+  .day-who .tr-sub.num{white-space:nowrap}
+  .day-item{margin-top:8px;padding:8px 10px;border-radius:12px;overflow-wrap:anywhere;color:${C.noteText};font-weight:500}
   .day-ibtn{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:2px}
-  .day-ibtn select{flex:1;min-width:0;width:auto;min-height:26px;padding:1px 4px;font-size:${C.fs.xs}px;margin-right:auto}
-  .day-commit td{padding:8px 10px!important}
+  .day-item .icon-btn,.day-item .tr-link{color:${C.noteText}}
+  .day-item .icon-btn{width:28px;min-height:28px}
+  .day-item .tr-link{text-decoration:underline;text-underline-offset:2px}
+  .day-ibtn select{flex:1;min-width:0;width:auto;min-height:30px;padding:2px 24px 2px 10px;font-size:13px;margin-right:auto;border-radius:15px}
+  .day-commit td{height:60px;padding-top:10px!important;padding-bottom:10px!important}
   .day-commit b{font-weight:600}
-  .day-commit td:first-child{min-width:150px}
+  .day-commit td:first-child{min-width:170px}
   .day-commit textarea{min-height:44px;height:44px}
-  .day-commit select{min-width:110px;padding-left:8px;padding-right:4px;text-overflow:ellipsis}
-  .day-commit input[type=date]{width:140px}
-  .day-dm{width:32%}
-  .day-files{padding:16px}
-  .day-file{display:flex;gap:16px;padding:10px 0;border-top:1px solid ${C.border}}
-  .day-file > b{width:28px;text-align:right;font-size:${C.fs.md}px}
-  .day-file .tr-sub{display:block;font-size:${C.fs.sm}px}
-  .day-chg{margin-top:6px;font-size:${C.fs.sm}px}
-  .day-chg label{display:flex;gap:8px;align-items:center;padding:3px 0;flex-wrap:wrap}
+  .day-commit select{min-width:140px;font-size:${C.fs.sm}px;padding-left:12px;padding-right:28px}
+  .day-commit input[type=date]{width:156px}
+  .day-dm{width:28%}
+  .day-files{padding:22px 24px}
+  .day-file{display:flex;gap:22px;padding:12px 0;border-top:.5px solid ${C.border}}
+  .day-file > b{width:28px;text-align:right;font-size:${C.fs.md}px;line-height:1.2;font-weight:650}
+  .day-file .grow{min-width:0;flex:1}
+  .day-file .grow > b{font-weight:600}
+  .day-file .tr-sub{display:block;font-size:13px}
+  .day-chg{margin-top:8px;font-size:${C.fs.sm}px}
+  .day-chg label{display:flex;gap:10px;align-items:center;padding:6px 0;flex-wrap:wrap}
   .day-chg label > span:nth-child(2){min-width:150px}
-  .day-chg input{width:16px;height:16px;min-height:0;accent-color:${C.link}}
-  .day-rate{display:flex;align-items:center;gap:8px;padding:4px 0}
-  .day-rate .grow{flex:1}
-  .day-rate select{width:76px}
-  .day-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;align-items:start}
-  .day-ygr{padding:8px 12px;border-bottom:1px solid ${C.border}}
+  .day-chg input{width:18px;height:18px;min-height:0}
+  .day-rate{font-size:${C.fs.sm}px;display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:.5px solid ${C.border}}
+  .day-rate:last-child{border-bottom:none}
+  .day-rate .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+  .day-rate select{width:90px;min-height:36px;padding-top:6px;padding-bottom:6px;border-radius:18px}
+  .day-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:22px;align-items:start}
+  .day-lists .lrow{gap:10px}
+  .day-lists .lmeta{white-space:normal;max-width:38%;overflow-wrap:break-word;text-align:right}
+  .day-lists .lmeta.num{white-space:nowrap;max-width:none}
+  .day-ygr{padding:12px 24px;border-bottom:.5px solid ${C.border}}
   .day-ygr:last-child{border-bottom:none}
   .day-ygt{display:flex;align-items:center}
-  .day-ygt .grow{flex:1;min-width:0}
-  .day-ygn{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:${C.fs.sm}px;color:${C.textMuted};margin-top:2px}
-  .day-ygn b{color:${C.text}}
+  .day-ygt .grow{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .day-ygn{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;font-size:${C.fs.sm}px;color:${C.textMuted};margin-top:3px}
+  .day-ygn b{color:${C.text};font-weight:600}
   .day-ygn label{display:inline-flex;align-items:center;gap:6px}
-  .day-ygn input{width:100px;min-height:28px!important;padding:2px 8px}
+  .day-ygn input{width:110px;min-height:34px!important;padding:3px 10px;font-size:${C.fs.sm}px}
   @media(max-width:1380px) and (min-width:769px){
-    .day-gf{grid-template-columns:repeat(6,minmax(0,1fr))}
-    .day-gf label{grid-column:span 2}
-    .day-gf label.w1{grid-column:span 3}
-    .day-rt th,.day-rt td{padding-left:5px!important;padding-right:5px!important}
-    .day-rt td.num{font-size:${C.fs.xs}px}
-    .day-rt th:first-child,.day-rt td:first-child{min-width:112px}
+    .day-rt th,.day-rt td{padding-left:6px!important;padding-right:6px!important}
+    .day-rt th:first-child,.day-rt td:first-child{min-width:130px;padding-left:20px!important}
+    .day-rt td.num{font-size:${C.fs.sm}px}
   }
-  @media(max-width:1100px){.day-two,.day-two.board,.day-two.end{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:1100px){.day-two,.day-two.end{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:768px){
-    .day-picks{grid-template-columns:minmax(0,1fr)}
-    .day-tiles,.day-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .day-picks{grid-template-columns:minmax(0,1fr);gap:12px}
+    .day-pick{padding:16px 18px}
+    .day-pick-t{margin-top:4px}
     .day-lanes{grid-template-columns:minmax(0,1fr)}
-    .day-gaps{columns:1}
+    .day-gaps{columns:1;margin-left:40px}
+    .day-goal,.day-files{padding:18px}
     .day-gf{grid-template-columns:1fr 1fr}
+    .day-gf label,.day-gf label.w1{grid-column:auto}
     .day-gf label.w2{grid-column:1/-1}
-    .day-mrow{grid-template-columns:minmax(0,1fr)}
+    .day-mrow{grid-template-columns:minmax(0,1fr);gap:2px;border-radius:${C.radius.card}px;overflow:hidden;background:${C.surface2}}
+    .day-mrow > div{border-radius:0}
     .day-mrow.head{display:none}
-    .day-mrow > div{border-right:none}
     .day-mq{display:block}
-    .day-blist{padding:4px}
-    .day-note{position:static;width:100%;min-height:56px;margin-bottom:6px;box-shadow:none;touch-action:auto}
+    .day-blist{padding:10px}
+    .day-note{position:static;width:100%;min-height:60px;margin-bottom:8px;touch-action:auto}
+    .day-selbar{position:static}
+    .day-sr button,.day-sr select{min-height:44px;border-radius:22px}
+    .day-item .icon-btn,.day-sbtn .icon-btn{width:44px;min-height:44px}
+    .day-ibtn select{min-height:44px;border-radius:22px}
     .day-commit thead{display:none}
-    .day-commit tr{display:block;border-bottom:1px solid ${C.border};padding:6px 0}
-    .day-commit .dt td{display:block;width:auto;height:auto;border-bottom:none;padding:4px 12px!important}
-    .day-commit td[data-l]::before{content:attr(data-l);display:block;font-size:${C.fs.xs}px;color:${C.textMuted}}
+    .day-commit tr{display:block;border-bottom:.5px solid ${C.border};padding:10px 0}
+    .day-commit .dt td{display:block;width:auto;height:auto;border-bottom:none;padding:5px 18px!important}
+    .day-commit td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:${C.textMuted};margin-bottom:3px}
     .day-commit input[type=date]{width:100%}
   }
 `;
@@ -2961,7 +3012,7 @@ function OwnerSelect({ company, value, onPick, label, need }) {
 }
 
 // ── Start screen ──
-function DayStartChoice({ company, pick, setPick }) {
+function DayStartChoice({ company, pick, setPick, times }) {
   const ch = dayChoices(company);
   const np = ch.next && parseQuarterLabel(ch.next);
   const opts = [
@@ -2971,12 +3022,12 @@ function DayStartChoice({ company, pick, setPick }) {
   ];
   const whys = [...new Set(opts.map(o => o[3]).filter(Boolean))];
   return (
-    <div className="card" style={{ marginBottom: 12 }}>
-      <h3 style={{ marginBottom: 10 }}>Which meeting is this?</h3>
+    <div>
+      <h2 className="day-ask">Which meeting is this?</h2>
       <div className="day-picks" role="group" aria-label="Which meeting is this?">
         {opts.map(([k, name, sub, why]) => (
           <button key={k} className={`day-pick ${pick === k ? "on" : ""}`} aria-pressed={pick === k} disabled={!!why} onClick={() => setPick(k)}>
-            <span className="day-pick-n">{name}</span><span className="day-pick-s">{sub}</span>
+            <span className="day-pick-n">{name}</span><span className="day-pick-s">{sub}</span><span className="day-pick-t num">{times[k]}</span>
           </button>
         ))}
       </div>
@@ -2987,28 +3038,29 @@ function DayStartChoice({ company, pick, setPick }) {
   );
 }
 function DayAgendaCard({ agenda, type, company, onMinutes, members }) {
-  let last = null;
+  const secs = [];
+  agenda.forEach((a, i) => { const s = secs[secs.length - 1]; if (s && s.name === a.section) s.items.push([a, i]); else secs.push({ name: a.section, items: [[a, i]] }); });
   const ch = dayChoices(company), np = ch.next && parseQuarterLabel(ch.next);
   return (<>
-    <div className="card" style={{ marginBottom: 12 }}>
-      <div className="tr-head" style={{ marginBottom: 0 }}><h3 style={{ fontSize: C.fs.title }}>{DAY_NAME[type]}</h3><span className="tr-hint num">{dayLength(agenda.reduce((s, a) => s + a.minutes, 0))}</span></div>
-      <div className="day-line" style={{ marginTop: 0 }}>{np ? `Plans ${type === "annual" ? `${np.year}, then ` : ""}${ch.next}. ` : ""}Click any time to adjust. It is saved for this huddle.</div>
-      {agenda.map((a, i) => {
-        const head = a.section !== last ? a.section : null; last = a.section;
-        return (
-          <React.Fragment key={a.id}>
-            {head && <h4 className="day-sec">{head}</h4>}
-            <div className={`day-arow ${a.annualOnly ? "hl" : ""}`}>
-              <span className="num day-an">{i + 1}</span><span className="grow">{a.label}</span>
-              {a.annualOnly && <span className="day-tag">Annual only</span>}
+    <div className="card">
+      <div className="day-ahead"><h3>{DAY_NAME[type]}</h3><b className="num">{dayLength(agenda.reduce((s, a) => s + a.minutes, 0))}</b></div>
+      <div className="hint">{np ? `Plans ${type === "annual" ? `${np.year}, then ` : ""}${ch.next}. ` : ""}Click any time to adjust. It is saved for this huddle.</div>
+      <div className="day-acols">
+      {secs.map(s => (
+        <div key={s.name}>
+          <h4 className="day-sec">{s.name}</h4>
+          {s.items.map(([a, i]) => (
+            <div key={a.id} className="day-arow">
+              <span className="num day-an">{i + 1}</span><span className="grow">{a.label}{a.annualOnly && <span className="sub">Annual only</span>}</span>
               <input type="number" min="1" max="240" aria-label={`Minutes for ${a.label}`} value={a.minutes} onChange={e => onMinutes(a.id, Math.max(1, parseInt(e.target.value) || 1))} /><span className="lmeta">min</span>
             </div>
-          </React.Fragment>
-        );
-      })}
+          ))}
+        </div>
+      ))}
+      </div>
     </div>
     {members.length > 0 && (
-      <div className="card day-room" style={{ marginBottom: 20 }}><b>In the room</b>{members.map(m => <span key={m.id} className="day-who"><Avatar name={m.name} small />{m.name}{m.role && <span className="tr-sub">{m.role}</span>}</span>)}</div>
+      <div className="card"><h3 style={{ marginBottom: 12 }}>In the room</h3><div className="day-room">{members.map(m => <span key={m.id} className="day-who"><Avatar name={m.name} small />{m.name}{m.role && <span className="tr-sub">{m.role}</span>}</span>)}</div></div>
     )}
   </>);
 }
@@ -3068,11 +3120,11 @@ function BoardButton({ plan, item, className, style }) {
 function DayResults({ res }) {
   if (!res) return null;
   const t = res.tiles || {}, rows = toArray(res.metrics), year = rows.some(m => m.byQ) || !/^Q/.test(String(res.label || ""));
-  const tile = (l, v) => <div className="day-tile"><span>{l}</span><b className="num">{v}</b></div>;
+  const tile = (l, v) => <div><b>{v}</b><span>{l}</span></div>;
   const val = (v, m) => v == null ? "—" : rptUnitVal(v, m.unit) + (String(m.unit || "").trim() && !["$", "%"].includes(String(m.unit).trim()) ? ` ${m.unit}` : "");
-  const word = { hit: ["Hit", C.greenFill], missed: ["Missed", C.behindFill], none: ["No numbers", C.neutral], nogoal: ["No goal", C.neutral] };
+  const word = { hit: ["Hit", "tag-done"], missed: ["Missed", "tag-off"], none: ["No numbers", "muted"], nogoal: ["No goal", "muted"] };
   return (<>
-    <div className="day-tiles">
+    <div className="stats">
       {tile("Metrics on goal", t.judged ? `${t.hit} of ${t.judged}` : "None")}
       {tile("Quarterly tasks done", t.tasksTotal ? `${t.tasksDone} of ${t.tasksTotal}` : "None")}
       {tile("To-dos done on time", t.todosTotal ? `${t.todosOnTime} of ${t.todosTotal}` : "None")}
@@ -3083,14 +3135,14 @@ function DayResults({ res }) {
       <div className="panel dt-wrap">
         {rows.length === 0 ? <div className="lempty">No metrics on the scorecard.</div> : (
           <table className="dt day-rt">
-            <thead><tr><th>Metric</th><th>Counted as</th>{year && [1, 2, 3, 4].map(n => <th key={n} className="r">Q{n}</th>)}<th className="r day-hl">{res.label}</th><th className="r">Goal</th><th>Result</th></tr></thead>
+            <thead><tr><th>Metric</th><th className="day-ca">Counted as</th>{year && [1, 2, 3, 4].map(n => <th key={n} className="r">Q{n}</th>)}<th className="r day-hl">{res.label}</th><th className="r">Goal</th><th>Result</th></tr></thead>
             <tbody>{rows.map(m => (
               <tr key={m.id}>
-                <td><b>{m.name}</b><span className="tr-small">{m.owner || "No owner"}</span></td><td>{COUNTED_AS[m.rollup] || "Total"}</td>
+                <td><b>{m.name}</b><span className="tr-small">{m.owner || "No owner"}</span></td><td className="day-ca">{COUNTED_AS[m.rollup] || "Total"}</td>
                 {year && [1, 2, 3, 4].map(n => <td key={n} className="r num">{val((m.byQ || {})[`q${n}`], m)}</td>)}
                 <td className="r num day-hl"><b>{val(m.actual, m)}</b></td>
                 <td className="r num muted">{m.goal == null ? "—" : `${RPT_OPS[m.operator] || "≥"} ${val(m.goal, m)}`}</td>
-                <td className="nw"><span className="status"><span className="dot" style={{ background: (word[m.result] || word.none)[1] }} aria-hidden="true" />{(word[m.result] || word.none)[0]}</span></td>
+                <td className="nw"><span className={(word[m.result] || word.none)[1]}>{(word[m.result] || word.none)[0]}</span></td>
               </tr>
             ))}</tbody>
           </table>
@@ -3123,7 +3175,7 @@ function DayClose({ company, plan, isHost, me, attendees, goTo }) {
     const row = (n, step, title, what, items, text) => (
       <div className="day-gap" key={step}>
         <div className="lrow keep-order" style={{ borderBottom: "none" }}>
-          <span className="dot" style={{ background: n ? C.amber : C.green }} aria-hidden="true" />
+          <span className="dot" style={{ background: n ? C.behindFill : C.greenFill }} aria-hidden="true" />
           <span className="grow"><b><span className="num">{n}</span> {title}</b>{n > 0 && <span className="tr-sub"> {what}</span>}</span>
           {n > 0 && isHost && <button className="btn-ghost btn-link lbtn" onClick={() => goTo(step)}>Go back</button>}
         </div>
@@ -3286,7 +3338,7 @@ function DayYearMap({ company, plan }) {
   };
   return (<>
     <DayHead title="What has to happen, and when" hint={`Everything in Q${nq} lands on the task board in the next step.`} />
-    <div className="panel day-map" role="table" aria-label="Year map">
+    <div className="day-map" role="table" aria-label="Year map">
       <div className="day-mrow head" role="row"><div role="columnheader">{plan.planYear} goal</div>{[1, 2, 3, 4].map(q => <div key={q} role="columnheader" className={q === nq ? "now" : ""}>Q{q}{q === nq && ", planned today"}</div>)}</div>
       {goals.map(g => {
         const m = g.measurableId && measurables.find(x => x.id === g.measurableId), color = goalColor(goals, g.id), [msg, cls] = check(g, m);
@@ -3401,7 +3453,7 @@ function DayBoard({ company, plan, huddleMembers }) {
   const over = (k) => drag && drag.over === k ? "drop" : "";
   const height = Math.max(420, ...notes.map(n => spot[n.id].y + 130));
   const common = (k) => sel.length && sel.every(n => (n[k] || null) === (sel[0][k] || null)) ? sel[0][k] || null : undefined;
-  const item = (n, buttons) => <div key={n.id} className="day-item" style={{ background: n.goalId && goals.some(g => g.id === n.goalId) ? goalFill(goalColor(goals, n.goalId)) : C.surface3 }}><span>{n.text}</span><span className="day-ibtn">{buttons}</span></div>;
+  const item = (n, buttons) => <div key={n.id} className="day-item" style={{ background: n.goalId && goals.some(g => g.id === n.goalId) ? goalFill(goalColor(goals, n.goalId)) : C.notePlain }}><span>{n.text}</span><span className="day-ibtn">{buttons}</span></div>;
   const back = (n) => <button className="icon-btn" aria-label={`Put “${n.text}” back on the board`} title="Back to the board" onClick={() => toBoard(n)}>×</button>;
   const asTodo = (n) => <button className="tr-link" aria-label={`Make “${n.text}” a to-do`} onClick={() => patch([n], { lane: "todo", due: null })}>Make to-do</button>;
   const noOwner = quarter.filter(n => !n.who), owned = notes.filter(n => String(n.who || "").trim());
@@ -3426,7 +3478,7 @@ function DayBoard({ company, plan, huddleMembers }) {
             <button className="btn-secondary" onClick={() => place(owned, "quarter")}>{owned.length === 1 ? "Make it a quarterly task" : "Make them quarterly tasks"}</button></div>
         )}
         {sel.length > 0 && (
-          <div className="day-selbar" role="region" aria-label="Selected notes">
+          <div className="day-selbar glass" role="region" aria-label="Selected notes">
             <div className="day-sr"><b><span className="num">{sel.length}</span> selected</b>
               {sel.length > 1 && <button className="on" onClick={() => combine(sel, sel[0])}>Combine into one</button>}
               {sel.some(n => toArray(n.parts).length) && <button onClick={() => split(sel.filter(n => toArray(n.parts).length))}>Split apart</button>}
@@ -3446,7 +3498,7 @@ function DayBoard({ company, plan, huddleMembers }) {
             return (
               <button key={n.id} data-drop={"note:" + n.id} aria-pressed={on} className={`day-note ${on ? "on" : ""} ${d ? "drag" : ""} ${over("note:" + n.id)}`}
                 onPointerDown={e => down(e, n)} onClick={() => toggle(n.id)}
-                style={{ background: tied ? goalFill(goalColor(goals, n.goalId)) : C.surface3, ...(mobile ? {} : { left: `${Math.max(0, Math.min(1, spot[n.id].x)) * 74.5 + 1}%`, top: spot[n.id].y + 8, transform: d ? `translate(${d.dx}px,${d.dy}px)` : undefined }) }}>
+                style={{ background: tied ? goalFill(goalColor(goals, n.goalId)) : C.notePlain, ...(mobile ? {} : { left: `${Math.max(0, Math.min(1, spot[n.id].x)) * 74.5 + 1}%`, top: spot[n.id].y + 8, transform: d ? `translate(${d.dx}px,${d.dy}px)` : undefined }) }}>
                 <span className="day-nt">{n.text}</span><span className="day-nf"><span>{parts ? `${parts} combined` : n.from || ""}{owned.includes(n) && <span className="day-nl day-amber">Not on the list yet</span>}</span>{n.who && <Avatar name={n.who} small />}{n.who && <span className="day-sr-only">Owner {n.who}</span>}</span>
               </button>
             );
@@ -3660,7 +3712,7 @@ function Confetti({ message, onDone }) {
   );
 }
 
-function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, companyCode }) {
+function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, companyCode, onMeeting, menuShown, openMenu }) {
   // Build agenda using per-huddle custom durations if set
   const customMins = ((company.huddles || []).find(h => h.id === huddleId) || {}).agendaMins || {};
   // Meeting day: null for a normal weekly huddle, otherwise { type, planId }.
@@ -3718,6 +3770,14 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
   const viewportW = useViewportWidth();
   // Open the Meeting complete screen at the top so its buttons are in view.
   useEffect(() => { if (done) window.scrollTo(0, 0); }, [done]);
+
+  // Tell the page frame whether a meeting is on screen (looks only, nothing is saved).
+  const onScreen = started && !done && !(dayType && !meetingSaving && plan.status === "filed");
+  React.useLayoutEffect(() => { onMeeting(onScreen); return () => onMeeting(false); }, [onScreen]);
+  // Each step opens at its top.
+  useEffect(() => { if (started) window.scrollTo(0, 0); }, [activeIdx, started]);
+  const [agendaOpen, setAgendaOpen] = useState(false);   // phones only
+  const typing = useKeyboardOpen(), slimMenu = React.useContext(SidebarCollapsedContext);
 
   // ── Live session state ─────────────────────────────────────────────────
   const [isViewer, setIsViewer] = useState(false);   // true = following host
@@ -4182,11 +4242,11 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
       ? toArray(company.todos).filter(t => t && (t.huddleId === huddleId || !t.huddleId) && t.createdAt && new Date(t.createdAt).getTime() >= startT - 1000 && new Date(t.createdAt).getTime() <= endT + 1000).length
       : null;
     const tiles = (
-      <div className="hd-tiles">
-        {(rating > 0 || !dayType) && <span className="hd-tile"><b>{rating}/10</b>average rating</span>}
-        <span className="hd-tile"><b>{fmt(elapsed)}</b>duration</span>
-        {todosCreated != null && <span className="hd-tile"><b>{todosCreated}</b>to-do{todosCreated === 1 ? "" : "s"} created</span>}
-        <span className="hd-tile"><b>{solvedThisSession.length}</b>issue{solvedThisSession.length === 1 ? "" : "s"} solved</span>
+      <div className="stats fit">
+        {(rating > 0 || !dayType) && <div><b>{rating}/10</b><span>average rating</span></div>}
+        <div><b>{fmt(elapsed)}</b><span>duration</span></div>
+        {todosCreated != null && <div><b>{todosCreated}</b><span>to-do{todosCreated === 1 ? "" : "s"} created</span></div>}
+        <div><b>{solvedThisSession.length}</b><span>issue{solvedThisSession.length === 1 ? "" : "s"} solved</span></div>
       </div>
     );
     const doneButtons = (
@@ -4203,14 +4263,15 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
       </div>
     );
     return (
-      <Layout title="Meeting complete" subtitle={`${huddleName} · ${dateStr(new Date())}`}
-        header={mobile ? null : <div className="hd-done-h"><h1>Meeting complete</h1>{tiles}{doneButtons}</div>}>
-        <div className="fade-in">
-          {mobile && (
-            <div className="panel" style={{ marginBottom: 12, padding: 12, display: "flex", flexDirection: "column", gap: 12 }}>
-              {tiles}{doneButtons}
-            </div>
-          )}
+      <Layout header={
+        <div className="hd-done">
+          <span className="hd-done-ok" aria-hidden="true"><Icon.check /></span>
+          <h1>Meeting complete</h1>
+          <div className="page-sub">{huddleName} · {dateStr(new Date())}</div>
+          {doneButtons}
+        </div>}>
+        <div className="stack">
+          {tiles}
           {dayType && <DaySummary company={company} plan={plan} />}
           <div className="panel">
             <div className="panel-h">
@@ -4232,19 +4293,17 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
   if (!started && liveSession?.active && liveSession.hostMemberId !== myMemberId) {
     return (
       <Layout title={huddleName} subtitle="Meeting in progress">
-        <div style={{ maxWidth: 500, margin: "0 auto", textAlign: "center" }}>
-          <div className="card" style={{ padding: 24 }}>
-            <div style={{ marginBottom: 16, color: C.blue }}><Icon.signal size={48} /></div>
-            <div style={{ fontFamily: C.fontUI, fontSize: C.fs.title, fontWeight: 600, marginBottom: 8 }}>Meeting in Progress</div>
-            <div style={{ fontSize: C.fs.base, color: C.textMuted, marginBottom: 24 }}>
+        <div className="card hd-join">
+            <div style={{ marginBottom: 14, color: C.blue }}><Icon.signal size={44} /></div>
+            <h2>Meeting in Progress</h2>
+            <p>
               <strong>{liveSession.hostName || "Your team"}</strong> is currently running this huddle. Join to follow along live.
-            </div>
-            <button className="btn-primary" style={{ width: "100%", padding: 16, fontSize: C.fs.md, marginBottom: 12 }}
+            </p>
+            <button className="btn-primary"
               onClick={() => { setIsViewer(true); setStarted(true); }}>
               <Icon.signal /> Join Live Meeting
             </button>
-            <div style={{ fontSize: C.fs.xs, color: C.textDim }}>Your screen will follow the host automatically.</div>
-          </div>
+            <div className="hint">Your screen will follow the host automatically.</div>
         </div>
       </Layout>
     );
@@ -4258,6 +4317,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
     const isResumable = liveSession?.active && liveSession.hostMemberId === myMemberId;
     // Meeting day chosen here, or the one being resumed. Weekly is the default.
     const startType = isResumable ? dayType : dayPick === "weekly" || !dayChoices(company)[dayPick]?.ok ? null : dayPick;
+    const total = (list) => dayLength(list.reduce((s, a) => s + a.minutes, 0));
+    const startTimes = { weekly: total(AGENDA.map(a => ({ ...a, minutes: customMins[a.id] ?? a.minutes }))), quarterly: total(dayAgenda("quarterly", dayMins)), annual: total(dayAgenda("annual", dayMins)) };
     if (startType) {
       const list = dayAgenda(startType, dayMins);
       const startDay = async () => {
@@ -4279,12 +4340,12 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
       };
       return (
         <Layout title={huddleName} subtitle={isResumable ? `In progress · Step ${(liveSession.activeIdx || 0) + 1} of ${list.length} — click Resume to continue` : DAY_NAME[startType]}>
-          <div style={{ maxWidth: 640, margin: "0 auto" }}>
-            {!isResumable && <DayStartChoice company={company} pick={dayPick} setPick={setDayPick} />}
+          <div className="stack">
+            {!isResumable && <DayStartChoice company={company} pick={dayPick} setPick={setDayPick} times={startTimes} />}
             <DayAgendaCard agenda={list} type={startType} company={company} members={members}
               onMinutes={(id, val) => onSave(latest => ({ huddles: toArray(latest.huddles).map(h => h.id === huddleId ? { ...h, dayAgendaMins: { ...(h.dayAgendaMins || {}), [id]: val } } : h) }))} />
             {meetingError && <div className="day-banner red" role="alert">{meetingError}</div>}
-            <button className="btn-primary" style={{ width: "100%", padding: "16px", fontSize: C.fs.md }} disabled={meetingSaving} onClick={startDay}>
+            <button className="btn-primary hd-start" disabled={meetingSaving} onClick={startDay}>
               {isResumable ? `Resume ${DAY_NAME[startType]}` : meetingSaving ? "Starting…" : `Start ${startType} meeting`}
             </button>
           </div>
@@ -4295,20 +4356,18 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
       <Layout title={huddleName} subtitle={isResumable
         ? `In progress · Step ${(liveSession.activeIdx || 0) + 1} of ${agenda.length} — click Resume to continue`
         : `${agenda.reduce((s,a)=>s+a.minutes,0)} min · Adjust times before starting`}>
-        <div style={{ maxWidth: 600, margin: "0 auto" }}>
-          {!isResumable && <DayStartChoice company={company} pick="weekly" setPick={setDayPick} />}
-          <div className="card" style={{ marginBottom: 20 }}>
-            <h3 style={{ fontSize: C.fs.title, marginBottom: 16 }}>Meeting Agenda</h3>
-            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 12, fontStyle: "italic" }}>Click any time to adjust — saved as your default for this huddle.</div>
+        <div className="stack">
+          {!isResumable && <DayStartChoice company={company} pick="weekly" setPick={setDayPick} times={startTimes} />}
+          <div className="card">
+            <div className="day-ahead"><h3>Meeting Agenda</h3><span className="hint">Total <b className="num">{agenda.reduce((s, a) => s + a.minutes, 0)} min</b></span></div>
+            <div className="hint">Click any time to adjust — saved as your default for this huddle.</div>
+            <div className="day-acols one">
             {agenda.map((a, i) => (
-              <div key={a.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <div style={{ width: 28, height: 28, background: C.surface2, borderRadius: C.radius.control, display: "flex", alignItems: "center", justifyContent: "center", fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted }}>{i + 1}</div>
-                  <span style={{ fontSize: C.fs.md }}>{a.label}</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <div key={a.id} className="day-arow">
+                  <span className="num day-an">{i + 1}</span><span className="grow">{a.label}</span>
                   <input
                     type="number"
+                    aria-label={`Minutes for ${a.label}`}
                     min="1"
                     max="180"
                     value={a.minutes}
@@ -4321,17 +4380,13 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       );
                       onSave({ huddles: updated });
                     }}
-                    style={{ width: 52, textAlign: "center", padding: "4px 6px", fontSize: C.fs.sm, fontWeight: 600, border: `1px solid ${C.border}`, borderRadius: C.radius.control, background: C.surface2, color: C.text, fontFamily: C.fontUI }}
-                  />
-                  <span style={{ fontSize: C.fs.sm, color: C.textMuted }}>min</span>
-                </div>
+                  /><span className="lmeta">min</span>
               </div>
             ))}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", color: C.textMuted, fontSize: C.fs.base }}>
-              <span>Total</span><span style={{ fontWeight: 600, color: C.text }}>{agenda.reduce((s, a) => s + a.minutes, 0)} min</span>
             </div>
           </div>
-          <button className="btn-primary" style={{ width: "100%", padding: "16px", fontSize: C.fs.md }} onClick={async () => {
+          {meetingError && <div className="day-banner red" role="alert">{meetingError}</div>}
+          <button className="btn-primary hd-start" onClick={async () => {
             if (meetingSaving) return;
             setIsViewer(false);
             // Resume path: I'm already the host of an active session (e.g., I
@@ -4434,13 +4489,20 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             const lastMeeting = dayType ? null : toArray(huddleObj.meetings).slice(-1)[0];
             const filedPlan = lastMeeting && lastMeeting.dayType ? (company.planning || {})[lastMeeting.planId] : null;
             const filedQ = filedPlan && parseQuarterLabel(filedPlan.closingQuarter);
+            // The same sum the Scorecard page and Reports use.
+            const qWeeks = dayDates ? weeks : goalWeeks(company.quarterStart ? parseLocalDate(company.quarterStart) : null, company.quarterEnd ? parseLocalDate(company.quarterEnd) : null);
+            const soFar = (m) => {
+              const t = qWeeks.length ? goalTrack(m, entries, qWeeks, qWeeks.filter(w => w <= curWk), parseFloat(m.quarterlyGoal)) : { empty: true };
+              if (t.empty) return <span className="muted">—</span>;
+              return <><b style={{ fontWeight: 600, color: t.noGoal ? C.text : t.good ? C.green : C.behind }}>{rptGoalVal(t.actual, m.unit)}</b>{!t.noGoal && <span className="sub">goal {rptGoalVal(t.goal, m.unit)}</span>}</>;
+            };
             const goalIsNew = (m) => { const old = filedQ && (m.goalPeriods || {})[goalPeriodKey(filedQ.year, filedQ.q)]; return !!old && String(old.target ?? "") !== String(m.target ?? ""); };
             return (<>
               {filedPlan && <div className="day-banner">Filled in from your {DAY_NAME[lastMeeting.dayType]}. Nothing was retyped.</div>}
               <div className="panel hd-sc">
-                <div className="toolbar">
-                  <span className="hd-hint">
-                    <span style={{ color: C.text, fontWeight: 600 }}>Scorecard — {company.currentQuarter || "This Quarter"}</span>
+                <div className="panel-h">
+                  <span className="hint">
+                    <b>Scorecard — {company.currentQuarter || "This Quarter"}</b>
                     {" · "}
                     {scorecardShowAll
                       ? <>Showing all <span className="num">{weeks.length}</span> weeks</>
@@ -4454,17 +4516,18 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   )}
                 </div>
                 {/* Opens scrolled to the right so "This week" is in view even when columns overflow. */}
-                <div className="dt-wrap" ref={el => { if (el && el.dataset.sl !== String(displayWeeks.length)) { el.scrollLeft = el.scrollWidth; el.dataset.sl = String(displayWeeks.length); } }}>
+                <div className="dt-wrap" ref={el => { if (el && el.dataset.sl !== String(displayWeeks.length)) { const th = el.querySelector("th[data-now]"); el.scrollLeft = th ? Math.max(0, th.offsetLeft + th.offsetWidth + 24 - el.clientWidth) : el.scrollWidth; el.dataset.sl = String(displayWeeks.length); } }}>
                   <table className="dt sc-table">
                     <thead>
                       <tr>
-                        <th className="sc-name">Measurable <span style={{ fontWeight: 400 }}>· owner</span></th>
+                        <th className="sc-name">Measurable · owner</th>
                         <th className="r">Goal</th>
                         {displayWeeks.map(wk => (
-                          <th key={wk} className="r" style={wk === curWk ? { background: C.selBg, color: C.link, boxShadow: `inset 2px 0 0 ${C.selBorder}`, paddingRight: 12 } : { paddingRight: 12 }}>
-                            <span className="num">{weekLabel(wk)}</span>{wk === curWk && <span className="hd-thiswk">This week</span>}
+                          <th key={wk} data-now={wk === curWk ? "" : undefined} className="num r" style={{ paddingRight: wk === curWk ? 15 : 12, color: wk === curWk ? C.text : undefined, fontWeight: wk === curWk ? 600 : undefined }}>
+                            {weekLabel(wk)}{wk === curWk && <small>This week</small>}
                           </th>
                         ))}
+                        <th className="r">Quarter so far</th>
                         <th className="shrink" aria-label="Actions"></th>
                       </tr>
                     </thead>
@@ -4472,45 +4535,28 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       {measurables.map((m) => (
                         <tr key={m.id}>
                           <td className="sc-name">
-                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                              <Tip text={m.owner ? `${m.name} · ${m.owner}` : m.name} truncOnly style={{ flex: 1 }}>
-                                <span className="hd-ellip"><span style={{ fontWeight: 600 }}>{m.name}</span>{m.owner && <span style={{ color: C.textMuted, fontSize: C.fs.xs, marginLeft: 8 }}>{m.owner}</span>}</span>
-                              </Tip>
-                            </div>
+                            <span className="sc-nm">{m.name}</span>{m.owner && <span className="sub">{m.owner}</span>}
                           </td>
-                          <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{goalIsNew(m) && <span className="day-tag" style={{ fontFamily: C.fontUI, display: "block", lineHeight: 1.1 }}>New</span>}{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
+                          <td className="r num muted" style={{ whiteSpace: "nowrap" }}>{goalIsNew(m) && <span className="day-tag" style={{ display: "block", lineHeight: 1.1 }}>New</span>}{({gte:"≥",lte:"≤",gt:">",lt:"<",eq:"="})[m.operator||"gte"]} {fmtMeasure(m.target, m.unit)}</td>
                           {displayWeeks.map(wk => {
                             const val = entries[wk]?.[m.id] ?? "";
                             const met = meetsGoal(val, goalForWeek(m, wk));
                             const isCur = wk === curWk;
                             return (
-                              <td key={wk} className="sc-cell" style={{ background: isCur ? C.selBg : "transparent", boxShadow: isCur ? `inset 2px 0 0 ${C.selBorder}` : undefined }}>
+                              <td key={wk} className="sc-cell">
                                 <ScorecardCell
                                   value={val}
                                   onCommit={(v) => setEntry(m.id, wk, v)}
                                   placeholder={dayType && isCur ? "Enter" : "—"}
                                   format={(v) => fmtMeasure(v, m.unit, true)}
-                                  className={`sc-input ${isCur ? "cur" : ""}${dayType && isCur && val === "" ? " day-blank" : ""}`}
-                                  style={{ fontWeight: val !== "" ? 600 : 400,
-                                    background: met === false ? C.behindBg : undefined,
-                                    color: val !== "" ? (met === false ? C.behind : C.text) : C.textDim }}
+                                  className={`sc-input ${isCur ? "now" : ""} ${met === false ? "miss-in" : ""}${dayType && isCur && val === "" ? " day-blank" : ""}`}
                                 />
                               </td>
                             );
                           })}
+                          <td className="r num">{soFar(m)}</td>
                           <td className="shrink">
-                            {(() => {
-                              const alreadyQueued = (company.problemQueue || []).find(p => p.id === m.id);
-                              const tip = alreadyQueued ? "Already in problem queue" : "Send to Problem Solving";
-                              return (
-                                <Tip text={tip}>
-                                  <button onClick={() => addToProblemQueue({ id: m.id, title: `${m.name} off target`, source: "scorecard", sourceLabel: "Scorecard" })}
-                                    aria-label={tip} aria-pressed={!!alreadyQueued} className={`icon-btn hd-flag ${alreadyQueued ? "on" : ""}`}>
-                                    <Icon.flag />
-                                  </button>
-                                </Tip>
-                              );
-                            })()}
+                            <ProblemFlag company={company} id={m.id} onClick={() => addToProblemQueue({ id: m.id, title: `${m.name} off target`, source: "scorecard", sourceLabel: "Scorecard" })} />
                           </td>
                         </tr>
                       ))}
@@ -4525,53 +4571,40 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
           {/* TASK REVIEW */}
           {activeIdx === 2 && (
             <div className="panel">
-              {!dayType && <div className="panel-h"><span className="hd-hint">Showing tasks for <strong>{huddleName}</strong>. Update each task's status for this week.</span></div>}
               {((company.quarterlyTasks || []).filter(inMeeting)).map(t => (
-                <div key={t.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                  <div className="lrow keep-order" style={{ borderBottom: "none" }}>
+                <div key={t.id} className="hd-row">
+                  <div className="lrow keep-order">
+                    {t.who && <Avatar name={t.who} />}
                     <div className="grow">
                       <div style={{ fontWeight: 600 }}>{t.title}</div>
+                      <span className="sub">{t.who || "—"}</span>
                       <TaskDone t={t} />
                       {t.notes && !noteOpen[t.id] && <div className="hd-note"><Icon.note size={11} style={{ display:"inline", verticalAlign:"middle", marginRight:4 }} />{t.notes}</div>}
                     </div>
-                    <span className="lmeta lowner">{t.who || "—"}</span>
-                    <div className="lact hd-wrap" style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
-                      {dayType && <span className={`lmeta tag-${t.status}`} style={{ marginRight: 12 }}>{({ on: "On track", off: "Off track", done: "Done", notdone: "Not done" })[t.status] || ""}</span>}
-                      {[["on","On Track"],["off","Off Track"],["done","Done"],["notdone","Not Done"]].filter(([s]) => !dayType || s === "done" || s === "notdone").map(([s, label]) => {
-                        const isActive = t.status === s;
-                        const dotCol = s === "off" || s === "notdone" ? C.behindFill : s === "on" ? C.blue : C.greenFill;
-                        const bg = isActive ? C.selBg : C.surface2;
-                        const col = isActive ? C.text : C.textMuted;
-                        const bor = isActive ? C.selBorder : C.border;
-                        return (
-                          <button key={s} onClick={() => onSave(latest => ({ quarterlyTasks: (latest.quarterlyTasks||[]).map(x => x.id === t.id ? { ...x, status: s, ...(x.status !== s ? { statusHistory: [...toArray(x.statusHistory), { status: s, at: now() }] } : {}) } : x) }))}
-                            style={{ padding: "4px 8px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, fontFamily: C.fontUI, cursor: "pointer", whiteSpace: "nowrap", border: `1px solid ${bor}`, background: bg, color: col, display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <span aria-hidden="true" className="dot" style={{ background: dotCol, opacity: isActive ? 1 : 0.6 }} />{label}
-                          </button>
-                        );
-                      })}
+                    <div className="lact hd-wrap">
+                      {dayType && <span className={`tag-${t.status}`} style={{ marginRight: 8 }}>{({ on: "On track", off: "Off track", done: "Done", notdone: "Not done" })[t.status] || ""}</span>}
+                      <span className="tr-switch" role="group" aria-label={`Status of ${t.title}`}>
+                      {[["on","On Track"],["off","Off Track"],["done","Done"],["notdone","Not Done"]].filter(([s]) => !dayType || s === "done" || s === "notdone").map(([s, label]) => (
+                          <button key={s} className={t.status === s ? "on" : ""} aria-pressed={t.status === s} onClick={() => onSave(latest => ({ quarterlyTasks: (latest.quarterlyTasks||[]).map(x => x.id === t.id ? { ...x, status: s, ...(x.status !== s ? { statusHistory: [...toArray(x.statusHistory), { status: s, at: now() }] } : {}) } : x) }))}>{label}</button>
+                      ))}
+                      </span>
                       <Tip text={noteOpen[t.id] ? "Hide notes" : "Notes"}>
                         <button onClick={() => toggleNote(t.id)} aria-label="Notes" aria-pressed={!!noteOpen[t.id]}
-                          className="icon-btn" style={noteOpen[t.id] ? { background: C.selBg, color: C.link } : t.notes ? { color: C.text } : undefined}>
+                          className={`icon-btn ${noteOpen[t.id] ? "sel" : ""}`} style={t.notes ? { color: C.text } : undefined}>
                           <Icon.note size={13} />
                         </button>
                       </Tip>
-                      <Tip text={(company.problemQueue||[]).find(p=>p.id===t.id) ? "Already in problem queue" : "Send to Problem Solving"}>
-                        <button onClick={() => addToProblemQueue({ id: t.id, title: t.title, source: "task", sourceLabel: "Task" })}
-                          aria-label={(company.problemQueue||[]).find(p=>p.id===t.id) ? "Already in problem queue" : "Send to Problem Solving"} className={`icon-btn hd-flag ${(company.problemQueue||[]).find(p=>p.id===t.id) ? "on" : ""}`}>
-                          <Icon.flag />
-                        </button>
-                      </Tip>
+                      <ProblemFlag company={company} id={t.id} onClick={() => addToProblemQueue({ id: t.id, title: t.title, source: "task", sourceLabel: "Task" })} />
                     </div>
                   </div>
                   {noteOpen[t.id] && (
-                    <div style={{ padding: "0 12px 10px" }} className="fade-in">
+                    <div className="lnote fade-in">
                       <textarea
                         autoFocus
                         placeholder="Add notes about this task..."
                         value={t.notes || ""}
                         onChange={e => { const text = e.target.value; onSave(latest => ({ quarterlyTasks: (latest.quarterlyTasks||[]).map(x => x.id === t.id ? { ...x, notes: text } : x) })); }}
-                        style={{ width: "100%", minHeight: 72, fontSize: C.fs.sm, padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${C.borderStrong}`, background: C.surface2, color: C.text, resize: "vertical", fontFamily: C.fontUI, boxSizing: "border-box" }}
+                        style={{ minHeight: 72 }}
                       />
                     </div>
                   )}
@@ -4593,7 +4626,6 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             });
             return (
               <div className="panel">
-                <div className="panel-h"><span className="hd-hint">Showing headlines for <strong>{huddleName}</strong>. Mark reviewed to remove from active list.</span></div>
                 {unreviewed.length === 0 && (
                   <div className="lempty">No active headlines for this huddle. Add one below.</div>
                 )}
@@ -4602,41 +4634,35 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   // huddle's most recent completed meeting.
                   const lastMtg = hlLastMeeting(company, huddleId);
                   const renderRow = (h, older) => (
-                  <div key={h.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                    <div className="lrow keep-order" style={{ borderBottom: "none" }}>
-                      <span className="chip lchip" style={{ fontSize: C.fs.xs, background: C.surface3, borderColor: C.border, color: C.textMuted, minWidth: 82, justifyContent: "center" }}>{h.type}</span>
+                  <div key={h.id} className="hd-row">
+                  <div className="lrow keep-order">
+                      <span className="chip lchip">{h.type}</span>
                       <div className="grow">
                         {h.text}
                         {h.notes && !noteOpen[h.id] && <div className="hd-note"><Icon.note size={11} style={{ display:"inline", verticalAlign:"middle", marginRight:4 }} />{h.notes}</div>}
                       </div>
                       <HlAdded h={h} older={older} />
                       <div className="lact">
-                        <button onClick={() => markReviewed(h.id)}
-                          style={{ padding: "4px 8px", borderRadius: C.radius.control, border: `1px solid ${C.greenBorder}`, background: C.greenTint, color: C.green, fontFamily: C.fontUI, fontWeight:600, fontSize:C.fs.xs, cursor:"pointer", whiteSpace:"nowrap" }}>
+                        <button className="btn-secondary lbtn" onClick={() => markReviewed(h.id)}>
                           ✓ Reviewed
                         </button>
                         <Tip text={noteOpen[h.id] ? "Hide notes" : "Notes"}>
                           <button onClick={() => toggleNote(h.id)} aria-label="Notes" aria-pressed={!!noteOpen[h.id]}
-                            className="icon-btn" style={noteOpen[h.id] ? { background: C.selBg, color: C.link } : h.notes ? { color: C.text } : undefined}>
+                            className={`icon-btn ${noteOpen[h.id] ? "sel" : ""}`} style={h.notes ? { color: C.text } : undefined}>
                             <Icon.note size={13} />
                           </button>
                         </Tip>
-                        <Tip text={(company.problemQueue||[]).find(p=>p.id===h.id) ? "Already in problem queue" : "Send to Problem Solving"}>
-                          <button onClick={() => addToProblemQueue({ id: h.id, title: h.text, source: "headline", sourceLabel: h.type + " Headline" })}
-                            aria-label={(company.problemQueue||[]).find(p=>p.id===h.id) ? "Already in problem queue" : "Send to Problem Solving"} className={`icon-btn hd-flag ${(company.problemQueue||[]).find(p=>p.id===h.id) ? "on" : ""}`}>
-                            <Icon.flag />
-                          </button>
-                        </Tip>
+                        <ProblemFlag company={company} id={h.id} onClick={() => addToProblemQueue({ id: h.id, title: h.text, source: "headline", sourceLabel: h.type + " Headline" })} />
                       </div>
                     </div>
                     {noteOpen[h.id] && (
-                      <div style={{ padding: "0 12px 10px" }} className="fade-in">
+                      <div className="lnote fade-in">
                         <textarea
                           autoFocus
                           placeholder="Add notes about this headline..."
                           value={h.notes || ""}
                           onChange={e => { const text = e.target.value; onSave(latest => ({ headlines: (latest.headlines||[]).map(x => x.id === h.id ? { ...x, notes: text } : x) })); }}
-                          style={{ width: "100%", minHeight: 72, fontSize: C.fs.sm, padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${C.borderStrong}`, background: C.surface2, color: C.text, resize: "vertical", fontFamily: C.fontUI, boxSizing: "border-box" }}
+                        style={{ minHeight: 72 }}
                         />
                       </div>
                     )}
@@ -4649,8 +4675,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                     </React.Fragment>
                   ));
                 })()}
-                <div className="addbar" style={{ borderTop: unreviewed.length ? "none" : `1px solid ${C.border}` }}>
-                    <select value={newHeadline.type} onChange={e => setNewHeadline(n => ({ ...n, type: e.target.value }))} style={{ width: 130, flexShrink: 0 }}>
+                <div className="addbar">
+                    <select aria-label="Type" value={newHeadline.type} onChange={e => setNewHeadline(n => ({ ...n, type: e.target.value }))}>
                       <option>Customer</option><option>Employee</option>
                     </select>
                     <input className="addbar-main" placeholder="Add a headline..." value={newHeadline.text} onChange={e => setNewHeadline(n => ({ ...n, text: e.target.value }))} onKeyDown={e => e.key === "Enter" && addHeadline()} />
@@ -4682,7 +4708,6 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             };
             return (
               <div className="panel">
-                {!dayType && <div className="panel-h"><span className="hd-hint">Showing to-dos for <strong>{huddleName}</strong>. Mark complete to remove from active list.</span></div>}
                 {pending.length === 0 && (
                   <div className="lempty">No pending to-dos for this huddle. Add one below.</div>
                 )}
@@ -4691,43 +4716,35 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   const dayDue = dayType && t.dueDate ? ymd(parseLocalDate(t.dueDate)) : null, dayNow = ymd(new Date());
                   const isOverdue = dayType ? !!dayDue && dayDue < dayNow : t.dueDate && new Date(t.dueDate) < new Date();
                   return (
-                    <div key={t.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                      <div className="lrow keep-order" style={{ borderBottom: "none" }}>
+                    <div key={t.id} className="hd-row">
+                  <div className="lrow keep-order">
+                        <CheckBox checked={false} label={`Complete: ${t.title}`} onToggle={() => completeTodo(t.id)} />
                         <div className="grow">
-                          <div style={{ fontWeight: 500 }}>{t.title}</div>
+                          <div style={{ fontWeight: 600 }}>{t.title}</div>
                           {t.notes && !noteOpen[t.id] && <div className="hd-note"><Icon.note size={11} style={{ display:"inline", verticalAlign:"middle", marginRight:4 }} />{t.notes}</div>}
                         </div>
-                        <span className="lmeta lowner">{getAssignees(t).length > 0 ? getAssignees(t).join(", ") : "—"}</span>
-                        <span className="lmeta ldate wide" style={{ color: isOverdue ? C.behind : C.textMuted, fontWeight: isOverdue ? 600 : 400 }}>
+                        <span className="hd-who"><Who names={getAssignees(t)} /></span>
+                        <span className="lmeta ldate" style={{ color: isOverdue ? C.behind : C.textMuted, fontWeight: isOverdue ? 600 : 400 }}>
                           {dayDue ? <>{isOverdue ? "Overdue, " : dayDue === dayNow ? "Due today" : "Due "}{dayDue !== dayNow && <span className="num">{dayDate(dayDue)}</span>}</> : t.dueDate ? <>{isOverdue ? "Overdue " : "Due "}<span className="num">{dateStr(new Date(t.dueDate))}</span></> : "—"}
                         </span>
                         <div className="lact">
-                          <button onClick={() => completeTodo(t.id)}
-                            style={{ padding: "4px 12px", borderRadius: C.radius.control, border: `1px solid ${C.greenBorder}`, background: C.greenTint, color: C.green, fontFamily: C.fontUI, fontWeight:600, fontSize:C.fs.xs, cursor:"pointer", whiteSpace:"nowrap" }}>
-                            ✓ Complete
-                          </button>
                           <Tip text={noteOpen[t.id] ? "Hide notes" : "Notes"}>
                             <button onClick={() => toggleNote(t.id)} aria-label="Notes" aria-pressed={!!noteOpen[t.id]}
-                              className="icon-btn" style={noteOpen[t.id] ? { background: C.selBg, color: C.link } : t.notes ? { color: C.text } : undefined}>
+                              className={`icon-btn ${noteOpen[t.id] ? "sel" : ""}`} style={t.notes ? { color: C.text } : undefined}>
                               <Icon.note size={13} />
                             </button>
                           </Tip>
-                          <Tip text={(company.problemQueue||[]).find(p=>p.id===t.id) ? "Already in problem queue" : "Send to Problem Solving"}>
-                            <button onClick={() => addToProblemQueue({ id: t.id, title: t.title, source: "todo", sourceLabel: "To-Do" })}
-                              aria-label={(company.problemQueue||[]).find(p=>p.id===t.id) ? "Already in problem queue" : "Send to Problem Solving"} className={`icon-btn hd-flag ${(company.problemQueue||[]).find(p=>p.id===t.id) ? "on" : ""}`}>
-                              <Icon.flag />
-                            </button>
-                          </Tip>
+                          <ProblemFlag company={company} id={t.id} onClick={() => addToProblemQueue({ id: t.id, title: t.title, source: "todo", sourceLabel: "To-Do" })} />
                         </div>
                       </div>
                       {noteOpen[t.id] && (
-                        <div style={{ padding: "0 12px 10px" }} className="fade-in">
+                        <div className="lnote fade-in">
                           <textarea
                             autoFocus
                             placeholder="Add notes about this to-do..."
                             value={t.notes || ""}
                             onChange={e => { const text = e.target.value; onSave(latest => ({ todos: (latest.todos||[]).map(x => x.id === t.id ? { ...x, notes: text } : x) })); }}
-                            style={{ width: "100%", minHeight: 72, fontSize: C.fs.sm, padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${C.borderStrong}`, background: C.surface2, color: C.text, resize: "vertical", fontFamily: C.fontUI, boxSizing: "border-box" }}
+                        style={{ minHeight: 72 }}
                           />
                         </div>
                       )}
@@ -4736,34 +4753,9 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                 })}
                 <div className="addbar">
                     <input className="addbar-main" placeholder="Add a to-do..." value={newTodo.title} onChange={e => setNewTodo(n => ({ ...n, title: e.target.value }))} />
-                    <input type="date" value={newTodo.dueDate} onChange={e => setNewTodo(n => ({ ...n, dueDate: e.target.value }))} style={{ width: 150 }} />
+                    <input type="date" aria-label="Due date" value={newTodo.dueDate} onChange={e => setNewTodo(n => ({ ...n, dueDate: e.target.value }))} />
                     <button className="btn-secondary" onClick={addTodo} disabled={quickAddSaving}>{quickAddSaving ? "…" : "Add"}</button>
-                </div>
-                <div style={{ padding: "0 12px 10px" }}>
-                  {members.length > 0 && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                      <span style={{ fontSize: C.fs.xs, color: C.textMuted, marginRight: 4 }}>Assign to:</span>
-                      {members.map(m => {
-                        const sel = (newTodo.assignees || []).includes(m.name);
-                        return (
-                          <button key={m.id} onClick={() => setNewTodo(n => ({ ...n, assignees: sel ? n.assignees.filter(a => a !== m.name) : [...(n.assignees||[]), m.name] }))}
-                            style={{ padding: "4px 8px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, transition: "all 0.15s",
-                              background: sel ? C.selBg : C.surface2,
-                              color: sel ? C.text : C.textMuted,
-                              border: `1px solid ${sel ? C.selBorder : C.border}` }}>
-                            {sel ? "✓ " : ""}{m.name}
-                          </button>
-                        );
-                      })}
-                      <button onClick={() => {
-                        const allNames = members.map(m => m.name);
-                        const allSel = allNames.every(n => (newTodo.assignees||[]).includes(n));
-                        setNewTodo(n => ({ ...n, assignees: allSel ? [] : allNames }));
-                      }} style={{ padding: "4px 8px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI, background: C.surface2, color: C.textMuted, border: `1px solid ${C.border}` }}>
-                        {members.every(m => (newTodo.assignees||[]).includes(m.name)) ? "✓ Everyone" : "Everyone"}
-                      </button>
-                    </div>
-                  )}
+                    <AssignPicker members={members} value={newTodo.assignees} onChange={v => setNewTodo(n => ({ ...n, assignees: v }))} />
                 </div>
               </div>
             );
@@ -4857,7 +4849,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
             };
 
             return (
-              <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="stack">
                 {/* Add new issue */}
                 <div className="panel">
                   <div className="addbar">
@@ -4873,18 +4865,18 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
 
                 <div className="hd-ids">
                   {/* LEFT: Focus queue + problem queue */}
-                  <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+                  <div className="stack" style={{ minWidth: 0 }}>
                     <div className="panel">
                       <div className="panel-h">
-                        <h3>Focus queue <span className="num" style={{ color: C.textMuted, fontSize: C.fs.xs, fontWeight: 400 }}>{inFocus.length}/3</span></h3>
-                        {!canAddMore && <span style={{ fontSize: C.fs.xs, color: C.amber, fontWeight: 600 }}>Max 3 selected</span>}
+                        <h3>Focus queue <span className="num" style={{ color: C.textMuted, fontSize: C.fs.sm, fontWeight: 400 }}>{inFocus.length}/3</span></h3>
+                        {!canAddMore && <span className="hint" style={{ color: C.behind, fontWeight: 600 }}>Max 3 selected</span>}
                       </div>
                       {inFocus.length === 0 && (
                         <div className="lempty">Select up to 3 problems below to discuss.</div>
                       )}
                       {inFocus.map((item, idx) => (
                         <button key={item.id} onClick={() => setActiveIssueId(item.id)} className={`md-row ${activeIssueId === item.id ? "sel" : ""}`} aria-pressed={activeIssueId === item.id}>
-                          <span className="hd-step-n" style={activeIssueId === item.id ? { borderColor: C.selBorder, color: C.link } : undefined}>{idx + 1}</span>
+                          <span className="hd-step-n">{idx + 1}</span>
                           <span style={{ flex: 1, minWidth: 0 }}>
                             <span style={{ display: "block", fontWeight: 600, overflowWrap: "anywhere" }}>{item.title}</span>
                             <span style={{ display: "block", fontSize: C.fs.xs, color: C.textMuted }}>{item.sourceLabel}</span>
@@ -4895,7 +4887,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                     </div>
 
                     <div className="panel">
-                      <div className="panel-h"><h3>Problem queue <span className="num" style={{ color: C.textMuted, fontSize: C.fs.xs, fontWeight: 400 }}>{pending.length}</span></h3></div>
+                      <div className="panel-h"><h3>Problem queue <span className="num" style={{ color: C.textMuted, fontSize: C.fs.sm, fontWeight: 400 }}>{pending.length}</span></h3></div>
                       {pending.length === 0 && (
                         <div className="lempty">
                           {allItems.length === 0 ? "No problems queued. Use the Flag Issue buttons in earlier segments, or add an issue above." : "All queued problems are in focus."}
@@ -4903,8 +4895,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       )}
                       {pending.map(item => (
                         <div key={item.id} className="lrow keep-order">
-                          <div className="grow" style={{ fontWeight: 500 }}>{item.title}</div>
-                          <span className="lmeta">{item.sourceLabel}</span>
+                          <div className="grow" style={{ fontWeight: 600 }}>{item.title}<span className="sub">{item.sourceLabel}</span></div>
                           <div className="lact">
                             <button className="btn-secondary lbtn" onClick={() => selectForFocus(item)} disabled={!canAddMore}>
                               + Focus
@@ -4914,8 +4905,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                         </div>
                       ))}
                       {solvedThisSession.length > 0 && (
-                        <div style={{ padding: "8px 12px", borderTop: `1px solid ${C.border}` }}>
-                          <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 4 }}>Solved this session</div>
+                        <div className="hd-solved">
+                          <div className="label">Solved this session</div>
                           {solvedThisSession.map(item => (
                             <div key={item.id} style={{ fontSize: C.fs.sm, color: C.textMuted, textDecoration: "line-through", padding: "4px 0" }}>✓ {item.title}</div>
                           ))}
@@ -4928,14 +4919,14 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   <div style={{ minWidth: 0 }}>
                     {!activeItem ? (
                       <div className="panel">
-                        <div className="lempty" style={{ textAlign: "center", padding: "24px 16px" }}>
+                        <div className="empty-state">
                           <div style={{ marginBottom: 8, color: C.textMuted, display: "flex", justifyContent: "center" }}><Icon.chat /></div>
                           Select a problem from the focus queue to begin discussion.
                         </div>
                       </div>
                     ) : (
                       <div className="panel fade-in" key={activeItem.id}>
-                        <div className="panel-h" style={{ flexWrap: "nowrap", alignItems: "flex-start", paddingTop: 10, paddingBottom: 10 }}>
+                        <div className="panel-h" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
                           <h3 style={{ lineHeight: 1.3, overflowWrap: "anywhere" }}>{activeItem.title}</h3>
                           <span className="chip" style={{ flexShrink: 0 }}>{activeItem.sourceLabel}</span>
                         </div>
@@ -4952,23 +4943,23 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                         {/* Quick-add from active problem */}
                         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
                           <button type="button" onClick={addActiveAsHeadline}
-                            style={{ flex: 1, padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${IDSAdded[activeItem.id+"_h"] ? C.greenBorder : C.border}`, background: IDSAdded[activeItem.id+"_h"] ? C.greenTint : C.surface2, color: IDSAdded[activeItem.id+"_h"] ? C.green : C.text, fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.xs, cursor: "pointer", transition: "all 0.2s" }}>
+                            className="btn-secondary" style={{ flex: 1, ...(IDSAdded[activeItem.id+"_h"] ? { background: C.greenTint, color: C.green } : {}) }}>
                             {IDSAdded[activeItem.id+"_h"] ? "✓ Added!" : "+ Add as Headline"}
                           </button>
                           <div style={{ flex: 1, position: "relative" }}>
                             <button type="button" onClick={addActiveAsTodo}
-                              style={{ width: "100%", padding: "8px 8px", borderRadius: C.radius.control, border: `1px solid ${IDSAdded[activeItem.id+"_t"] ? C.greenBorder : C.border}`, background: IDSAdded[activeItem.id+"_t"] ? C.greenTint : C.surface2, color: IDSAdded[activeItem.id+"_t"] ? C.green : C.text, fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.xs, cursor: "pointer", transition: "all 0.2s" }}>
+                              className="btn-secondary" style={{ width: "100%", ...(IDSAdded[activeItem.id+"_t"] ? { background: C.greenTint, color: C.green } : {}) }}>
                               {IDSAdded[activeItem.id+"_t"] ? "✓ Added!" : "+ Add as To-Do"}
                             </button>
                             {todoPickerOpen && (
-                              <div className="card fade-in" style={{ position: "absolute", bottom: "calc(100% + 6px)", left: 0, right: 0, zIndex: 200, padding: "12px 12px", border: `1px solid ${C.borderStrong}`, minWidth: 220 }}>
-                                <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8}}>Assign to</div>
+                              <div className="card fade-in hd-assign">
+                                <div className="label">Assign to</div>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 8 }}>
                                   {members.map(m => {
                                     const sel = todoAssignees.includes(m.name);
                                     return (
-                                      <label key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", padding: "4px 6px", borderRadius: C.radius.control, background: sel ? C.selBg : "transparent" }}>
-                                        <input type="checkbox" checked={sel} onChange={() => setTodoAssignees(prev => sel ? prev.filter(n => n !== m.name) : [...prev, m.name])} style={{ accentColor: C.text }} />
+                                      <label key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minHeight: 34, padding: "4px 8px", borderRadius: C.radius.control, background: sel ? C.surface3 : "transparent" }}>
+                                        <input type="checkbox" checked={sel} onChange={() => setTodoAssignees(prev => sel ? prev.filter(n => n !== m.name) : [...prev, m.name])} style={{ width: 18, height: 18, flexShrink: 0 }} />
                                         <span style={{ fontSize: C.fs.sm, fontWeight: sel ? 600 : 400 }}>{m.name}</span>
                                       </label>
                                     );
@@ -4976,10 +4967,10 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                                   {members.length === 0 && <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>No members in this huddle.</div>}
                                 </div>
                                 <div style={{ display: "flex", gap: 6 }}>
-                                  <button onClick={commitAddAsTodo} style={{ flex: 1, padding: "6px 8px", borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.text, fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.xs, cursor: "pointer" }}>
+                                  <button className="btn-secondary lbtn" onClick={commitAddAsTodo} style={{ flex: 1 }}>
                                     Add To-Do
                                   </button>
-                                  <button onClick={() => setTodoPickerOpen(false)} style={{ padding: "6px 8px", borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.textMuted, fontFamily: C.fontUI, fontSize: C.fs.xs, cursor: "pointer" }}>
+                                  <button className="btn-ghost lbtn" onClick={() => setTodoPickerOpen(false)}>
                                     Cancel
                                   </button>
                                 </div>
@@ -4990,25 +4981,24 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                         {dayReady && <BoardButton plan={plan} item={activeItem} className="btn-secondary" style={{ width: "100%" }} />}
                         <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                           <button onClick={() => markSolved(activeItem)}
-                            style={{ flex: 1, padding: "12px", borderRadius: C.radius.control, border: `1px solid ${C.greenBorder}`, background: C.greenTint, color: C.green, fontFamily: C.fontUI, fontWeight:600, fontSize:C.fs.md, cursor:"pointer"}}>
+                            className="btn-secondary" style={{ flex: 1, background: C.greenTint, color: C.green }}>
                             ✓ Solved
                           </button>
                           <button onClick={() => markNotSolved(activeItem)}
-                            style={{ flex: 1, padding: "12px", borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.text, fontFamily: C.fontUI, fontWeight:600, fontSize:C.fs.md, cursor:"pointer"}}>
+                            className="btn-secondary" style={{ flex: 1 }}>
                             ↩ Not solved
                           </button>
                         </div>
-                        <div style={{ fontSize: C.fs.xs, color: C.textDim, marginTop: 8, textAlign: "center" }}>
+                        <div className="hint" style={{ marginTop: 10, textAlign: "center" }}>
                           "Not Solved" returns this item to the queue for a future meeting.
                         </div>
                         {/* Quick switch between focus items */}
                         {inFocus.length > 1 && (
-                          <div style={{ marginTop: 16, paddingTop: 12, borderTop: `1px solid ${C.border}` }}>
-                            <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 8 }}>Switch to:</div>
+                          <div style={{ marginTop: 16, paddingTop: 14, borderTop: `.5px solid ${C.border}` }}>
+                            <div className="hint" style={{ marginBottom: 8 }}>Switch to:</div>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                               {inFocus.filter(f => f.id !== activeItem.id).map(f => (
-                                <button key={f.id} onClick={() => setActiveIssueId(f.id)}
-                                  style={{ padding: "4px 12px", borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.textMuted, fontFamily: C.fontUI, fontSize:C.fs.xs, cursor:"pointer" }}>
+                                <button key={f.id} className="btn-secondary lbtn" style={{ whiteSpace: "normal", textAlign: "left" }} onClick={() => setActiveIssueId(f.id)}>
                                   {f.title.length > 30 ? f.title.slice(0, 30) + "…" : f.title}
                                 </button>
                               ))}
@@ -5036,7 +5026,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
               <div className="hd-conclude">
                 <div className="panel hd-rate">
                   <div className="panel-h">
-                    <span className="hd-hint">{useMulti ? "Each attendee rates the meeting 1–10. The average is saved." : "Rate the meeting on a scale of 1–10."}</span>
+                    <h3>Rate the meeting</h3><span className="hint" style={{ flexBasis: "100%" }}>{useMulti ? "Each attendee rates the meeting 1–10. The average is saved." : "Rate the meeting on a scale of 1–10."}</span>
                     {useMulti && avgPreview && (
                       <span style={{ fontSize: C.fs.sm, color: C.textMuted, whiteSpace: "nowrap" }}>
                         Average <strong className="num" style={{ color: parseFloat(avgPreview) >= 8 ? C.green : parseFloat(avgPreview) >= 6 ? C.text : C.behind }}>{avgPreview}/10</strong>
@@ -5047,11 +5037,11 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   {useMulti ? (
                     present.map(m => (
                       <div key={m.id} className="lrow keep-order">
-                        <span className="lowner" style={{ fontWeight: 600, fontSize: C.fs.sm, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
-                        <div className="hd-rate-row">
+                        <Avatar name={m.name} /><span className="hd-rate-n">{m.name}</span>
+                        <div className="hd-rate-row" role="group" aria-label={`Rating from ${m.name}`}>
                           {[1,2,3,4,5,6,7,8,9,10].map(n => (
                             <button key={n}
-                              className={`rating-btn ${memberRatings[m.id] === n ? "sel" : ""}`}
+                              className={`rating-btn ${memberRatings[m.id] === n ? "sel" : ""}`} aria-pressed={memberRatings[m.id] === n}
                               onClick={() => setMemberRatings(r => ({ ...r, [m.id]: n }))}>
                               {n}
                             </button>
@@ -5074,8 +5064,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       <label className="label">Closing notes</label>
                   <textarea placeholder="Key takeaways, decisions made, action items..." value={notes.conclude || ""} onChange={e => setNotes(n => ({ ...n, conclude: e.target.value }))} />
                     </div>
-                {meetingError && <div style={{ color: C.red, background: C.redTint1, border: `1px solid ${C.redTint3}`, borderRadius: C.radius.control, padding: "8px 12px", marginBottom: 12, fontSize: C.fs.sm }}>{meetingError}</div>}
-                <button className="btn-primary" style={{ width: "100%", padding: "10px 12px", fontSize: C.fs.base, whiteSpace: "normal", lineHeight: 1.35 }} onClick={finishMeeting} disabled={!canFinish || meetingSaving}>
+                {meetingError && <div className="err" role="alert" style={{ marginBottom: 12 }}>{meetingError}</div>}
+                <button className="btn-primary" style={{ width: "100%", whiteSpace: "normal", lineHeight: 1.35 }} onClick={finishMeeting} disabled={!canFinish || meetingSaving}>
                   {meetingSaving ? "Saving…" : canFinish ? `Complete Meeting & Generate Recap${avgPreview ? ` — Avg ${avgPreview}/10` : rating ? ` — ${rating}/10` : ""}` : "Rate the meeting to finish"}
                 </button>
                   </div>
@@ -5096,21 +5086,17 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
               <div className="fade-in">
                 <div className="panel">
                   <div className="panel-h">
-                    <span className="hd-hint">
-                      <span style={{ color: C.text, fontWeight: 600 }}>Segue — good news</span> · Tap a circle to mark absent · <span className="num">{present.length}</span> of <span className="num">{members.length}</span> present
+                    <span className="hint">
+                      <b>Segue — good news</b> · Tap a circle to mark absent · <span className="num">{present.length}</span> of <span className="num">{members.length}</span> present
                     </span>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       {allDone && (
                         <button onClick={() => { setAlreadySelected([]); setSpotlight(null); }}
-                          style={{ fontSize: C.fs.xs, padding: "8px 12px", borderRadius: C.radius.control, border: "1px solid transparent", background: "transparent", color: C.text, cursor: "pointer", fontFamily: C.fontUI, fontWeight: 600 }}>
+                          className="btn-ghost lbtn">
                           ↺ Reset Pool
                         </button>
                       )}
-                      <button onClick={autoSelect} disabled={spinning || pool.length === 0}
-                        style={{ padding: "6px 14px", borderRadius: C.radius.control, border: `1px solid ${C.borderStrong}`, cursor: (spinning || pool.length === 0) ? "not-allowed" : "pointer",
-                          fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.sm, background: C.surface2,
-                          color: (spinning || pool.length === 0) ? C.textMuted : C.text, transition: "all 0.2s",
-                          boxShadow: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                      <button className="btn-secondary lbtn" onClick={autoSelect} disabled={spinning || pool.length === 0}>
                         <Icon.users />{spinning ? "Selecting..." : spotlight ? "Pick Again" : "Auto Pick Next"}
                       </button>
                     </div>
@@ -5118,8 +5104,8 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   <div className="panel-b">
 
                   {!allDone && alreadySelected.length > 0 && (
-                    <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginBottom: 12 }}>
-                      {pool.length} of {present.length} remaining · <button onClick={() => { setAlreadySelected([]); setSpotlight(null); }} style={{ background: "none", border: "none", color: C.textMuted, fontSize: C.fs.xs, cursor: "pointer", textDecoration: "underline", padding: 0, fontFamily: C.fontUI }}>Reset</button>
+                    <div className="hint" style={{ marginBottom: 12 }}>
+                      {pool.length} of {present.length} remaining · <button onClick={() => { setAlreadySelected([]); setSpotlight(null); }} className="tr-link">Reset</button>
                     </div>
                   )}
 
@@ -5139,16 +5125,17 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                       const initials = m.name.split(" ").map(w => w[0]).join("").slice(0,2).toUpperCase();
                       const size = 68;
                       return (
-                        <div key={m.id} className={`seg-col ${isSpotlit ? "fade-in" : ""}`}
+                        <div key={m.id} className={`seg-col ${isSpotlit ? "fade-in" : ""}`} role="checkbox" aria-checked={!isAbsent} aria-label={`${m.name} is here`} tabIndex={0}
+                          onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.currentTarget.click(); } }}
                           onClick={() => setAttendance(a => ({ ...a, [m.id]: isAbsent ? true : false }))}>
                           <div className="seg-circle-slot"><div style={{
                             width: size, height: size, borderRadius: "50%",
-                            background: isAbsent ? C.surface2 : isSpotlit ? C.selBg : bg,
-                            border: isSpotlit ? `3px solid ${C.selBorder}` : isAbsent ? `2px dashed ${C.border}` : `2px solid transparent`,
+                            background: isAbsent ? "transparent" : isSpotlit ? C.selBg : bg,
+                            border: isSpotlit ? `3px solid ${C.selBorder}` : isAbsent ? `2px dashed ${C.borderStrong}` : `2px solid transparent`,
                             display: "flex", alignItems: "center", justifyContent: "center",
                             fontSize: C.fs.title, fontWeight: 600,
                             color: isAbsent ? C.textDim : isSpotlit ? C.text : tc,
-                            opacity: isAbsent ? 0.4 : wasSelected ? 0.55 : 1,
+                            opacity: isAbsent ? 0.6 : wasSelected ? 0.55 : 1,
                             transition: "all 0.25s",
                             transform: isSpotlit ? "scale(1.45)" : "scale(1)",
                             boxShadow: isSpotlit ? `0 0 0 4px ${C.selBg}` : "none",
@@ -5163,7 +5150,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                             )}
                           </div></div>
                           <Tip text={m.name} truncOnly style={{ width: "100%", maxWidth: 132, justifyContent: "center" }}>
-                            <div className="seg-name" style={{ fontSize: isSpotlit ? C.fs.sm : C.fs.xs, color: isAbsent ? C.textDim : C.text }}>{m.name}</div>
+                            <div className="seg-name" style={{ fontSize: C.fs.sm, color: isAbsent ? C.textDim : C.text }}>{m.name}</div>
                           </Tip>
                           {isSpotlit && !spinning && (
                             <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, textAlign: "center", lineHeight: 1.3, marginTop: 2 }}>
@@ -5177,12 +5164,12 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                   </div>
 
                   {allDone && (
-                    <div style={{ textAlign: "center", marginTop: 20, padding: "12px", background: C.greenTint, border: `1px solid ${C.greenBorder}`, borderRadius: C.radius.control }}>
+                    <div style={{ textAlign: "center", marginTop: 20, padding: "12px", background: C.greenTint, borderRadius: C.radius.control }}>
                       <div style={{ fontSize: C.fs.sm, color: C.green, fontWeight: 600 }}>Everyone has shared their good news!</div>
                     </div>
                   )}
                   {present.length === 0 && members.length > 0 && (
-                    <div style={{ textAlign: "center", fontSize: C.fs.xs, color: C.amber, marginTop: 12 }}>All members marked absent — tap a circle to mark present.</div>
+                    <div style={{ textAlign: "center", fontSize: C.fs.sm, color: C.behind, marginTop: 12 }}>All members marked absent — tap a circle to mark present.</div>
                   )}
                   </div>
                 </div>
@@ -5215,10 +5202,10 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
   const timerColor = over || (segLimit - segElapsed) <= 60 ? C.behind : C.text;
   const closeQuickAdd = () => setQuickAdd(null);
   const quickAddCard = quickAdd && (
-  <div className="card fade-in" style={{ marginBottom: 8, padding: "12px 16px", border: `1px solid ${C.borderStrong}`, background: C.surface }}>
+  <div className="card fade-in hd-pop">
         {quickAdd === "headline" && (
           <div>
-            <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8 }}>Quick Add Headline</div>
+            <h3 style={{ marginBottom: 12 }}>Quick Add Headline</h3>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <select value={newHeadline.type} onChange={e => setNewHeadline(n => ({ ...n, type: e.target.value }))} style={{ width: 120, flexShrink: 0 }}>
                 <option>Customer</option><option>Employee</option>
@@ -5226,34 +5213,28 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
               <input autoFocus placeholder="Headline..." value={newHeadline.text} onChange={e => setNewHeadline(n => ({ ...n, text: e.target.value }))}
                 onKeyDown={e => { if (e.key === "Enter") { addHeadline(); closeQuickAdd(); } if (e.key === "Escape") closeQuickAdd(); }}
                 style={{ flex: 1, minWidth: 180 }} />
-              <button className="btn-secondary" style={{ padding: "8px 16px" }} disabled={quickAddSaving} onClick={() => { addHeadline(); closeQuickAdd(); }}>Add</button>
-              <button className="btn-ghost" style={{ padding: "8px 12px" }} onClick={closeQuickAdd}>✕</button>
+              <button className="btn-secondary" disabled={quickAddSaving} onClick={() => { addHeadline(); closeQuickAdd(); }}>Add</button>
+              <button className="btn-ghost" aria-label="Close" onClick={closeQuickAdd}>✕</button>
             </div>
           </div>
         )}
         {quickAdd === "todo" && (
           <div>
-            <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8 }}>Quick Add To-Do</div>
+            <h3 style={{ marginBottom: 12 }}>Quick Add To-Do</h3>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: members.length ? 8 : 0 }}>
               <input autoFocus placeholder="What needs to happen?" value={newTodo.title} onChange={e => setNewTodo(n => ({ ...n, title: e.target.value }))}
                 onKeyDown={e => { if (e.key === "Enter") { addTodo(); closeQuickAdd(); } if (e.key === "Escape") closeQuickAdd(); }}
                 style={{ flex: 2, minWidth: 180 }} />
               <input type="date" value={newTodo.dueDate} onChange={e => setNewTodo(n => ({ ...n, dueDate: e.target.value }))} style={{ flex: 1, minWidth: 130 }} />
-              <button className="btn-secondary" style={{ padding: "8px 16px" }} disabled={quickAddSaving} onClick={() => { addTodo(); closeQuickAdd(); }}>Add</button>
-              <button className="btn-ghost" style={{ padding: "8px 12px" }} onClick={closeQuickAdd}>✕</button>
+              <button className="btn-secondary" disabled={quickAddSaving} onClick={() => { addTodo(); closeQuickAdd(); }}>Add</button>
+              <button className="btn-ghost" aria-label="Close" onClick={closeQuickAdd}>✕</button>
             </div>
             {members.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                <span style={{ fontSize: C.fs.xs, color: C.textMuted }}>Assign:</span>
+              <div className="picks">
+                <span>Assign:</span>
                 {members.map(m => {
                   const sel = (newTodo.assignees || []).includes(m.name);
-                  return (
-                    <button key={m.id} onClick={() => setNewTodo(n => ({ ...n, assignees: sel ? n.assignees.filter(a => a !== m.name) : [...(n.assignees||[]), m.name] }))}
-                      style={{ padding: "4px 8px", borderRadius: C.radius.control, fontSize: C.fs.xs, fontWeight: 600, cursor: "pointer", fontFamily: C.fontUI,
-                        background: sel ? C.selBg : C.surface2, color: sel ? C.text : C.textMuted, border: `1px solid ${sel ? C.selBorder : C.border}` }}>
-                      {sel ? "✓ " : ""}{m.name}
-                    </button>
-                  );
+                  return <button key={m.id} className={`pick ${sel ? "on" : ""}`} aria-pressed={sel} onClick={() => setNewTodo(n => ({ ...n, assignees: sel ? n.assignees.filter(a => a !== m.name) : [...(n.assignees||[]), m.name] }))}>{sel && <Icon.check />}{m.name}</button>;
                 })}
               </div>
             )}
@@ -5261,7 +5242,7 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
         )}
         {quickAdd === "issue" && (
           <div>
-            <div style={{ fontSize: C.fs.xs, fontWeight: 600, color: C.textMuted, marginBottom: 8 }}>Quick Add Issue</div>
+            <h3 style={{ marginBottom: 12 }}>Quick Add Issue</h3>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <input autoFocus placeholder="What's the issue?" value={newIssue.title} onChange={e => setNewIssue(n => ({ ...n, title: e.target.value }))}
                 onKeyDown={e => { if (e.key === "Enter") { addIssue(); closeQuickAdd(); } if (e.key === "Escape") closeQuickAdd(); }}
@@ -5271,191 +5252,108 @@ function WeeklyHuddle({ company, onSave, onAdd, huddleId, huddleName, me, compan
                 <option value="2">Priority 2</option>
                 <option value="3">Priority 3</option>
               </select>
-              <button className="btn-secondary" style={{ padding: "8px 16px" }} disabled={quickAddSaving} onClick={() => { addIssue(); closeQuickAdd(); }}>Add</button>
-              <button className="btn-ghost" style={{ padding: "8px 12px" }} onClick={closeQuickAdd}>✕</button>
+              <button className="btn-secondary" disabled={quickAddSaving} onClick={() => { addIssue(); closeQuickAdd(); }}>Add</button>
+              <button className="btn-ghost" aria-label="Close" onClick={closeQuickAdd}>✕</button>
             </div>
           </div>
         )}
       </div>
   );
   const quickAddButtons = [
-    { key: "headline", label: "Headline", color: C.text, icon: Icon.headlines },
-    { key: "todo", label: "To-Do", color: C.text, icon: Icon.tasks },
-    { key: "issue", label: "Issue", color: C.text, icon: Icon.issues },
+    { key: "headline", label: "Headline", icon: Icon.headlines },
+    { key: "todo", label: "To-Do", icon: Icon.tasks },
+    { key: "issue", label: "Issue", icon: Icon.issues },
   ];
-  const viewerBanner = (
-    <>
-      {/* Viewer banner — shown when following host */}
-      {isViewer && liveSession?.active && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, background: C.blueTint, border: `1px solid ${C.blueBorder}`, borderRadius: C.radius.control, padding: "8px 16px", marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.blue, display: "inline-block", animation: "pulse 1.2s infinite" }} />
-            <div>
-              <div style={{ fontWeight: 600, fontSize: C.fs.sm, color: C.blue }}>Following {liveSession.hostName || "Host"} · Live</div>
-              <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>Your view updates automatically. Navigation is controlled by the host.</div>
-            </div>
-          </div>
-          <button onClick={() => {
-              setIsViewer(false);
-              // In a meeting day this really hands over: the earlier host becomes a viewer.
-              if (dayType && myMemberId) updateLiveSession(companyCode, huddleId, { hostMemberId: myMemberId, hostName: toArray(company.members).find(m => m.id === myMemberId)?.name || me?.name || "Host" }).catch(e => reportWriteError(e, "Take control"));
-            }}
-            style={{ fontSize: C.fs.xs, padding: "4px 12px", borderRadius: C.radius.control, border: "1px solid transparent", background: C.btnBg, color: C.textMuted, cursor: "pointer", fontFamily: C.fontUI, fontWeight: 600, flexShrink: 0 }}>
-            Take Control
-          </button>
-        </div>
-      )}
-    </>
-  );
-
-  if (mobile) return (
-    <Layout title={`${dayType ? DAY_NAME[dayType] : huddleName} — Live`} subtitle={isViewer ? `Following ${liveSession?.hostName || "Host"}` : `Total: ${fmt(elapsed)}`}>
-      {confetti && <Confetti message={confetti} onDone={() => setConfetti(null)} />}
-      {viewerBanner}
-      <div style={{ display: "grid", gridTemplateColumns: "min(280px,100%) 1fr", gap: 20 }} className="mob-stack">
-        {/* Agenda sidebar */}
-        <div>
-          <div className="card" style={{ marginBottom: 12 }}>
-            <div style={{ textAlign: "center" }}>
-              <div className="timer-display" style={{ color: over ? C.behind : C.text }}>{fmt(segElapsed)}</div>
-              <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>/ <span className="num">{seg.minutes}:00</span> allocated</div>
-              {over && <div style={{ color: C.behind, fontSize: C.fs.xs, fontWeight: 600, marginTop: 4 }}>⚠ Overtime</div>}
-            </div>
-          </div>
-          {agenda.map((a, i) => {
-            const t = segTimes[i] || 0;
-            const limit = a.minutes * 60;
-            const isOver = t > limit;
-            const isDone = i < activeIdx;
-            const isActive = i === activeIdx;
-            return (
-              <React.Fragment key={a.id}>
-              {a.section && a.section !== agenda[i - 1]?.section && <div className="hd-sec">{a.section}</div>}
-              <div className={`huddle-item ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
-                onClick={() => { if (isViewer) return; setActiveIdx(i); persistSessionSnapshot(i); }}
-                style={{ borderLeft: isOver ? `3px solid ${C.behindFill}` : undefined }}>
-                <div style={{ width: 22, height: 22, background: isDone ? C.green : isActive ? C.text : C.surface2, color: isDone ? C.onAccent : isActive ? C.surface2 : C.textMuted, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  {isDone ? <Icon.check /> : <span style={{ fontSize: C.fs.xs, fontWeight: 600 }}>{i + 1}</span>}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: C.fs.sm, fontWeight: 600 }}>{a.label}</div>
-                  <div className="num" style={{ fontSize: C.fs.xs, color: isOver ? C.behind : C.textMuted, fontWeight: isOver ? 600 : 400 }}>
-                    {t > 0 ? fmt(t) : a.minutes + ":00"}{isOver ? " !" : ""} / {a.minutes}:00
-                  </div>
-                </div>
-              </div>
-              </React.Fragment>
-            );
-          })}
-          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-            <button className="btn-secondary" style={{ flex: 1 }} onClick={prev} disabled={activeIdx === 0}><Icon.arrowLeft /> Back</button>
-            <button className="btn-primary" style={{ flex: 1 }} onClick={next} disabled={activeIdx === agenda.length - 1}>Next <Icon.arrowRight /></button>
-          </div>
-        </div>
-
-        {/* Content area */}
-        <div style={{ position: "relative" }}>
-          {/* Floating quick-add bar */}
-          {started && !done && !isViewer && (() => {
-            return (
-              <div style={{ position: "sticky", top: 12, zIndex: 100, marginBottom: 12, pointerEvents: quickAdd ? "auto" : "none" }}>
-                {/* Popover form */}
-                {quickAddCard}
-                {/* Floating button bar */}
-                <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", pointerEvents: "auto" }}>
-                  {[
-                    { key: "headline", label: "Headline", color: C.text },
-                    { key: "todo", label: "To-Do", color: C.text },
-                    { key: "issue", label: "Issue", color: C.text },
-                  ].map(btn => (
-                    <button key={btn.key} onClick={() => setQuickAdd(q => q === btn.key ? null : btn.key)}
-                      style={{ padding: "8px 16px", borderRadius: C.radius.control, border: `1px solid ${quickAdd === btn.key ? btn.color : C.border}`,
-                        background: quickAdd === btn.key ? `${btn.color}22` : C.surface2,
-                        color: quickAdd === btn.key ? btn.color : C.textMuted,
-                        fontFamily: C.fontUI, fontWeight: 600, fontSize: C.fs.xs, cursor: "pointer",
-                        transition: "all 0.15s", boxShadow: "none" }}>
-                      {btn.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-          })()}
-
-          <div className="fade-in" key={activeIdx}>
-          <div className="card" style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: C.fs.title, marginBottom: 4 }}>{seg.label}</h2>
-            <div style={{ fontSize: C.fs.sm, color: C.textMuted }}>{seg.minutes} minutes allocated</div>
-          </div>
-
-          {stepContent}
-        </div>
-        </div>{/* end position:relative content wrapper */}
-      </div>
-    </Layout>
-  );
-
+  const following = isViewer && liveSession?.active;
+  const takeControl = () => {
+    setIsViewer(false);
+    // In a meeting day this really hands over: the earlier host becomes a viewer.
+    if (dayType && myMemberId) updateLiveSession(companyCode, huddleId, { hostMemberId: myMemberId, hostName: toArray(company.members).find(m => m.id === myMemberId)?.name || me?.name || "Host" }).catch(e => reportWriteError(e, "Take control"));
+  };
+  const lastStep = activeIdx === agenda.length - 1;
+  const meetingName = dayType ? DAY_NAME[dayType] : huddleName;
+  const totalMin = agenda.reduce((sum, a) => sum + a.minutes, 0);
+  const stepHint = seg.id === "headlines" ? <>Showing headlines for <b>{huddleName}</b>. Mark reviewed to remove from active list.</>
+    : !dayType && seg.id === "tasks" ? <>Showing tasks for <b>{huddleName}</b>. Update each task's status for this week.</>
+    : !dayType && seg.id === "todos" ? <>Showing to-dos for <b>{huddleName}</b>. Mark complete to remove from active list.</>
+    : `${seg.minutes} minutes allocated`;
+  const agendaSteps = agenda.map((a, i) => {
+    const t = segTimes[i] || 0;
+    const isOver = t > a.minutes * 60;
+    const isDone = i < activeIdx;
+    const isActive = i === activeIdx;
+    return (
+      <React.Fragment key={a.id}>
+      {a.section && a.section !== agenda[i - 1]?.section && <div className="hd-sec">{a.section}</div>}
+      <button className={`hd-step ${isActive ? "active" : ""} ${isDone ? "done" : ""}`} aria-current={isActive ? "step" : undefined} style={isViewer ? { cursor: "default" } : undefined}
+        onClick={() => { if (isViewer) return; setActiveIdx(i); persistSessionSnapshot(i); }}>
+        <span className="hd-step-n">{isDone ? <Icon.check /> : i + 1}</span>
+        <span className="hd-step-l">{a.label}</span>
+        <span className={`hd-step-t ${isOver ? "over" : ""}`}>{t > 0 && <>{fmt(t)} / </>}{a.minutes}{t > 0 ? ":00" : " min"}{isOver && <span className="day-sr-only"> Overtime</span>}</span>
+      </button>
+      </React.Fragment>
+    );
+  });
+  const liveLabel = <span className="hd-live">{Icon.liveDot()} {isViewer ? `Following ${liveSession?.hostName || "Host"}` : "Live"}</span>;
+  const timer = <span className="hd-time mb-step-timer num" style={{ color: timerColor }} aria-label="Time on this step / allocated">{fmt(segElapsed)}<small> / {seg.minutes}:00</small></span>;
   const meetingBar = (
-    <div className="hd-bar">
-      <div className="hd-bar-name">
-        <Tip text={huddleName} truncOnly={!dayType}><span className="hd-ellip" style={{ fontWeight: 600, fontSize: C.fs.md }}>{dayType ? DAY_NAME[dayType] : huddleName}</span></Tip>
-        <span className="hd-live">{Icon.liveDot()} {isViewer ? `Following ${liveSession?.hostName || "Host"}` : "Live"}</span>
-      </div>
-      <div className="hd-bar-step">
-        <Tip text={seg.label} truncOnly><span className="hd-ellip" style={{ fontWeight: 600 }}>{seg.label}</span></Tip>
-        <span className="hd-muted">Step <span className="num">{activeIdx + 1}</span> of <span className="num">{agenda.length}</span></span>
-      </div>
-      <div className="hd-bar-timer mb-step-timer" style={{ color: timerColor }} aria-label="Time on this step / allocated">{fmt(segElapsed)} / {seg.minutes}:00</div>
-      <div className="hd-bar-total">Total<span className="num">{fmt(elapsed)}</span></div>
-      <div className="hd-bar-actions">
-        {!isViewer && quickAddButtons.map(btn => (
+    <div className={`hd-dock ${menuShown && slimMenu ? "slim" : ""} ${typing ? "typing" : ""}`}>
+      <div className="hd-bar glass" role="group" aria-label="Meeting controls">
+        <div className="hd-bar-info">
+          {timer}
+          <span className="hd-bar-sub">{liveLabel}<span>Step <span className="num">{activeIdx + 1}</span> of <span className="num">{agenda.length}</span></span><span>Total <span className="num">{fmt(elapsed)}</span></span></span>
+        </div>
+        {!isViewer && <div className="hd-qas">{quickAddButtons.map(btn => (
           <Tip key={btn.key} text={`Quick add ${btn.label}`}>
             <button onClick={() => setQuickAdd(q => q === btn.key ? null : btn.key)} aria-label={`Quick add ${btn.label}`} aria-pressed={quickAdd === btn.key}
               className={`btn-ghost hd-qa ${quickAdd === btn.key ? "on" : ""}`}>
               <btn.icon /><span className="hd-qa-l">{btn.label}</span>
             </button>
           </Tip>
-        ))}
-        {!isViewer && <span className="hd-sep" aria-hidden="true" />}
-        <button className="btn-secondary" onClick={prev} disabled={activeIdx === 0}><Icon.arrowLeft /> Back</button>
-        <button className="btn-primary" onClick={next} disabled={activeIdx === agenda.length - 1}>Next <Icon.arrowRight /></button>
+        ))}</div>}
+        {following && <button className="btn-secondary" onClick={takeControl}>Take Control</button>}
+        {!isViewer && <>
+          <button className="btn-secondary hd-back" onClick={prev} disabled={activeIdx === 0}><Icon.arrowLeft /> <span>Back</span></button>
+          <button className={lastStep ? "btn-secondary" : "btn-primary"} onClick={next} disabled={lastStep}>Next <Icon.arrowRight /></button>
+        </>}
       </div>
-      {quickAddCard && <div className="hd-qa-pop">{quickAddCard}</div>}
+      {quickAddCard}
+    </div>
+  );
+  const here = presentMembers.length > 0 && (
+    <div className="hd-here" title={presentMembers.map(m => m.name).join(", ")}>
+      {presentMembers.slice(0, 6).map(m => <Avatar key={m.id} name={m.name} />)}<span className="num">{presentMembers.length} here</span>
     </div>
   );
 
-  return (
-    <Layout title={`${dayType ? DAY_NAME[dayType] : huddleName} — Live`} header={meetingBar} fill>
+  return (<>
+    {!mobile && !menuShown && (
+      <aside className="vast-rail glass hd-rail" aria-label="Agenda">
+        <button className="hd-menu" data-mtg-menu="" onClick={openMenu}><Icon.back />Menu</button>
+        <div className="hd-rail-h"><h3>{meetingName}</h3><span className="num">{dayType ? dayLength(totalMin) : `${totalMin} min`}</span></div>
+        <nav className="rail-nav" aria-label="Agenda">{agendaSteps}</nav>
+      </aside>
+    )}
+    <Layout wide={!menuShown} className="mtg" header={<>
+      <div className="page-titles">
+        <h1>{seg.label}</h1>
+        <div className="page-sub">{mobile ? <>{meetingName}, step <span className="num">{activeIdx + 1}</span> of <span className="num">{agenda.length}</span></> : stepHint}</div>
+      </div>
+      {mobile ? timer : here}
+    </>}>
       {confetti && <Confetti message={confetti} onDone={() => setConfetti(null)} />}
-      {viewerBanner}
-      <div className="hd-grid">
-        <nav className="panel hd-agenda" aria-label="Agenda">
-          <div className="hd-agenda-h"><span>Agenda</span><span className="num">{agenda.reduce((sum, a) => sum + a.minutes, 0)} min</span></div>
-          {agenda.map((a, i) => {
-            const t = segTimes[i] || 0;
-            const limit = a.minutes * 60;
-            const isOver = t > limit;
-            const isDone = i < activeIdx;
-            const isActive = i === activeIdx;
-            return (
-              <React.Fragment key={a.id}>
-              {a.section && a.section !== agenda[i - 1]?.section && <div className="hd-sec">{a.section}</div>}
-              <button className={`hd-step ${isActive ? "active" : ""} ${isDone ? "done" : ""}`} aria-current={isActive ? "step" : undefined}
-                onClick={() => { if (isViewer) return; setActiveIdx(i); persistSessionSnapshot(i); }}>
-                <span className="hd-step-n">{isDone ? <Icon.check /> : i + 1}</span>
-                <Tip text={a.label} truncOnly style={{ flex: 1 }}><span className="hd-ellip">{a.label}</span></Tip>
-                <span className="hd-step-t" style={isOver ? { color: C.behind, fontWeight: 600 } : undefined}>{dayType ? `${a.minutes}m` : <>{Math.floor(t / 60)}:{String(t % 60).padStart(2, "0")}/{a.minutes}:00</>}</span>
-              </button>
-              </React.Fragment>
-            );
-          })}
-        </nav>
-        <div className="hd-content fade-in" key={activeIdx}>
-          {stepContent}
-        </div>
+      {mobile && (<>
+        <p className="hd-phint">{stepHint}</p>
+        <button className="btn-secondary hd-atoggle" aria-expanded={agendaOpen} onClick={() => setAgendaOpen(o => !o)}>{agendaOpen ? "Hide agenda" : "Agenda"}</button>
+        {agendaOpen && <nav className="panel hd-alist" aria-label="Agenda">{agendaSteps}</nav>}
+      </>)}
+      {following && <div className="day-banner" role="status" style={{ marginBottom: 18 }}><span className="grow"><b>Following {liveSession.hostName || "Host"} · Live</b> Your view updates automatically. Navigation is controlled by the host.</span></div>}
+      <div className="hd-content fade-in" key={activeIdx}>
+        {stepContent}
       </div>
     </Layout>
-  );
+    {meetingBar}
+  </>);
 }
 
 // ─── QUARTERLY TASKS ──────────────────────────────────────────────────
@@ -8531,6 +8429,9 @@ function GlobalStyles({ theme }) {
 function VASTApp() {
   const [company, setCompanyState] = useState(null);
   const [view, setView] = useState("dashboard");
+  const [meetingOn, setMeetingOn] = useState(false);   // a meeting is on screen
+  const [menuShown, setMenuShown] = useState(false);   // ...and the menu was opened over its agenda
+  const onMeeting = React.useCallback((on) => { setMeetingOn(on); setMenuShown(false); }, []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("vast-theme") || "light");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("vast-sidebar-collapsed") === "1");
@@ -8870,6 +8771,9 @@ function VASTApp() {
   );
 
   const viewProps = { company, onSave: handleSave, onAdd: handleAdd, session, me };
+  // While a meeting is on screen its agenda has the menu's place. The "Menu" and
+  // "Agenda" buttons swap the two; they never touch the meeting itself.
+  const swapMenu = (show) => { setMenuShown(show); setTimeout(() => { const b = document.querySelector(show ? ".rail-back" : "[data-mtg-menu]"); if (b) b.focus({ preventScroll: true }); }, 0); };
 
   return (
     <SidebarCollapsedContext.Provider value={sidebarCollapsed}>
@@ -8880,7 +8784,7 @@ function VASTApp() {
           Connection problem — showing the last data we loaded. Recent changes may not be saved. Please reload or sign in again.
         </div>
       )}
-      <Sidebar view={view} setView={v => { setView(v); setMobileOpen(false); }} company={company} theme={theme} toggleTheme={toggleTheme} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} companyCode={currentCompanyCode} me={me} />
+      <Sidebar view={view} setView={v => { setView(v); setMobileOpen(false); }} company={company} theme={theme} toggleTheme={toggleTheme} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} companyCode={currentCompanyCode} me={me} meeting={meetingOn} menuShown={menuShown} onAgenda={() => swapMenu(false)} />
       {view === "dashboard" && <Dashboard {...viewProps} setView={setView} companyCode={currentCompanyCode} />}
       {view.startsWith("navigator:") && (() => {
         const nid = view.slice(10);
@@ -8890,7 +8794,7 @@ function VASTApp() {
       {view.startsWith("huddle:") && (() => {
         const hid = view.slice(7);
         const hObj = (company.huddles || []).find(h => h.id === hid) || { id: hid, name: "Weekly Huddle" };
-        return <WeeklyHuddle {...viewProps} huddleId={hid} huddleName={hObj.name} companyCode={currentCompanyCode} />;
+        return <WeeklyHuddle {...viewProps} huddleId={hid} huddleName={hObj.name} companyCode={currentCompanyCode} onMeeting={onMeeting} menuShown={menuShown} openMenu={() => swapMenu(true)} />;
       })()}
       {view === "tasks" && <Tasks {...viewProps} />}
       {view === "scorecard" && <Scorecard {...viewProps} />}
