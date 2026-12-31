@@ -570,6 +570,7 @@ const makeSTYLE = (C) => `
   .dash-bar div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}
   .dash-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
   .dash-grid.one{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
+  .dash-side{grid-template-rows:auto 1fr}   /* the last card takes any spare height */
   .dash-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 0;border-bottom:.5px solid ${C.border}}
   .dash-row:last-child{border-bottom:none}
   .dash-row > :first-child{min-width:0;overflow-wrap:anywhere}
@@ -1828,6 +1829,32 @@ function Layout({ children, title, subtitle, action, header, stick, wide, classN
   );
 }
 
+// The signed-in person's own scorecard metrics. Used by the Dashboard (to pick
+// its layout) and by MyMeasurables (to show them).
+function myMetrics(company, me) {
+  const members = toArray(company.members);
+  const measurables = company.scorecard?.measurables || [];
+
+  // Who the logged-in user is: `me` comes from vast-session (Cortex staff id);
+  // the email match is only a defensive last resort.
+  const myMemberId = me?.id || null;
+  const myEmail = me?.email || null;
+  let myMember = members.find(m => m.id === myMemberId);
+  if (!myMember && myEmail) myMember = members.find(m => m.email?.toLowerCase() === myEmail.toLowerCase());
+  const myName = myMember?.name || me?.name;
+
+  // Filter measurables owned by this user
+  // If we can't identify the user, show nothing rather than everything
+  const mine = myName ? measurables.filter(m => m.owner === myName) : [];
+
+  // Debug info — visible in console to help diagnose
+  if (!mine.length) {
+    console.log("[VAST] MyMeasurables: myMemberId=", myMemberId, "myEmail=", myEmail, "myName=", myName, "totalMeasurables=", measurables.length, "owners=", [...new Set(measurables.map(m => m.owner))]);
+  }
+
+  return { myMember, myName, mine };
+}
+
 // ─── DASHBOARD ────────────────────────────────────────────────────────
 function Dashboard({ company, onSave, setView, me, companyCode }) {
   const q = company.currentQuarter || "This Quarter";
@@ -1868,6 +1895,50 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
   const choices = dayChoices(company);   // offers the quarterly / annual meeting near the end of a quarter
   const word = (s) => s === "done" ? ["tag-done", "Done"] : s === "on" ? ["tag-on", "On Track"] : s === "notdone" ? ["tag-notdone", "Not Done"] : ["tag-off", "Off Track"];
 
+  const hasMetrics = myMetrics(company, me).mine.length > 0;
+
+  // Each card is written once and placed in whichever layout applies below.
+  const tasksCard = (
+    <div className="card">
+      <div className="section-header"><h3>Quarterly tasks</h3><button className="see-all" onClick={() => setView("tasks")}>View all <Icon.chevron /></button></div>
+      {tasks.slice(0, 6).map(t => <div key={t.id} className="dash-row"><span>{t.title || "Untitled task"}</span><span className={word(t.status)[0]}>{word(t.status)[1]}</span></div>)}
+      {!tasks.length && <div className="empty-state">No tasks yet. Add them in Quarterly Tasks.</div>}
+    </div>
+  );
+  const huddlesCard = (
+    <div className="card">
+      <div className="section-header"><h3>Huddles</h3></div>
+      {huddles.map((h, hIdx) => {
+        const lastHM = (h.meetings || []).slice(-1)[0];
+        const session = liveSessions[h.id];
+        const isLive = session?.active === true;
+        return (
+          <div key={h.id} className="dash-row" style={{ minHeight: 60 }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{h.name}{isLive && <span className="status" style={{ color: C.green }}><Icon.liveDot />In progress</span>}</div>
+              {isLive
+                ? <span className="sub">Started by {session.hostName || "Host"} · Step {(session.activeIdx || 0) + 1} of {session.dayType ? dayAgenda(session.dayType).length : AGENDA.length}</span>
+                : lastHM
+                  ? <span className="sub">Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.text : C.behind, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></span>
+                  : <span className="sub">No meetings yet</span>}
+            </div>
+            <div className="lact">
+              {isLive && <button className="btn-secondary lbtn" onClick={() => setView("huddle:" + h.id)}><Icon.signal /> Join</button>}
+              <button className={`${hIdx === 0 && !choices.suggest ? "btn-primary" : "btn-secondary"} lbtn`} onClick={() => setView("huddle:" + h.id)}>{isLive ? "Host View" : "Start"}</button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+  const headlinesCard = (
+    <div className="card">
+      <div className="section-header"><h3>Recent headlines</h3><button className="see-all" onClick={() => setView("headlines")}>View all <Icon.chevron /></button></div>
+      {(company.headlines || []).slice(-3).reverse().map(h => <div key={h.id} className="dash-row"><span>{h.text}</span><span className="lmeta">{h.type}</span></div>)}
+      {!(company.headlines || []).length && <div className="hint">No headlines yet.</div>}
+    </div>
+  );
+
   return (
     <Layout title={`Welcome to ${company.name}`} subtitle={dateStr()}>
       <div className="stack">
@@ -1896,47 +1967,26 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
         ].map(s => <div key={s.label}><b style={s.low ? { color: C.behind } : undefined}>{s.value}</b><span>{s.label}, {s.sub}</span></div>)}
       </div>
 
-      <div className="dash-grid">
-        <MyMeasurables company={company} onSave={onSave} me={me} />
-        <div className="card">
-          <div className="section-header"><h3>Quarterly tasks</h3><button className="see-all" onClick={() => setView("tasks")}>View all <Icon.chevron /></button></div>
-          {tasks.slice(0, 6).map(t => <div key={t.id} className="dash-row"><span>{t.title || "Untitled task"}</span><span className={word(t.status)[0]}>{word(t.status)[1]}</span></div>)}
-          {!tasks.length && <div className="empty-state">No tasks yet. Add them in Quarterly Tasks.</div>}
+      {hasMetrics ? (
+        <>
+          <div className="dash-grid">
+            <MyMeasurables company={company} onSave={onSave} me={me} />
+            {tasksCard}
+          </div>
+          <div className="dash-grid one">
+            {huddlesCard}
+            {headlinesCard}
+          </div>
+        </>
+      ) : (
+        <div className="dash-grid">
+          {tasksCard}
+          <div className="stack dash-side">
+            {huddlesCard}
+            {headlinesCard}
+          </div>
         </div>
-      </div>
-
-      <div className="dash-grid one">
-        <div className="card">
-          <div className="section-header"><h3>Huddles</h3></div>
-          {huddles.map((h, hIdx) => {
-            const lastHM = (h.meetings || []).slice(-1)[0];
-            const session = liveSessions[h.id];
-            const isLive = session?.active === true;
-            return (
-              <div key={h.id} className="dash-row" style={{ minHeight: 60 }}>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{h.name}{isLive && <span className="status" style={{ color: C.green }}><Icon.liveDot />In progress</span>}</div>
-                  {isLive
-                    ? <span className="sub">Started by {session.hostName || "Host"} · Step {(session.activeIdx || 0) + 1} of {session.dayType ? dayAgenda(session.dayType).length : AGENDA.length}</span>
-                    : lastHM
-                      ? <span className="sub">Last: <span className="num">{dateStr(new Date(lastHM.date))}</span> · <span style={{ color: lastHM.rating >= 8 ? C.green : lastHM.rating >= 6 ? C.text : C.behind, fontWeight: 600 }}>{lastHM.rating ? `${lastHM.rating}/10` : "not rated"}</span></span>
-                      : <span className="sub">No meetings yet</span>}
-                </div>
-                <div className="lact">
-                  {isLive && <button className="btn-secondary lbtn" onClick={() => setView("huddle:" + h.id)}><Icon.signal /> Join</button>}
-                  <button className={`${hIdx === 0 && !choices.suggest ? "btn-primary" : "btn-secondary"} lbtn`} onClick={() => setView("huddle:" + h.id)}>{isLive ? "Host View" : "Start"}</button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="card">
-          <div className="section-header"><h3>Recent headlines</h3><button className="see-all" onClick={() => setView("headlines")}>View all <Icon.chevron /></button></div>
-          {(company.headlines || []).slice(-3).reverse().map(h => <div key={h.id} className="dash-row"><span>{h.text}</span><span className="lmeta">{h.type}</span></div>)}
-          {!(company.headlines || []).length && <div className="hint">No headlines yet.</div>}
-        </div>
-      </div>
+      )}
       </div>
     </Layout>
   );
@@ -2213,28 +2263,10 @@ function MyMeasurables({ company, onSave, me }) {
   const mobile = useMobile();
   const [moreWeeks, setMoreWeeks] = useState(false);
   const curWk = weekKey();
-  const members = toArray(company.members);
-  const measurables = company.scorecard?.measurables || [];
   const entries = company.scorecard?.entries || {};
   const huddles = company.huddles || [{ id: "huddle-1", name: "Weekly Huddle" }];
 
-  // Who the logged-in user is: `me` comes from vast-session (Cortex staff id);
-  // the email match is only a defensive last resort.
-  const myMemberId = me?.id || null;
-  const myEmail = me?.email || null;
-  let myMember = members.find(m => m.id === myMemberId);
-  if (!myMember && myEmail) myMember = members.find(m => m.email?.toLowerCase() === myEmail.toLowerCase());
-  const myName = myMember?.name || me?.name;
-
-  // Filter measurables owned by this user
-  // If we can't identify the user, show nothing rather than everything
-  const mine = myName ? measurables.filter(m => m.owner === myName) : [];
-
-  // Debug info — visible in console to help diagnose
-  if (!mine.length) {
-    console.log("[VAST] MyMeasurables: myMemberId=", myMemberId, "myEmail=", myEmail, "myName=", myName, "totalMeasurables=", measurables.length, "owners=", [...new Set(measurables.map(m => m.owner))]);
-  }
-
+  const { mine } = myMetrics(company, me);
   if (!mine.length) return null;
 
   // Group by huddle
