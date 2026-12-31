@@ -497,15 +497,66 @@ const makeSTYLE = (C) => `
   .vtip{position:fixed;z-index:10000;transform:translate(-50%,-100%);background:${C.text};color:${C.surface};font-size:13px;font-weight:500;line-height:1.35;padding:6px 10px;border-radius:10px;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:${C.shadowLg}}
   .vtip.below{transform:translate(-50%,0)}
   /* ── Side menu and page frame ── */
-  .sidebar-link{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:${C.radius.control}px;color:${C.rail.text};font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
-  .sidebar-link:hover{background:${C.rail.hover};color:${C.rail.activeText}}
-  .sidebar-link svg{color:${C.rail.icon};flex-shrink:0}
-  .sidebar-link:hover svg,.sidebar-link.active svg{color:${C.rail.activeText}}
-  .sidebar-link.active{background:${C.rail.activeBg};color:${C.rail.activeText};border-left:3px solid ${C.rail.marker};padding-left:13px}
-  .vast-rail :focus-visible,.vast-rail .sidebar-link:focus-visible{outline:2px solid ${C.rail.focus};outline-offset:-2px}
-  .vast-rail .badge{background:transparent;border:1px solid ${C.rail.border};color:${C.rail.count}}
-  .vast-rail ::-webkit-scrollbar,.vast-rail ::-webkit-scrollbar-track{background:${C.rail.bg}}
-  .vast-rail ::-webkit-scrollbar-thumb{background:${C.rail.thumb};border-color:${C.rail.bg}}
+  .vast-rail{position:fixed;left:${C.menu.edge}px;top:${C.menu.edge}px;bottom:${C.menu.edge}px;width:${C.menu.width}px;z-index:50;display:flex;flex-direction:column;border-radius:${C.radius.menu}px;padding:20px 12px 12px;color:${C.rail.text};transition:width .2s ease,transform .25s ease}
+  .vast-rail.slim{width:${C.menu.slim}px;padding:16px 8px 10px;align-items:stretch}
+  .rail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0 8px 12px 10px;flex-shrink:0}
+  .vast-rail.slim .rail-head{flex-direction:column;align-items:center;gap:10px;padding:0 0 10px}
+  .rail-co{margin-top:6px;font-size:13px;color:${C.rail.label};overflow-wrap:anywhere;line-height:1.3}
+  .rail-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -6px;padding:0 6px 6px}
+  .rail-foot{flex-shrink:0;border-top:.5px solid ${C.rail.border};padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:2px}
+  .rail-me{display:flex;align-items:center;gap:10px;padding:2px 10px 8px;min-width:0}
+  .rail-me b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rail-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .rail-pair .sidebar-link{padding:0 8px;gap:8px;font-size:14px}
+  .rail-label{padding:12px 10px 4px;font-size:12px;font-weight:600;color:${C.rail.label}}
+  .rail-gap{height:8px}
+  .sidebar-link{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:36px;padding:4px 10px;border-radius:12px;background:transparent;color:${C.rail.text};font-size:15px;font-weight:400;line-height:1.25;text-align:left;white-space:normal;position:relative}
+  .sidebar-link > span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+  .sidebar-link svg{width:19px;height:19px;color:${C.rail.icon};flex-shrink:0}
+  .sidebar-link:hover{background:${C.rail.hover}}
+  .sidebar-link.active{background:${C.rail.activeBg};color:${C.rail.activeText};font-weight:600}
+  .sidebar-link.active svg{color:${C.rail.activeText}}
+  .sidebar-link .cnt{flex:0 0 auto;font-size:13px;font-weight:400;color:${C.rail.label};font-variant-numeric:tabular-nums}
+  .sidebar-link.active .cnt{color:${C.rail.activeText}}
+  .vast-rail.slim .sidebar-link{justify-content:center;padding:4px 0}
+  .vast-rail.slim .mini{position:absolute;top:1px;right:3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:${C.btnBg};color:${C.text};font-size:12px;line-height:16px;font-weight:600;text-align:center;flex:none}
+  .vast-rail.slim .live-dot{position:absolute;top:5px;right:7px}
+  .rail-back{color:${C.rail.activeText};font-weight:600;margin-bottom:6px}
+  .rail-back svg{color:${C.rail.activeText}}
+  #vast-sync-status{font-size:12px;line-height:1.3;text-align:center;min-height:16px;transition:color .3s}
+  /* The page beside the menu. Its left margin follows the menu's width. */
+  .page{margin-left:${C.menu.edge + C.menu.width}px;min-height:100vh;padding:28px ${C.menu.gap}px 40px;transition:margin-left .2s ease}
+  .page.slim{margin-left:${C.menu.edge + C.menu.slim}px}
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;min-height:58px;margin-bottom:22px}
+  .page-header.stick{position:sticky;top:0;z-index:40;background:${C.bg};margin:-28px -${C.menu.gap}px 8px;padding:20px ${C.menu.gap}px 14px}
+  .page-titles{min-width:0;flex:1 1 300px}
+  .page-titles h1{font-size:${C.fs.title}px;font-weight:${C.fw.bold};letter-spacing:-.022em;line-height:1.15;overflow-wrap:anywhere}
+  .page-sub{font-size:${C.fs.base}px;color:${C.textMuted};margin-top:4px;overflow-wrap:anywhere}
+  .page-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+  .page-actions select{width:auto;max-width:240px;border-radius:${C.radius.button}px;font-weight:600;padding-left:18px}
+  .page-actions select.glass{background-color:${C.glassSolid}}
+  .tabbar{display:none}
+  @media(max-width:768px){
+    .vast-rail{width:min(320px,calc(100vw - 24px));z-index:62;padding-bottom:calc(12px + env(safe-area-inset-bottom));top:calc(12px + env(safe-area-inset-top))}
+    .vast-rail:not(.open){transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+    .vast-rail.glass{background:${C.glassSolid}}
+    .sidebar-link{min-height:44px}
+    .rail-shade{position:fixed;inset:0;background:${C.dim};z-index:61}
+    .page,.page.slim{margin-left:0;padding:calc(20px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom))}
+    .page-header{margin-bottom:16px;min-height:0;gap:12px}
+    .page-header.stick{margin:calc(-20px - env(safe-area-inset-top)) -16px 8px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+    .page-titles{display:flex;flex-direction:column-reverse;flex:1 1 180px}
+    .page-titles h1{font-size:${C.fs.titlePhone}px}
+    .page-sub{font-size:14px;margin:0 0 1px}
+    .page-actions{justify-content:flex-start}
+    .page-actions select{max-width:100%}
+    .tabbar{display:flex;position:fixed;left:16px;right:16px;bottom:calc(22px + env(safe-area-inset-bottom) / 2);z-index:55;border-radius:32px;padding:6px;gap:2px;transition:transform .2s ease,opacity .2s ease}
+    .tabbar.away{transform:translateY(160%);opacity:0;visibility:hidden}
+    .tabbar button{flex:1 1 0;min-width:0;min-height:52px;flex-direction:column;justify-content:center;gap:3px;padding:4px 0;border-radius:26px;background:transparent;font-size:11px;font-weight:600;color:${C.text};position:relative}
+    .tabbar button svg{width:21px;height:21px}
+    .tabbar button.active{background:${C.selBg};color:${C.link}}
+    .tabbar .live-dot{position:absolute;top:7px;left:calc(50% + 10px)}
+  }
   /* ── Everyday screens ── */
   .progress-bar{height:6px;background:${C.surface3};border-radius:3px;overflow:hidden}
   .progress-fill{height:100%;background:${C.green};border-radius:3px;transition:width 0.5s}
@@ -1331,6 +1382,9 @@ const Icon = {
   plus: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
   trash: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
   edit: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  home: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>,
+  more: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>,
+  back: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>,
   chevron: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
   check: () => <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
   logout: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
@@ -1416,203 +1470,158 @@ function CheckBox({ checked, onToggle, label }) {
 }
 
 // ─── SIDEBAR ──────────────────────────────────────────────────────────
-function Sidebar({ view, setView, company, theme, toggleTheme, mobileOpen, setMobileOpen, collapsed, setCollapsed, companyCode }) {
+const SideLabel = ({ children }) => <div className="rail-label">{children}</div>;
+function SideLink({ id, view, setView, slim, icon: Ico, label, badge, live }) {
+  const on = view === id;
+  return (
+    <button className={`sidebar-link ${on ? "active" : ""}`} aria-current={on ? "page" : undefined} onClick={() => setView(id)}
+      title={slim ? label : undefined} aria-label={slim ? label : undefined}>
+      <Ico />
+      {!slim && <span>{label}</span>}
+      {live && <Icon.liveDot />}
+      {badge > 0 && <span className={slim ? "mini" : "cnt"}>{badge}</span>}
+    </button>
+  );
+}
+// True while the phone's on-screen keyboard is open, so the bottom bar can step aside.
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    let width = window.innerWidth, tallest = window.innerHeight;
+    const check = () => {
+      if (window.innerWidth !== width) { width = window.innerWidth; tallest = 0; }
+      const h = vv ? vv.height * vv.scale : window.innerHeight;
+      tallest = Math.max(tallest, h, window.innerHeight);
+      const el = document.activeElement;
+      setOpen(tallest - h > 140 && !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
+    const target = vv || window;
+    target.addEventListener("resize", check); window.addEventListener("focusin", check); window.addEventListener("focusout", check);
+    return () => { target.removeEventListener("resize", check); window.removeEventListener("focusin", check); window.removeEventListener("focusout", check); };
+  }, []);
+  return open;
+}
+// Phones: the floating bar at the bottom. More opens the full menu.
+function TabBar({ view, setView, huddleId, live, menuOpen, openMenu }) {
+  const away = useKeyboardOpen();
+  const tab = menuOpen ? "more" : view === "dashboard" ? "home" : view.startsWith("huddle:") ? "huddle" : view === "tasks" || view === "scorecard" ? view : "more";
+  const item = (k, label, Ico, go) => (
+    <button className={tab === k ? "active" : ""} aria-current={tab === k ? "page" : undefined} onClick={go}><Ico />{label}{k === "huddle" && live && <Icon.liveDot />}</button>
+  );
+  return (
+    <nav className={`tabbar glass ${away ? "away" : ""}`} aria-label="Main">
+      {item("home", "Home", Icon.home, () => setView("dashboard"))}
+      {item("huddle", "Huddle", Icon.huddle, () => setView("huddle:" + huddleId))}
+      {item("tasks", "Tasks", Icon.tasks, () => setView("tasks"))}
+      {item("scorecard", "Scorecard", Icon.scorecard, () => setView("scorecard"))}
+      {item("more", "More", Icon.more, openMenu)}
+    </nav>
+  );
+}
+// `meeting`: a meeting is on screen, so the agenda has the menu's place until the
+// person asks for the menu. `onAgenda` puts the agenda back. Neither touches the meeting.
+function Sidebar({ view, setView, company, theme, toggleTheme, mobileOpen, setMobileOpen, collapsed, setCollapsed, companyCode, me, meeting, menuShown, onAgenda }) {
   const openIssues = toArray(company.issues).filter(i => i.status !== "resolved").length;
   const pendingTodos = toArray(company.todos).filter(t => !t.done).length;
   const huddles = company.huddles || [{ id: "huddle-1", name: "Weekly Huddle" }];
   const navigators = company.navigators || [{ id: "nav-1", name: "Navigator" }];
   const orgCharts = company.orgCharts || [{ id: "org-1", name: "Responsibility Chart" }];
   const isMobile = useMobile();
-  const w = collapsed && !isMobile ? 56 : 220;
+  const slim = collapsed && !isMobile;
   const [liveSessions, setLiveSessions] = React.useState({});
   React.useEffect(() => {
     if (!companyCode) return;
     const ref = window._fbDb.ref(`${VAST_DB_ROOT}/${companyCode}/liveSessions`);
-    ref.on("value", snap => setLiveSessions(snap.exists() ? snap.val() : {}),
+    const cb = ref.on("value", snap => setLiveSessions(snap.exists() ? snap.val() : {}),
       err => console.warn("[VAST] liveSessions listener cancelled:", err && err.message));
-    return () => ref.off();
+    return () => ref.off("value", cb);   // only this listener: the Dashboard has its own
   }, [companyCode]);
-
-  const SectionLabel = ({ label }) => collapsed && !isMobile ? null : (
-    <div style={{ padding: "8px 16px 4px", fontSize: C.fs.xs, fontWeight: 500, color: C.rail.label, marginTop: 6 }}>{label}</div>
-  );
-
-  const Link = ({ id, icon: Ico, label, badge, live }) => (
-    <button
-      className={`sidebar-link ${view === id ? "active" : ""}`}
-      onClick={() => setView(id)}
-      title={collapsed && !isMobile ? label : undefined}
-      style={{ justifyContent: collapsed && !isMobile ? "center" : undefined, padding: collapsed && !isMobile ? "8px 0" : undefined, position: "relative" }}
-    >
-      <Ico />
-      {!(collapsed && !isMobile) && <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{label}</span>}
-      {!(collapsed && !isMobile) && live && <Icon.liveDot />}
-      {!(collapsed && !isMobile) && badge > 0 && <span className="badge">{badge}</span>}
-      {(collapsed && !isMobile) && badge > 0 && (
-        <span style={{ position: "absolute", top: 4, right: 4, background: C.rail.activeBg, color: C.rail.count, borderRadius: "50%", fontSize: C.fs.xs, width: 16, height: 16, fontFamily: C.fontMono, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600 }}>{badge}</span>
-      )}
-      {(collapsed && !isMobile) && live && (
-        <span style={{ position: "absolute", top: 4, right: 4, width: 7, height: 7, borderRadius: "50%", background: C.green, animation: "pulse 1.2s infinite" }} />
-      )}
-    </button>
-  );
-
-  const navItems = (
-    <>
-      <Link id="dashboard" icon={Icon.dashboard} label="Dashboard" />
-      <SectionLabel label="Navigators" />
-      {navigators.map(n => <Link key={n.id} id={"navigator:" + n.id} icon={Icon.navigator} label={n.name} />)}
-      <SectionLabel label="Huddles" />
-      {huddles.map(h => {
-        const isLive = liveSessions[h.id]?.active === true;
-        return (
-          <Link key={h.id} id={"huddle:" + h.id} icon={Icon.huddle} label={h.name} live={isLive} />
-        );
-      })}
-      <SectionLabel label="Org Charts" />
-      {orgCharts.map(o => <Link key={o.id} id={"orgchart:" + o.id} icon={Icon.org} label={o.name} />)}
-      <div style={{ borderTop: `1px solid ${C.rail.border}`, marginTop: 8, paddingTop: 8 }} />
-      <Link id="tasks" icon={Icon.tasks} label="Quarterly Tasks" />
-      <Link id="scorecard" icon={Icon.scorecard} label="Scorecard" />
-      <Link id="headlines" icon={Icon.headlines} label="Headlines" />
-      <Link id="issues" icon={Icon.issues} label="Issues" badge={openIssues} />
-      <Link id="todos" icon={Icon.tasks} label="To-Dos" badge={pendingTodos} />
-      <Link id="history" icon={Icon.history} label="Meeting History" />
-      <Link id="quarterhistory" icon={Icon.archive} label="Historical Quarters" />
-      <Link id="settings" icon={Icon.settings} label="Settings" />
-      <Link id="reports" icon={Icon.reports} label="Reports" />
-    </>
-  );
-
-  const footer = (
-    <div style={{ padding: collapsed && !isMobile ? "12px 4px" : "12px 8px", borderTop: `1px solid ${C.rail.border}`, flexShrink: 0 }}>
-      {!(collapsed && !isMobile) && (
-        <button
-          onClick={() => { window.location.href = "mailto:info@job-dox.com?subject=VAST%20Coaching%20Program%20-%20Application&body=Hi%20there%2C%0A%0AI%27m%20interested%20in%20applying%20for%20the%20VAST%20Coaching%20Program.%0A%0AMy%20name%3A%0AMy%20business%3A%0AMy%20trade%20%2F%20industry%3A%0ANumber%20of%20employees%3A%0ABest%20number%20to%20reach%20me%3A%0A%0AA%20little%20about%20what%20I%27m%20hoping%20to%20accomplish%3A%0A%0ALooking%20forward%20to%20connecting!"; }}
-          style={{
-            display: "flex", alignItems: "center", gap: 8, width: "100%",
-            background: C.rail.hover, color: C.rail.text, border: `1px solid ${C.rail.border}`, cursor: "pointer",
-            borderRadius: C.radius.control, padding: "8px 12px", marginBottom: 8,
-            fontSize: C.fs.sm, fontWeight: 600, lineHeight: 1.2
-          }}
-        >
-          <Icon.rocket />
-          {!(collapsed && !isMobile) && <span>Apply for Coaching</span>}
-        </button>
-      )}
-      <button
-        className="sidebar-link"
-        onClick={toggleTheme}
-        title={collapsed && !isMobile ? (theme === "dark" ? "Light Mode" : "Dark Mode") : undefined}
-        style={{ marginBottom: 4, justifyContent: collapsed && !isMobile ? "center" : undefined, padding: collapsed && !isMobile ? "8px 0" : undefined }}
-      >
-        {theme === "dark" ? <Icon.sun /> : <Icon.moon />}
-        {!(collapsed && !isMobile) && <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>}
-      </button>
-      <button
-        className="sidebar-link"
-        onClick={() => logoutAndClear()}
-        title={collapsed && !isMobile ? "Sign Out" : undefined}
-        style={{ justifyContent: collapsed && !isMobile ? "center" : undefined, padding: collapsed && !isMobile ? "8px 0" : undefined }}
-      >
-        <Icon.logout />
-        {!(collapsed && !isMobile) && <span>Sign Out</span>}
-      </button>
-      {!(collapsed && !isMobile) && (
-        <div id="vast-sync-status" style={{ fontSize: C.fs.xs, textAlign: "center", marginTop: 6, height: 14, transition: "color 0.3s" }}></div>
-      )}
-    </div>
-  );
+  const isLive = (h) => !!liveSessions[h.id] && liveSessions[h.id].active === true;
+  const link = { view, setView, slim };
+  const liveHuddle = huddles.find(isLive), firstHuddle = liveHuddle || huddles[0];
+  const role = me && (toArray(company.members).find(m => m && m.name === me.name) || {}).role;
+  const hidden = meeting && !isMobile && !menuShown;
 
   return (
     <>
-      {/* Mobile overlay backdrop */}
-      {mobileOpen && (
-        <div onClick={() => setMobileOpen(false)}
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 49 }} />
-      )}
-
-      {/* Sidebar panel */}
-      <div className="vast-rail" style={{
-        width: w, height: "100vh", background: C.rail.bg, color: C.rail.text,
-        borderRight: `1px solid ${C.rail.border}`, display: "flex", flexDirection: "column",
-        position: "fixed", left: 0, top: 0, zIndex: 50,
-        transform: isMobile ? (mobileOpen ? "translateX(0)" : "translateX(-100%)") : "translateX(0)",
-        transition: "width 0.2s ease, transform 0.25s ease",
-        overflow: "hidden",
-      }}>
-        {/* Header */}
-        <div style={{ padding: collapsed && !isMobile ? "12px 8px" : "12px 16px", borderBottom: `1px solid ${C.rail.border}`, display: "flex", alignItems: "center", justifyContent: collapsed && !isMobile ? "center" : "space-between", flexShrink: 0, ...(collapsed && !isMobile ? { flexDirection: "column", gap: 8 } : {}) }}>
+      {isMobile && mobileOpen && <div className="rail-shade" onClick={() => setMobileOpen(false)} />}
+      <div className={`vast-rail glass ${slim ? "slim" : ""} ${mobileOpen ? "open" : ""}`} style={hidden ? { display: "none" } : undefined}>
+        {meeting && !isMobile && (
+          <button className="sidebar-link rail-back" onClick={onAgenda} title={slim ? "Agenda" : undefined} aria-label={slim ? "Agenda" : undefined}><Icon.back />{!slim && <span>Agenda</span>}</button>
+        )}
+        <div className="rail-head">
           {/* Collapsed desktop menu: the site's favicon stands in for the full VAST logo. */}
-          {collapsed && !isMobile && (
-            <img src="Vast%20Favicon.svg" alt="VAST" width="26" height="26" style={{ display: "block", width: 26, height: 26 }} />
-          )}
-          {!(collapsed && !isMobile) && (
-            <div style={{ minWidth: 0 }}>
-              <VASTLogo size="rail" />
-              <div style={{ marginTop: 6, fontSize: C.fs.xs, color: C.rail.text, fontWeight: 500, overflowWrap: "anywhere" }}>{company.name}</div>
-            </div>
-          )}
-          {isMobile ? (
-            <button onClick={() => setMobileOpen(false)}
-              style={{ background: "none", border: "none", color: C.rail.icon, fontSize: C.fs.title, cursor: "pointer", padding: "4px 8px", lineHeight: 1 }}>✕</button>
-          ) : (
-            <button
-              onClick={() => { const next = !collapsed; setCollapsed(next); localStorage.setItem("vast-sidebar-collapsed", next ? "1" : "0"); }}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              style={{ background: "none", border: "none", color: C.rail.icon, cursor: "pointer", padding: 4, lineHeight: 1, display: "flex", alignItems: "center", borderRadius: C.radius.control, flexShrink: 0 }}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          {slim ? <img src="Vast%20Favicon.svg" alt="VAST" width="26" height="26" style={{ display: "block", width: 26, height: 26 }} />
+            : <div style={{ minWidth: 0 }}><VASTLogo size="rail" /><div className="rail-co">{company.name}</div></div>}
+          {isMobile ? <button className="icon-btn" onClick={() => setMobileOpen(false)} aria-label="Close menu">✕</button> : (
+            <button className="icon-btn" onClick={() => { const next = !collapsed; setCollapsed(next); localStorage.setItem("vast-sidebar-collapsed", next ? "1" : "0"); }}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 {collapsed
                   ? <><polyline points="9 18 15 12 9 6" /><line x1="3" y1="12" x2="15" y2="12" /></>
-                  : <><polyline points="15 18 9 12 15 6" /><line x1="21" y1="12" x2="9" y2="12" /></>
-                }
+                  : <><polyline points="15 18 9 12 15 6" /><line x1="21" y1="12" x2="9" y2="12" /></>}
               </svg>
             </button>
           )}
         </div>
-
-        {/* Scrollable nav */}
-        <nav style={{ flex: 1, padding: collapsed && !isMobile ? "12px 4px" : "12px 8px", overflowY: "auto", overflowX: "hidden" }}>{navItems}</nav>
-
-        {/* Footer — always visible */}
-        {footer}
+        <nav className="rail-nav" aria-label="Main menu">
+          <SideLink {...link} id="dashboard" icon={Icon.dashboard} label="Dashboard" />
+          {slim ? <div className="rail-gap" /> : <SideLabel>Navigators</SideLabel>}
+          {navigators.map(n => <SideLink {...link} key={n.id} id={"navigator:" + n.id} icon={Icon.navigator} label={n.name} />)}
+          {slim ? <div className="rail-gap" /> : <SideLabel>Huddles</SideLabel>}
+          {huddles.map(h => <SideLink {...link} key={h.id} id={"huddle:" + h.id} icon={Icon.huddle} label={h.name} live={isLive(h)} />)}
+          {slim ? <div className="rail-gap" /> : <SideLabel>Org Charts</SideLabel>}
+          {orgCharts.map(o => <SideLink {...link} key={o.id} id={"orgchart:" + o.id} icon={Icon.org} label={o.name} />)}
+          {slim ? <div className="rail-gap" /> : <SideLabel>Run the business</SideLabel>}
+          <SideLink {...link} id="tasks" icon={Icon.tasks} label="Quarterly Tasks" />
+          <SideLink {...link} id="scorecard" icon={Icon.scorecard} label="Scorecard" />
+          <SideLink {...link} id="headlines" icon={Icon.headlines} label="Headlines" />
+          <SideLink {...link} id="issues" icon={Icon.issues} label="Issues" badge={openIssues} />
+          <SideLink {...link} id="todos" icon={Icon.tasks} label="To-Dos" badge={pendingTodos} />
+          <SideLink {...link} id="history" icon={Icon.history} label="Meeting History" />
+          <SideLink {...link} id="quarterhistory" icon={Icon.archive} label="Historical Quarters" />
+          <SideLink {...link} id="settings" icon={Icon.settings} label="Settings" />
+          <SideLink {...link} id="reports" icon={Icon.reports} label="Reports" />
+        </nav>
+        <div className="rail-foot">
+          {!slim && me && me.name && <div className="rail-me"><Avatar name={me.name} /><div style={{ minWidth: 0 }}><b title={me.name}>{me.name}</b>{role && <span className="sub">{role}</span>}</div></div>}
+          {!slim && (
+            <button className="sidebar-link"
+              onClick={() => { window.location.href = "mailto:info@job-dox.com?subject=VAST%20Coaching%20Program%20-%20Application&body=Hi%20there%2C%0A%0AI%27m%20interested%20in%20applying%20for%20the%20VAST%20Coaching%20Program.%0A%0AMy%20name%3A%0AMy%20business%3A%0AMy%20trade%20%2F%20industry%3A%0ANumber%20of%20employees%3A%0ABest%20number%20to%20reach%20me%3A%0A%0AA%20little%20about%20what%20I%27m%20hoping%20to%20accomplish%3A%0A%0ALooking%20forward%20to%20connecting!"; }}>
+              <Icon.rocket /><span>Apply for Coaching</span>
+            </button>
+          )}
+          <div className={slim ? "" : "rail-pair"}>
+            <button className="sidebar-link" onClick={toggleTheme} title={slim ? (theme === "dark" ? "Light Mode" : "Dark Mode") : undefined} aria-label={theme === "dark" ? "Light Mode" : "Dark Mode"}>
+              {theme === "dark" ? <Icon.sun /> : <Icon.moon />}{!slim && <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>}
+            </button>
+            <button className="sidebar-link" onClick={() => logoutAndClear()} title={slim ? "Sign Out" : undefined} aria-label="Sign Out">
+              <Icon.logout />{!slim && <span>Sign Out</span>}
+            </button>
+          </div>
+          {!slim && <div id="vast-sync-status" role="status"></div>}
+        </div>
       </div>
+      {isMobile && <TabBar view={view} setView={setView} huddleId={(firstHuddle || {}).id} live={!!liveHuddle} menuOpen={mobileOpen} openMenu={() => setMobileOpen(o => !o)} />}
     </>
   );
 }
 
 // ─── MAIN LAYOUT ──────────────────────────────────────────────────────
-const MobileMenuContext = React.createContext(() => {});
 const SidebarCollapsedContext = React.createContext(false);
 
-// `header` (optional) replaces the title/subtitle block; `fill` (optional, desktop)
-// makes the page exactly one screen tall so only inner areas scroll.
-function Layout({ children, title, subtitle, action, header, fill }) {
-  const mobile = useMobile();
-  const openMobileMenu = React.useContext(MobileMenuContext);
-  const sidebarCollapsed = React.useContext(SidebarCollapsedContext);
-  const ml = mobile ? 0 : (sidebarCollapsed ? 56 : 220);
-  const isFill = fill && !mobile;
+// `stick` keeps the title and its buttons in view while a long form scrolls.
+// `wide` = the full-width agenda has the menu's place, even if the menu is collapsed.
+function Layout({ children, title, subtitle, action, header, stick, wide, className = "" }) {
+  const slim = React.useContext(SidebarCollapsedContext) && !wide;
   return (
-    <div style={{ marginLeft: ml, minHeight: "100vh", background: C.bg, paddingBottom: mobile ? 16 : 0, transition: "margin-left 0.2s ease", ...(isFill ? { height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden" } : {}) }}>
-      {/* Header */}
-      <div className="page-header" style={{ borderBottom: `1px solid ${C.border}`, padding: mobile ? "6px 12px 6px 8px" : "0 20px", minHeight: 56, background: C.surface, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, position: "sticky", top: 0, zIndex: 40 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, flex: 1 }}>
-          {mobile && (
-            <button onClick={openMobileMenu} aria-label="Open menu"
-              style={{ background: "none", border: "none", color: C.text, fontSize: C.fs.title, cursor: "pointer", padding: "4px 6px", lineHeight: 1, flexShrink: 0 }}><Icon.menu /></button>
-          )}
-          {header ? header : (
-          <div style={{ minWidth: 0, display: "flex", flexDirection: mobile ? "column" : "row", alignItems: mobile ? "flex-start" : "baseline", gap: mobile ? 0 : 12 }}>
-            <h1 style={{ fontSize: C.fs.title, fontWeight: 600, color: C.text, margin: 0, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>{title}</h1>
-            {subtitle && <div title={typeof subtitle === "string" ? subtitle : undefined} style={{ fontSize: mobile ? C.fs.xs : C.fs.sm, color: C.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, maxWidth: "100%" }}>{subtitle}</div>}
-          </div>
-          )}
-        </div>
-        {action && <div style={{ flexShrink: 0 }}>{action}</div>}
-      </div>
-      <div style={{ padding: mobile ? "12px 16px 16px" : "16px 20px 20px", ...(isFill ? { flex: 1, minHeight: 0, display: "flex", flexDirection: "column", paddingBottom: 16 } : {}) }} className="fade-in">{children}</div>
+    <div className={`page ${slim ? "slim" : ""} ${className}`}>
+      <header className={`page-header ${stick ? "stick" : ""}`}>
+        {header || <div className="page-titles"><h1>{title}</h1>{subtitle && <div className="page-sub">{subtitle}</div>}</div>}
+        {action && <div className="page-actions">{action}</div>}
+      </header>
+      <div className="page-body fade-in">{children}</div>
     </div>
   );
 }
@@ -1625,9 +1634,9 @@ function Dashboard({ company, onSave, setView, me, companyCode }) {
   React.useEffect(() => {
     if (!companyCode) return;
     const ref = window._fbDb.ref(`${VAST_DB_ROOT}/${companyCode}/liveSessions`);
-    ref.on("value", snap => setLiveSessions(snap.exists() ? snap.val() : {}),
+    const cb = ref.on("value", snap => setLiveSessions(snap.exists() ? snap.val() : {}),
       err => console.warn("[VAST] liveSessions listener cancelled:", err && err.message));
-    return () => ref.off();
+    return () => ref.off("value", cb);   // only this listener: the menu has its own
   }, [companyCode]);
   const onTrack = tasks.filter(t => t.status === "on").length;
   const offTrack = tasks.filter(t => t.status === "off").length;
@@ -8447,10 +8456,10 @@ const rptCss = () => `
   @media print{
     @page{margin:14mm 12mm 18mm}
     html,body{background:#fff!important}
-    .vast-rail,.rpt-noprint{display:none!important}
-    div:has(> .fade-in > .rpt-root){margin-left:0!important;background:#fff!important;min-height:0!important;padding:0!important}
-    div:has(> .fade-in > .rpt-root) > div:first-child{display:none!important}
-    .fade-in:has(> .rpt-root){padding:0!important;animation:none!important}
+    .vast-rail,.tabbar,.rpt-noprint{display:none!important}
+    .page:has(> .page-body > .rpt-root){margin:0!important;background:#fff!important;min-height:0!important;padding:0!important}
+    .page:has(> .page-body > .rpt-root) > .page-header{display:none!important}
+    .page-body:has(> .rpt-root){padding:0!important;animation:none!important}
     .rpt-root{${tokensToCssVars(LIGHT_THEME)};background:#fff}
     .rpt-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .rpt-print-head{display:block;margin-bottom:8px}
@@ -9013,8 +9022,7 @@ function VASTApp() {
           Connection problem — showing the last data we loaded. Recent changes may not be saved. Please reload or sign in again.
         </div>
       )}
-      <MobileMenuContext.Provider value={() => setMobileOpen(true)}>
-      <Sidebar view={view} setView={v => { setView(v); setMobileOpen(false); }} company={company} theme={theme} toggleTheme={toggleTheme} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} companyCode={currentCompanyCode} />
+      <Sidebar view={view} setView={v => { setView(v); setMobileOpen(false); }} company={company} theme={theme} toggleTheme={toggleTheme} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} companyCode={currentCompanyCode} me={me} />
       {view === "dashboard" && <Dashboard {...viewProps} setView={setView} companyCode={currentCompanyCode} />}
       {view.startsWith("navigator:") && (() => {
         const nid = view.slice(10);
@@ -9040,7 +9048,6 @@ function VASTApp() {
       {view === "quarterhistory" && <QuarterHistory {...viewProps} />}
       {view === "settings" && <Settings {...viewProps} />}
       {view === "reports" && <Reports {...viewProps} />}
-      </MobileMenuContext.Provider>
     </div>
     </SidebarCollapsedContext.Provider>
   );
