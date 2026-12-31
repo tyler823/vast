@@ -289,56 +289,214 @@ let C = LIGHT_THEME;
 // ─── Injected Styles (function so they regenerate with theme) ─────────
 const makeSTYLE = (C) => `
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap');
-  :root{--bg:${C.bg};--s1:${C.surface};--s2:${C.surface2};--s3:${C.surface3};--s4:${C.surface3};--acc:${C.accent};--acc-lo:${C.redGlow};--acc-glo:${C.offBorder};--t1:${C.text};--t2:${C.textMuted};--t3:${C.textDim};--green:${C.green};--amber:${C.amber};--red:${C.red};--purple:${C.textMuted};--br:${C.border};--br-hi:${C.okBorder};--ui:${C.fontUI};--mono:${C.fontMono};${tokensToCssVars(C)}}
+  :root{--bg:${C.bg};--t1:${C.text};color-scheme:${C.isDark ? "dark" : "light"};${tokensToCssVars(C)}}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:${C.bg};color:${C.text};font-family:${C.fontUI};font-size:${C.fs.base}px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+  body{background:${C.bg};color:${C.text};font-family:${C.fontUI};font-size:${C.fs.base}px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
   html,body,#root{overflow-x:clip}
   /* Visible scrollbars wherever content can overflow (both themes) */
   ::-webkit-scrollbar{width:10px;height:10px;background:${C.scrollTrack}}
   ::-webkit-scrollbar-track{background:${C.scrollTrack}}
-  ::-webkit-scrollbar-thumb{background:${C.scrollThumb};border-radius:6px;border:2px solid ${C.scrollTrack}}
-  ::-webkit-scrollbar-thumb:hover{background:${C.scrollThumbHover}}
+  ::-webkit-scrollbar-thumb{background:${C.scrollThumb};background-clip:padding-box;border-radius:6px;border:2px solid transparent}
+  ::-webkit-scrollbar-thumb:hover{background:${C.scrollThumbHover};background-clip:padding-box}
   ::-webkit-scrollbar-corner{background:${C.scrollTrack}}
   @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:${C.scrollThumb} ${C.scrollTrack}}}
-  /* Keyboard focus: clear 2px outline, offset 2px, on everything you can tab to */
+  /* Keyboard focus: clear 2px outline on everything you can tab to */
   :focus{outline:none}
-  :focus-visible{outline:2px solid ${C.focus};outline-offset:2px}
-  a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid ${C.focus};outline-offset:2px}
-  input,textarea,select{background:${C.inputBg};border:1px solid ${C.inputBorder};border-bottom-color:${C.inputBottom};color:${C.text};font-family:${C.fontUI};border-radius:${C.radius.control}px;padding:5px 10px;line-height:20px;width:100%;font-size:${C.fs.base}px;outline:none;transition:border-color 0.12s,box-shadow 0.12s}
-  input:focus,textarea:focus,select:focus{border-color:${C.inputBorder};border-bottom-color:${C.focus};box-shadow:inset 0 -1px 0 ${C.focus}}
-  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.focus};outline-offset:2px}
-  input::placeholder{color:${C.textDim}}
+  :focus-visible,a:focus-visible,button:focus-visible,[role="button"]:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid ${C.focus};outline-offset:2px}
+  .md-row:focus-visible,.hd-step:focus-visible,.sidebar-link:focus-visible,.tab:focus-visible,.tr-switch button:focus-visible{outline-offset:-2px}
+  .num,.mono,.dt,.rpt-table,.timer-display,input[type=number],input[type=date],input[type=time]{font-variant-numeric:tabular-nums}
+  /* ── Glass: only for things that float ── */
+  .glass{background:${C.glassSolid};box-shadow:${C.glassShadow},${C.glassEdge}}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .glass{background:${C.glass};-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%)}
+  }
+  @media(prefers-reduced-transparency:reduce){.glass{background:${C.glassSolid};-webkit-backdrop-filter:none;backdrop-filter:none}}
+  /* ── Inputs and dropdowns ── */
+  input,textarea,select{background-color:${C.inputBg};border:none;color:${C.text};font-family:${C.fontUI};border-radius:${C.radius.control}px;padding:10px 14px;line-height:1.4;width:100%;font-size:${C.fs.base}px;outline:none;transition:background-color .12s,box-shadow .12s}
+  input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid ${C.focus};outline-offset:0}
+  input::placeholder,textarea::placeholder{color:${C.textDim};opacity:1}
   input:not([type=checkbox]):not([type=radio]),select{min-height:${C.h.control}px}
-  textarea{resize:vertical;min-height:80px}
+  input[type=checkbox]{accent-color:${C.primary}}
+  input:disabled,textarea:disabled,select:disabled{opacity:.6;cursor:not-allowed}
+  textarea{resize:vertical;min-height:88px;line-height:1.45}
+  select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;cursor:pointer;background-repeat:no-repeat;background-position:right 13px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='${C.textMuted.replace("#", "%23")}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")}
   select option{background:${C.surface2};color:${C.text}}
-  button{cursor:pointer;font-family:${C.fontUI};font-weight:500;border:none;border-radius:${C.radius.control}px;padding:6px 12px;font-size:${C.fs.sm}px;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap}
-  button:disabled{opacity:0.5;cursor:not-allowed}
-  .btn-primary,.btn-secondary,.btn-ghost,.btn-danger{min-height:${C.h.control}px;justify-content:center}
-  .btn-primary{background:${C.primary};color:${C.onAccent};border:1px solid transparent;padding:6px 12px;font-size:${C.fs.sm}px;font-weight:500;box-shadow:none}
-  .btn-primary:active:not(:disabled){background:${C.primaryHover}}
-  .btn-primary:hover:not(:disabled){background:${C.primaryHover}}
-  .btn-secondary{background:${C.btnBg};border:1px solid transparent;color:${C.btnText};padding:6px 12px;font-size:${C.fs.sm}px}
+  /* ── Buttons: one red main button per screen, the rest gray or glass ── */
+  button{cursor:pointer;font-family:${C.fontUI};font-weight:600;border:none;border-radius:${C.radius.button}px;padding:8px 14px;font-size:${C.fs.base}px;line-height:1.25;color:${C.text};display:inline-flex;align-items:center;gap:7px;transition:background-color .15s,color .15s,opacity .15s,box-shadow .15s;white-space:nowrap}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary,.btn-secondary,.btn-ghost,.btn-danger,.btn-glass{min-height:${C.h.control}px;justify-content:center;padding:8px 18px;border:none;border-radius:${C.radius.button}px;font-size:${C.fs.base}px;font-weight:600}
+  .btn-primary{background:${C.primary};color:${C.onAccent}}
+  .btn-primary:hover:not(:disabled),.btn-primary:active:not(:disabled){background:${C.primaryHover}}
+  .btn-secondary{background:${C.btnBg};color:${C.btnText}}
   .btn-secondary:hover:not(:disabled){background:${C.btnHover}}
   .btn-secondary:active:not(:disabled){background:${C.btnPressed}}
-  .btn-ghost{background:transparent;border:1px solid transparent;color:${C.text};padding:6px 12px;font-size:${C.fs.sm}px}
+  .btn-ghost{background:transparent;color:${C.text}}
   .btn-ghost:hover:not(:disabled){background:${C.btnBg}}
   .btn-ghost:active:not(:disabled){background:${C.btnPressed}}
   .btn-link{color:${C.link}!important}
-  .btn-link:hover:not(:disabled){text-decoration:underline}
-  .btn-danger{background:${C.btnBg};border:1px solid transparent;color:${C.textMuted};padding:6px 12px;font-size:${C.fs.sm}px}
-  .btn-danger:hover:not(:disabled){background:${C.dangerHoverBg};color:${C.red}}
-  .card{background:${C.surface2};border-radius:${C.radius.card}px;padding:14px 16px;box-shadow:none}
-  .label{font-family:${C.fontUI};font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};margin-bottom:8px;display:block}
-  h1,h2,h3,h4{font-family:${C.fontUI};font-weight:600}
+  .btn-danger{background:${C.btnBg};color:${C.red}}
+  .btn-danger:hover:not(:disabled){background:${C.dangerHoverBg}}
+  .lbtn{min-height:${C.h.small}px;padding:5px 14px;font-size:${C.fs.sm}px;border-radius:17px}
+  .icon-btn{background:transparent;color:${C.textMuted};padding:0;width:${C.h.small}px;min-height:${C.h.small}px;border-radius:17px;justify-content:center;flex-shrink:0}
+  .icon-btn:hover:not(:disabled){background:${C.btnBg};color:${C.text}}
+  .icon-btn.danger:hover:not(:disabled){background:${C.dangerHoverBg};color:${C.red}}
+  /* ── Cards ── */
+  .card{background:${C.surface2};border-radius:${C.radius.card}px;padding:22px 24px}
+  .panel{background:${C.surface2};border-radius:${C.radius.card}px;min-width:0;overflow:clip}
+  .panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:20px 24px 8px;min-height:52px}
+  .panel-b{padding:16px 24px 22px}
+  h1,h2,h3,h4{font-family:${C.fontUI};font-weight:${C.fw.title};letter-spacing:-.015em;line-height:1.3}
   h3{font-size:${C.fs.md}px}
-  .num,.mono{font-family:${C.fontMono};font-variant-numeric:tabular-nums}
-  input[type=number],input[type=date],input[type=time]{font-family:${C.fontMono};font-variant-numeric:tabular-nums}
-  .tag-on,.tag-off,.tag-done,.tag-notdone,.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:${C.fs.sm}px;font-weight:500;color:${C.text};background:none;border:none;padding:0;line-height:1.4}
-  .tag-on::before,.tag-off::before,.tag-done::before,.tag-notdone::before{content:"";width:8px;height:8px;border-radius:50%;flex-shrink:0}
-  .tag-done::before{background:${C.greenFill}}
-  .tag-on::before{background:${C.blue}}
-  .tag-off::before,.tag-notdone::before{background:${C.behindFill}}
+  h4{font-size:${C.fs.base}px;font-weight:600;letter-spacing:0}
+  .label{font-size:13px;font-weight:600;color:${C.textMuted};margin-bottom:7px;display:block}
+  .sec-title{font-size:17px;font-weight:${C.fw.title};color:${C.text};margin:0 0 8px}
+  .section-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .err{color:${C.red};background:${C.redTint1};border-radius:${C.radius.control}px;padding:10px 14px;font-size:${C.fs.sm}px}
+  .hint{font-size:13px;color:${C.textMuted}}
+  .foot{font-size:13px;color:${C.textMuted};padding:0 24px;margin-top:14px}
+  /* ── Status words: the color backs up the word, never replaces it ── */
+  .tag-on,.tag-off,.tag-done,.tag-notdone,.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:${C.fs.sm}px;font-weight:600;color:${C.text};line-height:1.4}
+  .tag-done{color:${C.green}}
+  .tag-off,.tag-notdone{color:${C.behind}}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:${C.surface3};border-radius:${C.radius.pill}px;padding:4px 11px;font-size:13px;color:${C.textMuted};white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;background:${C.btnBg};color:${C.text};border-radius:11px;font-size:${C.fs.xs}px;font-weight:600;padding:0 7px;font-variant-numeric:tabular-nums}
+  .bar{height:8px;background:${C.btnBg};border-radius:4px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:4px;transition:width .4s}
+  /* ── Switches ── */
+  .tabs,.tr-switch{display:inline-flex;align-items:center;gap:0;max-width:100%;overflow-x:auto;scrollbar-width:none;background:var(--c-btn-bg);border-radius:20px;padding:3px}
+  .tabs::-webkit-scrollbar,.tr-switch::-webkit-scrollbar{display:none}
+  .tab,.tr-switch button{flex:0 0 auto;justify-content:center;background:transparent;color:var(--c-text);border-radius:17px;min-height:34px;padding:5px 16px;font-size:${C.fs.sm}px;font-weight:600}
+  .tab.active,.tr-switch button.on{background:var(--c-switch-on);box-shadow:${C.shadow}}
+  .tr-switch button:disabled{opacity:.6}
+  .tab .cnt{font-variant-numeric:tabular-nums;font-weight:500;color:var(--c-text-muted);margin-left:1px}
+  .tab.active .cnt{color:var(--c-text)}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+  .toolbar select{width:auto;min-width:170px}
+  /* Dropdowns and boxes that sit inside a row or a table */
+  .quiet-select,.quiet-input{width:auto;min-height:36px!important;padding-top:6px;padding-bottom:6px;font-size:${C.fs.sm}px}
+  .quiet-select{border-radius:18px}
+  /* ── Checkboxes: round, red when checked ── */
+  .checkbox{width:26px;height:26px;border-radius:50%;border:1.8px solid ${C.scrollThumb};background:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:background-color .15s,border-color .15s}
+  .checkbox.checked{background:${C.primary};border-color:${C.primary};color:${C.onAccent}}
+  .checkbox svg{width:13px;height:13px}
+  /* ── Pop-ups ── */
+  .modal-overlay{position:fixed;inset:0;background:${C.dim};z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn .15s ease}
+  .modal{background:${C.sheet};border-radius:${C.radius.modal}px;width:100%;max-width:520px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:${C.shadowLg}}
+  .modal-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:16px 20px 12px;flex-shrink:0}
+  .modal-h h3{font-size:17px;text-align:center}
+  .modal-h > :first-child{justify-self:start}
+  .modal-h > :last-child{justify-self:end}
+  .modal-h .btn-ghost{color:${C.link};padding:8px 8px}
+  .modal-b{overflow-y:auto;padding:4px 20px 22px;display:flex;flex-direction:column;gap:14px}
+  .modal-b > *{flex-shrink:0}
+  .mgroup{background:${C.sheetRow};border-radius:18px;padding:0 18px}
+  .mhint{font-size:13px;color:${C.textMuted};padding:0 18px;margin-top:-4px}
+  .mgroup .field{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 0;margin:0;border-bottom:.5px solid ${C.border};flex-wrap:wrap}
+  .mgroup .field:last-child{border-bottom:none}
+  .mgroup .label{font-size:${C.fs.base}px;font-weight:400;color:${C.text};margin:0;flex:0 0 auto}
+  .mgroup .field > input,.mgroup .field > select,.mgroup .field > textarea{flex:1 1 150px;width:auto;min-width:0;background-color:transparent;text-align:right;padding:8px 4px;border-radius:8px}
+  .mgroup .field > select{padding-right:20px;background-position:right 3px center;text-align-last:right}
+  .mgroup .field.stack{display:block;padding:12px 0}
+  .mgroup .field.stack .label{margin-bottom:2px;color:${C.textMuted};font-size:13px}
+  .mgroup .field.stack > input,.mgroup .field.stack > textarea{width:100%;text-align:left;padding:6px 4px;margin:0 -4px}
+  .field{margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fade-in{animation:fadeIn .3s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:${C.greenFill};flex-shrink:0;animation:pulse 1.2s infinite}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  .empty-state{text-align:center;padding:28px;color:${C.textMuted}}
+  .row{display:flex;align-items:center;gap:12px}
+  /* ── Tables ── */
+  .dt-wrap{overflow:auto;max-width:100%}
+  .dt{width:100%;border-collapse:separate;border-spacing:0;font-size:${C.fs.base}px}
+  .dt th{position:sticky;top:0;z-index:2;background:var(--c-surface2);text-align:left;height:44px;padding:6px 10px;font-size:13px;font-weight:500;color:var(--c-text-muted);border-bottom:.5px solid var(--c-border);white-space:nowrap}
+  .dt td{height:${C.h.row}px;padding:8px 10px;border-bottom:.5px solid var(--c-border);vertical-align:middle;color:var(--c-text)}
+  .dt th:first-child,.dt td:first-child{padding-left:24px}
+  .dt th:last-child,.dt td:last-child{padding-right:24px}
+  .dt tr:last-child td{border-bottom:none}
+  .dt .r{text-align:right}
+  .dt .c{text-align:center}
+  .dt .shrink{width:1%;white-space:nowrap}
+  .dt .muted,.muted{color:var(--c-text-muted)}
+  .sub{display:block;font-size:13px;color:var(--c-text-muted);font-weight:400;line-height:1.35;overflow-wrap:anywhere}
+  .miss{display:inline-block;background:var(--c-behind-bg);color:var(--c-behind);font-weight:600;border-radius:${C.radius.shade}px;padding:3px 8px;margin-right:-8px}
+  /* ── Rows inside a card ── */
+  .lrow{display:flex;align-items:center;gap:14px;min-height:56px;padding:9px 24px;border-bottom:.5px solid var(--c-border);font-size:${C.fs.base}px;color:var(--c-text)}
+  .lrow:last-child{border-bottom:none}
+  .lrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+  .lmeta{color:var(--c-text-muted);font-size:13px;white-space:nowrap;flex-shrink:0}
+  .lhuddle{width:130px;overflow:hidden;text-overflow:ellipsis}
+  .lowner{width:180px;overflow:hidden;text-overflow:ellipsis}
+  .lact{display:flex;gap:4px;align-items:center;flex-shrink:0}
+  .lempty{padding:18px 24px 22px;color:var(--c-text-muted);font-size:${C.fs.sm}px}
+  .lnote{padding:0 24px 14px;border-bottom:.5px solid var(--c-border)}
+  .addbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 20px}
+  .addbar select,.addbar input[type=date]{flex-shrink:0;width:auto}
+  .addbar .addbar-main{flex:1 1 260px;min-width:200px;width:auto}
+  /* ── List on the left, details on the right ── */
+  .md{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:22px;align-items:start}
+  .md-list{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+  .md-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border-bottom:.5px solid ${C.border};border-radius:0;padding:10px 20px;min-height:56px;color:${C.text};font-size:${C.fs.sm}px;font-weight:400;white-space:normal;justify-content:flex-start}
+  .md-row:last-child{border-bottom:none}
+  .md-row:hover{background:${C.tableHover}}
+  .md-row.sel{background:${C.selBg}}
+  .md-back{display:none}
+  .strip{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:${C.fs.sm}px;color:${C.textMuted};padding:8px 24px}
+  .strip b{color:${C.text};font-weight:600;font-size:${C.fs.base}px;margin-right:4px;font-variant-numeric:tabular-nums}
+  /* ── Big numbers in one card ── */
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--c-surface2);border-radius:${C.radius.card}px;padding:20px 0}
+  .stats > div{padding:2px 24px;border-left:.5px solid var(--c-border);min-width:0}
+  .stats > div:first-child{border-left:none}
+  .stats b{display:block;font-size:${C.fs.big}px;font-weight:${C.fw.title};letter-spacing:-.02em;line-height:1.2;color:var(--c-text);font-variant-numeric:tabular-nums}
+  .stats span{display:block;font-size:${C.fs.sm}px;color:var(--c-text-muted);line-height:1.35}
+  /* ── Phones and tablets, shared ── */
+  @media(max-width:768px){
+    .grid2{grid-template-columns:1fr}
+    .card{padding:18px}
+    .panel-h{padding:16px 18px 6px}
+    .panel-b{padding:14px 18px 18px}
+    .foot{padding:0 18px}
+    .modal-overlay{padding:12px;align-items:flex-start}
+    .modal-b{padding:4px 14px 18px}
+    .mob-stack{flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important}
+    button{min-height:${C.h.phone}px}
+    input,textarea,select{font-size:16px;max-width:100%}
+    .lbtn{min-height:${C.h.phone}px;border-radius:22px}
+    .icon-btn{min-height:${C.h.phone}px;width:${C.h.phone}px;border-radius:22px}
+    .quiet-select,.quiet-input{min-height:${C.h.phone}px!important;border-radius:22px}
+    .tabs,.tr-switch{border-radius:25px}
+    .tab,.tr-switch button{min-height:${C.h.phone}px;border-radius:22px;padding:5px 14px}
+    .checkbox{position:relative}
+    .checkbox::after{content:"";position:absolute;inset:-11px}
+    .addbar{padding:14px 16px}
+    .addbar > *{flex:1 1 calc(50% - 5px)}
+    .addbar .addbar-main,.addbar .btn-primary,.addbar .addbar-people{flex-basis:100%}
+    .addbar select,.addbar input[type=date]{min-width:0}
+    .lrow{flex-wrap:wrap;gap:6px 10px;padding:12px 18px}
+    .lrow .grow{flex-basis:100%;order:-1}
+    .lrow.keep-order .grow{order:0;flex-basis:calc(100% - 60px)}
+    .lhuddle,.lowner{width:auto;max-width:100%}
+    .lact{margin-left:auto}
+    .lempty,.lnote{padding-left:18px;padding-right:18px}
+    .dt th:first-child,.dt td:first-child{padding-left:18px}
+    .dt th:last-child,.dt td:last-child{padding-right:18px}
+    .md{grid-template-columns:minmax(0,1fr)}
+    .md-list{position:static;max-height:none}
+    .md.has-sel .md-list-col{display:none}
+    .md:not(.has-sel) .md-detail-col{display:none}
+    .md-back{display:inline-flex}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 0;padding:18px 0}
+    .stats > div{padding:0 18px}
+    .stats > div:nth-child(odd){border-left:none}
+    .stats b{font-size:28px}
+  }
+  /* ── Tooltip that sits beside its element (see <Tip>) ── */
+  .vtip{position:fixed;z-index:10000;transform:translate(-50%,-100%);background:${C.text};color:${C.surface};font-size:13px;font-weight:500;line-height:1.35;padding:6px 10px;border-radius:10px;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:${C.shadowLg}}
+  .vtip.below{transform:translate(-50%,0)}
+  /* ── Side menu and page frame ── */
   .sidebar-link{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:${C.radius.control}px;color:${C.rail.text};font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
   .sidebar-link:hover{background:${C.rail.hover};color:${C.rail.activeText}}
   .sidebar-link svg{color:${C.rail.icon};flex-shrink:0}
@@ -348,89 +506,10 @@ const makeSTYLE = (C) => `
   .vast-rail .badge{background:transparent;border:1px solid ${C.rail.border};color:${C.rail.count}}
   .vast-rail ::-webkit-scrollbar,.vast-rail ::-webkit-scrollbar-track{background:${C.rail.bg}}
   .vast-rail ::-webkit-scrollbar-thumb{background:${C.rail.thumb};border-color:${C.rail.bg}}
-  .divider{height:1px;background:${C.border};margin:12px 0}
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadeIn 0.15s ease}
-  .modal{background:${C.surface2};border-radius:${C.radius.modal}px;width:100%;max-width:580px;max-height:90vh;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;box-shadow:${C.shadowLg};padding:24px}
-  .field{margin-bottom:16px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-  .fade-in{animation:fadeIn 0.3s ease}
-  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  /* ── Everyday screens ── */
   .progress-bar{height:6px;background:${C.surface3};border-radius:3px;overflow:hidden}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
   .progress-fill{height:100%;background:${C.green};border-radius:3px;transition:width 0.5s}
-  .rating-btn{width:44px;height:44px;border-radius:${C.radius.control}px;border:1px solid transparent;background:${C.btnBg};color:${C.textMuted};font-size:${C.fs.md}px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:${C.fontMono};font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
-  .rating-btn:hover{background:${C.btnHover};color:${C.text}}
-  .rating-btn.sel{background:${C.selBg};border-color:${C.selBorder};color:${C.link};box-shadow:inset 0 0 0 1px ${C.selBorder}}
-  .huddle-item{padding:12px 16px;border-radius:${C.radius.card}px;border:1px solid ${C.border};background:${C.surface};margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s}
-  .huddle-item.active{border-color:${C.selBorder};background:${C.selBg};box-shadow:inset 3px 0 0 ${C.selBorder}}
-  .huddle-item.done{opacity:0.5}
-  .timer-display{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.display}px;font-weight:600;color:${C.text}}
-  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;background:${C.surface3};color:${C.text};border:1px solid ${C.border};border-radius:${C.radius.control}px;font-size:${C.fs.xs}px;font-weight:600;padding:0 6px;font-family:${C.fontMono};font-variant-numeric:tabular-nums}
-  .checkbox{width:18px;height:18px;border-radius:${C.radius.control}px;border:2px solid ${C.border};cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s}
-  .checkbox.checked{background:${C.text};border-color:${C.text};color:${C.bg}}
-  /* ── Mobile ── */
-  @media(max-width:768px){
-    .grid2{grid-template-columns:1fr!important}
-    .grid3{grid-template-columns:1fr!important}
-    .card{padding:12px!important}
-    .modal{padding:16px!important;max-height:88vh!important;width:100%!important;max-width:520px!important;margin:0 auto!important;border-radius:${C.radius.modal}px!important}
-    .modal-overlay{padding:12px!important;align-items:flex-start!important}
-    .timer-display{font-size:${C.fs.display}px!important}
-    .mob-stack{flex-direction:column!important;grid-template-columns:minmax(0,1fr)!important}
-    .mob-hide{display:none!important}
-    .mob-full{width:100%!important}
-    .mob-wrap{flex-wrap:wrap!important}
-    .section-header{flex-wrap:wrap;gap:8px}
-    .section-header h3{min-width:0}
-    /* ── Step 1: mobile touch targets & readability — CSS-only, additive ── */
-    body{font-size:14px}
-    button,.btn-primary,.btn-secondary,.btn-ghost,.btn-danger{min-height:${C.h.phone}px;font-size:13px!important;padding:11px 16px!important}
-    .sidebar-link{min-height:44px;font-size:15px!important;padding:12px 16px!important}
-    .sidebar-link.active{padding-left:13px!important}
-    input,textarea,select{min-height:44px;font-size:16px!important;max-width:100%}
-    textarea{min-height:96px}
-    .checkbox{width:22px!important;height:22px!important}
-    .rating-btn{width:48px!important;height:48px!important;font-size:16px!important}
-    .label{font-size:${C.fs.xs}px!important}
-    .chip{font-size:13px!important;padding:6px 12px!important}
-    .tag-on,.tag-off,.tag-done,.tag-notdone{font-size:14px!important;padding:0!important}
-    .badge{min-width:22px!important;height:22px!important;font-size:${C.fs.xs}px!important}
-    .table th{font-size:12px!important;padding:10px 12px!important}
-    .table td{font-size:14px!important;padding:12px!important}
-  }
-  /* ── Tablet — Step 2: 769px–1024px lane, two-column grids ── */
-  @media (min-width:769px) and (max-width:1024px){
-    .grid2{grid-template-columns:1fr 1fr!important}
-    .grid3{grid-template-columns:1fr 1fr!important}
-    .card{padding:16px!important}
-    .modal{max-width:640px!important}
-  }
   .stat-card{background:${C.surface2};border-radius:${C.radius.card}px;padding:20px;text-align:center;box-shadow:none}
-  .vast-logo-text{font-family:${C.fontUI};font-size:28px;font-weight:600;color:${C.text}}
-  .vast-logo-mark{color:${C.accent};font-size:22px;margin-left:2px}
-  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-  .empty-state{text-align:center;padding:24px;color:${C.textMuted}}
-  .empty-state svg{opacity:0.3;margin-bottom:12px}
-  .row{display:flex;align-items:center;gap:12px}
-  .row-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:${C.surface3};border:1px solid ${C.border};border-radius:${C.radius.pill}px;padding:4px 12px;font-size:${C.fs.xs}px;color:${C.textMuted}}
-  .table{width:100%;border-collapse:collapse}
-  .table th{text-align:left;height:${C.h.row}px;padding:6px 12px;font-size:${C.fs.xs}px;font-weight:500;color:${C.textMuted};border-bottom:2px solid ${C.border}}
-  .table td{height:${C.h.row}px;padding:4px 12px;font-size:${C.fs.base}px;border-bottom:1px solid ${C.border}}
-  .table tr:last-child td{border-bottom:none}
-  .table tr:hover td{background:${C.tableHover}}
-  .tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;color:${C.textMuted};padding:6px 4px;margin-right:16px;font-weight:500;font-size:${C.fs.base}px;min-height:${C.h.control}px}
-  .tab:hover:not(:disabled){color:${C.text}}
-  .tab.active{color:${C.text};border-bottom-color:${C.link}}
-  .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:${C.surface2};border-bottom:1px solid ${C.border};padding:4px 12px;margin:0 0 12px;min-height:44px}
-  .toolbar select{width:auto;min-width:160px}
-  .priority-1{color:${C.text};font-weight:600}
-  .priority-2{color:${C.textMuted};font-weight:600}
-  .priority-3{color:${C.textMuted};font-weight:600}
-  .row,[class*="-row"],[class*="-item"]{transition:border-color 0.12s,background 0.12s}
-  button:not([class]),[role="button"]{transition:all 0.12s}
-  /* ── Scorecard grid ── */
   .sc-wrap{max-height:calc(100vh - 150px)}
   .sc-table td,.sc-table th{white-space:nowrap}
   .sc-table th.sc-name,.sc-table td.sc-name{position:sticky;left:0;z-index:1;background:${C.surface2};min-width:200px;max-width:340px;box-shadow:inset -1px 0 0 ${C.border}}
@@ -440,92 +519,70 @@ const makeSTYLE = (C) => `
   .sc-input{width:88px;height:30px;min-height:30px!important;text-align:right;padding:2px 8px;font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.sm}px;border:1px solid transparent!important;border-radius:${C.radius.control}px;box-shadow:none!important}
   .sc-input:hover{border-color:${C.inputBorder}!important}
   .sc-input:focus{border-color:${C.focus}!important;background:${C.inputBg}!important;color:${C.text}!important}
-  /* ── Layout & density (shared) ── */
-  .panel{background:${C.surface2};border-radius:${C.radius.card}px;min-width:0}
-  .panel-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 12px;min-height:44px;border-bottom:1px solid ${C.border}}
-  .panel-h h3{font-size:${C.fs.md}px;margin:0}
-  .panel-b{padding:12px}
-  .sec-title{font-size:${C.fs.sm}px;font-weight:600;color:${C.text};margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid ${C.border}}
-  .dt-wrap{overflow:auto;max-width:100%}
-  .dt{width:100%;border-collapse:separate;border-spacing:0;font-size:${C.fs.base}px}
-  .dt th{position:sticky;top:0;z-index:2;background:${C.surface2};text-align:left;height:34px;padding:0 10px;font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};border-bottom:1px solid ${C.borderStrong};white-space:nowrap}
-  .dt td{height:38px;padding:2px 10px;border-bottom:1px solid ${C.border};vertical-align:middle;color:${C.text}}
-  .dt tbody tr:hover td{background:${C.tableHover}}
-  .dt tr:last-child td{border-bottom:none}
-  .dt .r{text-align:right}
-  .dt .c{text-align:center}
-  .dt .shrink{width:1%;white-space:nowrap}
-  .dt .muted{color:${C.textMuted}}
-  .dt .clip{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tabs{display:flex;align-items:flex-end;gap:0;border-bottom:1px solid ${C.border};min-height:40px;flex-wrap:wrap}
-  .tabs .tab{margin-right:20px;min-height:40px;padding:6px 2px;margin-bottom:-1px}
-  .tab .cnt{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.xs}px;color:${C.textMuted};margin-left:6px}
-  .tab.active .cnt{color:${C.text}}
-  .quiet-select,.quiet-input{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;width:auto;min-height:28px!important;padding:2px 6px;color:${C.text};font-size:${C.fs.sm}px;border-radius:${C.radius.control}px;cursor:pointer}
-  .quiet-select{padding-right:4px}
-  .quiet-select:hover,.quiet-select:focus,.quiet-input:hover,.quiet-input:focus{border-color:${C.inputBorder}!important;background:${C.inputBg}!important}
-  .icon-btn{background:transparent;border:1px solid transparent;color:${C.textMuted};padding:4px 6px;min-height:28px;border-radius:${C.radius.control}px;display:inline-flex;align-items:center;justify-content:center}
-  .icon-btn:hover:not(:disabled){background:${C.btnBg};color:${C.text}}
-  .icon-btn.danger:hover:not(:disabled){background:${C.dangerHoverBg};color:${C.red}}
-  .md{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:12px;align-items:start}
-  .md-list{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow-y:auto}
-  .md-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid ${C.border};border-radius:0;padding:8px 12px;min-height:44px;color:${C.text};font-size:${C.fs.sm}px;font-weight:400;white-space:normal}
-  .md-row:hover{background:${C.tableHover}}
-  .md-row.sel{background:${C.selBg};box-shadow:inset 3px 0 0 ${C.selBorder}}
-  .md-back{display:none}
-  .strip{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;font-size:${C.fs.sm}px;color:${C.textMuted};padding:8px 12px}
-  .strip b{font-family:${C.fontMono};font-variant-numeric:tabular-nums;color:${C.text};font-weight:600;font-size:${C.fs.md}px;margin-right:4px}
   .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px;align-items:start;margin-bottom:12px}
   .set-wide{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}
   .set-wide .md-list{top:72px}
   .set-hidden{display:none!important}
   .set-wide > div > div > .set-sec{max-width:none}
-  .addbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px}
-  .addbar select,.addbar input[type=date]{flex-shrink:0}
-  .addbar .addbar-main{flex:1 1 260px;min-width:200px;width:auto}
-  .lrow{display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 12px;border-bottom:1px solid ${C.border};font-size:${C.fs.base}px;color:${C.text}}
-  .lrow:last-child{border-bottom:none}
-  .lrow:hover{background:${C.tableHover}}
-  .lrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}
-  .lmeta{color:${C.textMuted};font-size:${C.fs.xs}px;white-space:nowrap;flex-shrink:0}
-  .lhuddle{width:140px;overflow:hidden;text-overflow:ellipsis}
-  .lowner{width:160px;overflow:hidden;text-overflow:ellipsis}
   .ldate{width:96px;text-align:right}
   .hl-group{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:${C.fs.xs}px;font-weight:600;color:${C.textMuted};background:${C.surface3};border-top:1px solid ${C.border};border-bottom:1px solid ${C.border}}
   .hl-group-n{font-weight:400}
   .hl-added{width:118px;text-align:right}
   .ldate.wide{width:156px}
-  .lact{display:flex;gap:4px;align-items:center;flex-shrink:0}
-  .lbtn{min-height:28px!important;padding:3px 10px!important;font-size:${C.fs.xs}px!important}
-  .lempty{padding:16px 12px;color:${C.textMuted};font-size:${C.fs.sm}px}
-  .chip.lchip{flex-shrink:0}
-  @media(max-width:768px){
-    .addbar > *{flex:1 1 calc(50% - 4px)}
-    .addbar .addbar-main,.addbar .btn-primary,.addbar .addbar-people{flex-basis:100%}
-    .addbar select,.addbar input[type=date]{width:auto!important}
-    .lrow{flex-wrap:wrap;gap:6px 8px;padding:8px 12px}
-    .lrow .grow{flex-basis:100%;order:-1;font-weight:500}
-    .lrow.keep-order .grow{order:0;flex-basis:calc(100% - 40px)}
-    .lhuddle,.lowner{width:auto}
     .ldate,.ldate.wide,.hl-added{width:auto;text-align:left}
-    .lact{margin-left:auto}
-    .lbtn{min-height:44px!important}
-  }
+  /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
+  .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
+  .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
+  .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
+  .tr-av{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--c-text);color:var(--c-surface2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .tr-av.sm{width:22px;height:22px;font-size:10px}
+  .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .tr-name{display:block;font-weight:600;line-height:1.3}
+  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
+  .tr-link:hover{text-decoration:underline}
+  .tr-table .dt td{white-space:nowrap}
+  .tr-table .dt tr.tr-on td{background:var(--c-sel-bg)}
+  .tr-val{display:inline-flex;align-items:center;gap:8px}
+  .tr-sub{color:var(--c-text-muted);font-weight:400}
+  .tr-none{color:var(--c-text-muted)}
+  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;font-family:${C.fontUI}}
+  .tr-since{display:block;font-weight:400;line-height:1.2}
+  .tr-table .dt th{height:auto;padding-top:8px;padding-bottom:8px}
+  .tr-who{margin:16px 0 8px}
+  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+  .tr-metric{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--c-border);min-height:40px}
+  .tr-metric:last-child{border-bottom:none}
+  .tr-mname{flex:1;min-width:0;overflow-wrap:anywhere}
+  .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
+  .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
+  .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
+  .tr-c.m{border:1.5px solid var(--c-behind);color:var(--c-behind)}
+  .tr-c.b{border-style:dashed}
+  .tr-count{width:76px;text-align:right;flex-shrink:0}
+  .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
+  .tr-key .tr-c{margin-left:6px}
+  .tr-top{border-top:1px solid var(--c-border)}
+  @media(max-width:1100px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:768px){
-    .md{grid-template-columns:minmax(0,1fr)}
-    .md-list{position:static;max-height:none}
-    .md.has-sel .md-list-col{display:none}
-    .md:not(.has-sel) .md-detail-col{display:none}
-    .md-back{display:inline-flex}
-    .quiet-select,.quiet-input{min-height:44px!important}
-    .icon-btn{min-height:44px!important;min-width:44px}
-    .tabs .tab{min-height:44px;flex-shrink:0}
-    .tabs{flex-wrap:nowrap;overflow-x:auto}
-    .toolbar .tabs,.panel-h .tabs{flex:1 1 100%!important}
+    .tr-hint{margin-left:0}
+      .tr-metric{flex-wrap:wrap}
+    .tr-mname{flex-basis:calc(100% - 100px)}
+    .tr-strip{order:3;flex-wrap:wrap}
+    .tr-table .dt thead{display:none}
+    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-border)}
+    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:4px 12px}
+    .tr-table .dt td[data-l]::before{content:attr(data-l);color:var(--c-text-muted);font-size:${C.fs.sm}px}
+    .tr-table .tr-small{flex-basis:100%;text-align:right}
+    .tr-link{min-height:44px!important}
   }
-  /* ── Tooltip that sits beside its element (see <Tip>) ── */
-  .vtip{position:fixed;z-index:10000;transform:translate(-50%,-100%);background:${C.text};color:${C.surface};font-size:${C.fs.xs}px;font-weight:500;line-height:1.35;padding:4px 8px;border-radius:${C.radius.control}px;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:${C.shadowLg}}
-  .vtip.below{transform:translate(-50%,0)}
+  /* ── Meetings ── */
+  .rating-btn{width:44px;height:44px;border-radius:${C.radius.control}px;border:1px solid transparent;background:${C.btnBg};color:${C.textMuted};font-size:${C.fs.md}px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:${C.fontMono};font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+  .rating-btn:hover{background:${C.btnHover};color:${C.text}}
+  .rating-btn.sel{background:${C.selBg};border-color:${C.selBorder};color:${C.link};box-shadow:inset 0 0 0 1px ${C.selBorder}}
+  .huddle-item{padding:12px 16px;border-radius:${C.radius.card}px;border:1px solid ${C.border};background:${C.surface};margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s}
+  .huddle-item.active{border-color:${C.selBorder};background:${C.selBg};box-shadow:inset 3px 0 0 ${C.selBorder}}
+  .huddle-item.done{opacity:0.5}
+  .timer-display{font-family:${C.fontMono};font-variant-numeric:tabular-nums;font-size:${C.fs.display}px;font-weight:600;color:${C.text}}
   /* Segue attendee circles: fixed columns, one top-aligned line, one-line names */
   .seg-row{display:flex;flex-wrap:wrap;gap:8px 4px;justify-content:center;align-items:flex-start;padding:2px 0 0}
   .seg-col{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:136px;min-width:0}
@@ -600,56 +657,6 @@ const makeSTYLE = (C) => `
     .hd-rate .rating-btn{width:48px;height:48px}
     .hd-rate-row{flex-wrap:wrap}
     .hd-wrap{flex:1 1 100%;flex-shrink:1;justify-content:flex-start!important}
-  }
-  /* ── Team results (Reports + Quarterly / Annual Meeting) ── */
-  .rpt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;vertical-align:middle}
-  .tr-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:8px}
-  .tr-hint{margin-left:auto;font-size:${C.fs.sm}px;color:var(--c-text-muted)}
-  .tr-switch{display:inline-flex;border:1px solid var(--c-border-strong);border-radius:${C.radius.control}px;overflow:hidden}
-  .tr-switch button{background:var(--c-surface2);color:var(--c-text);border:none;border-radius:0;padding:4px 10px;min-height:28px;font-size:${C.fs.sm}px}
-  .tr-switch button.on{background:var(--c-text);color:var(--c-surface2)}
-  .tr-switch button:disabled{opacity:0.6}
-  .tr-av{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:var(--c-text);color:var(--c-surface2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
-  .tr-av.sm{width:22px;height:22px;font-size:10px}
-  .tr-person{display:flex;align-items:center;gap:10px;padding:6px 0}
-  .tr-name{display:block;font-weight:600;line-height:1.3}
-  .tr-link{background:none!important;border:none;color:var(--c-link);padding:0!important;min-height:20px!important;font-size:${C.fs.xs}px!important}
-  .tr-link:hover{text-decoration:underline}
-  .tr-table .dt td{white-space:nowrap}
-  .tr-table .dt tr.tr-on td{background:var(--c-sel-bg)}
-  .tr-val{display:inline-flex;align-items:center;gap:8px}
-  .tr-sub{color:var(--c-text-muted);font-weight:400}
-  .tr-none{color:var(--c-text-muted)}
-  .tr-small{display:block;font-size:${C.fs.xs}px;color:var(--c-text-muted);font-weight:400;font-family:${C.fontUI}}
-  .tr-since{display:block;font-weight:400;line-height:1.2}
-  .tr-table .dt th{height:auto;padding-top:8px;padding-bottom:8px}
-  .tr-who{margin:16px 0 8px}
-  .tr-detail{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
-  .tr-metric{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--c-border);min-height:40px}
-  .tr-metric:last-child{border-bottom:none}
-  .tr-mname{flex:1;min-width:0;overflow-wrap:anywhere}
-  .tr-strip{display:inline-flex;gap:3px;flex-shrink:0}
-  .tr-c{width:16px;height:18px;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;border:1px solid var(--c-border-strong);color:var(--c-text-muted)}
-  .tr-c.g{background:var(--c-green);border-color:var(--c-green);color:var(--c-surface2)}
-  .tr-c.m{border:1.5px solid var(--c-behind);color:var(--c-behind)}
-  .tr-c.b{border-style:dashed}
-  .tr-count{width:76px;text-align:right;flex-shrink:0}
-  .tr-key{display:inline-flex;align-items:center;gap:6px;font-size:${C.fs.xs}px;color:var(--c-text-muted)}
-  .tr-key .tr-c{margin-left:6px}
-  .tr-top{border-top:1px solid var(--c-border)}
-  @media(max-width:1100px){.tr-detail{grid-template-columns:minmax(0,1fr)}}
-  @media(max-width:768px){
-    .tr-hint{margin-left:0}
-    .tr-switch button{min-height:44px}
-    .tr-metric{flex-wrap:wrap}
-    .tr-mname{flex-basis:calc(100% - 100px)}
-    .tr-strip{order:3;flex-wrap:wrap}
-    .tr-table .dt thead{display:none}
-    .tr-table .dt tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-border)}
-    .tr-table .dt td{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:none;height:auto;padding:4px 12px}
-    .tr-table .dt td[data-l]::before{content:attr(data-l);color:var(--c-text-muted);font-size:${C.fs.sm}px}
-    .tr-table .tr-small{flex-basis:100%;text-align:right}
-    .tr-link{min-height:44px!important}
   }
   /* ── Quarterly and Annual Meeting days ── */
   .day-head{margin-bottom:0;padding-bottom:0}
@@ -1312,43 +1319,43 @@ function defaultCompany(name, code) {
 
 // ─── Icons ───────────────────────────────────────────────────────────
 const Icon = {
-  dashboard: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
-  navigator: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>,
-  huddle: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
-  tasks: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>,
-  scorecard: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
-  issues: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
-  org: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="7" width="6" height="4"/><rect x="9" y="15" width="6" height="4"/><rect x="16" y="7" width="6" height="4"/><line x1="5" y1="11" x2="5" y2="15"/><line x1="19" y1="11" x2="19" y2="15"/><line x1="12" y1="15" x2="12" y2="11"/><line x1="5" y1="15" x2="19" y2="15"/></svg>,
-  history: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 15 15"/></svg>,
-  settings: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
-  plus: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
-  trash: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
-  edit: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
-  chevron: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>,
-  check: () => <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>,
-  logout: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
-  archive: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>,
-  headlines: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
-  signal: (p) => <svg width={p?.size||16} height={p?.size||16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1.5 8.5a13 13 0 0 1 21 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>,
-  play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>,
-  arrowLeft: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
-  arrowRight: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>,
-  flag: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>,
-  note: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>,
-  copy: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
+  dashboard: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/></svg>,
+  navigator: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>,
+  huddle: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  tasks: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>,
+  scorecard: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  issues: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+  org: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="6" height="4"/><rect x="9" y="15" width="6" height="4"/><rect x="16" y="7" width="6" height="4"/><line x1="5" y1="11" x2="5" y2="15"/><line x1="19" y1="11" x2="19" y2="15"/><line x1="12" y1="15" x2="12" y2="11"/><line x1="5" y1="15" x2="19" y2="15"/></svg>,
+  history: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><polyline points="12 7 12 12 15 15"/></svg>,
+  settings: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+  plus: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  trash: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+  edit: () => <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  chevron: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+  check: () => <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+  logout: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>,
+  archive: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>,
+  headlines: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
+  signal: (p) => <svg width={p?.size||16} height={p?.size||16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 8.5a13 13 0 0 1 21 0"/><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>,
+  play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/></svg>,
+  arrowLeft: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>,
+  arrowRight: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>,
+  flag: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>,
+  note: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>,
+  copy: (p) => <svg width={p?.size||13} height={p?.size||13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>,
   chat: () => <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
   star: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-  warning: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+  warning: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
   celebrate: () => <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>,
   trophy: () => <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="8 2 16 2"/><path d="M4 2h16v6a8 8 0 0 1-16 0V2z"/><path d="M4 5H2a2 2 0 0 0 0 4h2"/><path d="M20 5h2a2 2 0 0 0 0 4h-2"/><line x1="12" y1="18" x2="12" y2="22"/><path d="M8 22h8"/></svg>,
-  users: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
-  rocket: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>,
-  mail: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
-  menu: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
-  sun: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
-  moon: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
-  reports: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="18" x2="8" y2="14"/><line x1="12" y1="18" x2="12" y2="11"/><line x1="16" y1="18" x2="16" y2="15"/></svg>,
-  liveDot: () => <span style={{ width: 7, height: 7, borderRadius: "50%", background: C.green, display: "inline-block", flexShrink: 0, animation: "pulse 1.2s infinite" }} />,
+  users: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+  rocket: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>,
+  mail: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>,
+  menu: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+  sun: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+  moon: () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+  reports: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="18" x2="8" y2="14"/><line x1="12" y1="18" x2="12" y2="11"/><line x1="16" y1="18" x2="16" y2="15"/></svg>,
+  liveDot: () => <span className="live-dot" aria-hidden="true" />,
 };
 
 // ─── Logo Component ───────────────────────────────────────────────────
@@ -1385,6 +1392,27 @@ function useMobile() {
     return () => window.removeEventListener("resize", fn);
   }, []);
   return mobile;
+}
+
+// ─── SHARED PIECES ───────────────────────────────────────────────────
+// Every add / edit pop-up: Cancel on the left, title in the middle, the main action
+// on the right. A click on the dimmed page closes it, as before.
+function Sheet({ title, onClose, action, children }) {
+  return (
+    <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="modal-h"><button className="btn-ghost" onClick={onClose}>Cancel</button><h3>{title}</h3>{action}</div>
+        <div className="modal-b">{children}</div>
+      </div>
+    </div>
+  );
+}
+// Round checkbox. Space and Enter do the same as a click.
+function CheckBox({ checked, onToggle, label }) {
+  return (
+    <div className={`checkbox ${checked ? "checked" : ""}`} role="checkbox" aria-checked={!!checked} aria-label={label} tabIndex={0} onClick={onToggle}
+      onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle(); } }}>{checked && <Icon.check />}</div>
+  );
 }
 
 // ─── SIDEBAR ──────────────────────────────────────────────────────────
@@ -5577,17 +5605,16 @@ function Tasks({ company, onSave, onAdd }) {
       )}
 
       {showAdd && (
-        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setShowAdd(false)}>
-          <div className="modal">
-            <h3 style={{ fontSize: C.fs.title, marginBottom: 20 }}>Add Quarterly Task</h3>
-            <div className="field">
+        <Sheet title="Add Quarterly Task" onClose={() => setShowAdd(false)} action={<button className="btn-primary" onClick={addTask}>Add Task</button>}>
+          <div className="mgroup">
+            <div className="field stack">
               <label className="label">Task Description</label>
               <input placeholder="What needs to be accomplished this quarter?" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} autoFocus />
             </div>
             <div className="field">
               <label className="label">Assigned To</label>
               {activeMembers(company).length > 0 ? (
-                <select value={form.who} onChange={e => setForm(f => ({ ...f, who: e.target.value }))}>
+                <select aria-label="Assigned To" value={form.who} onChange={e => setForm(f => ({ ...f, who: e.target.value }))}>
                   <option value="">Unassigned</option>
                   {activeMembers(company).map(m => <option key={m.id} value={m.name}>{m.name}</option>)}
                   <option value="__custom">Other...</option>
@@ -5596,26 +5623,33 @@ function Tasks({ company, onSave, onAdd }) {
                 <input placeholder="Name or team" value={form.who} onChange={e => setForm(f => ({ ...f, who: e.target.value }))} />
               )}
               {form.who === "__custom" && (
-                <input placeholder="Enter name..." autoFocus style={{ marginTop: 8 }} onChange={e => setForm(f => ({ ...f, who: e.target.value }))} />
+                <input placeholder="Enter name..." autoFocus style={{ flexBasis: "100%" }} onChange={e => setForm(f => ({ ...f, who: e.target.value }))} />
               )}
             </div>
             <div className="field">
+              <label className="label">Assign to Huddle</label>
+              <select aria-label="Assign to Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))}>
+                <option value="">No Huddle</option>
+                {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </div>
+            <div className="field">
               <label className="label">Initial Status</label>
-              <select value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
+              <select aria-label="Initial Status" value={form.status} onChange={e => setForm(f => ({ ...f, status: e.target.value }))}>
                 <option value="on">On Track</option>
                 <option value="off">Off Track</option>
               </select>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 20 }}>
-              <div className={`checkbox ${form.smart ? "checked" : ""}`} onClick={() => setForm(f => ({ ...f, smart: !f.smart }))}>
-                {form.smart && <Icon.check />}
-              </div>
-              <span style={{ fontSize: C.fs.base }}>This task is SMART (Specific, Measurable, Achievable, Relevant, Time-bound)</span>
+          </div>
+          <div className="mgroup">
+            <div className="field" style={{ flexWrap: "nowrap" }}>
+              <span style={{ flex: 1, minWidth: 0 }}>This task is SMART (Specific, Measurable, Achievable, Relevant, Time-bound)</span>
+              <CheckBox checked={form.smart} label="This task is SMART" onToggle={() => setForm(f => ({ ...f, smart: !f.smart }))} />
             </div>
             <div className="field">
               <label className="label">Target / Success Criteria (optional)</label>
-              <div style={{ display: "flex", gap: 8 }}>
-                <select value={form.operator || ""} onChange={e => setForm(f => ({ ...f, operator: e.target.value }))} style={{ width: 80, flexShrink: 0 }}>
+              <div style={{ display: "flex", gap: 8, flex: "1 1 200px", justifyContent: "flex-end" }}>
+                <select aria-label="Target comparison" value={form.operator || ""} onChange={e => setForm(f => ({ ...f, operator: e.target.value }))} style={{ width: 80, flexShrink: 0 }}>
                   <option value="">—</option>
                   <option value="gte">≥</option>
                   <option value="lte">≤</option>
@@ -5623,23 +5657,12 @@ function Tasks({ company, onSave, onAdd }) {
                   <option value="lt">&lt;</option>
                   <option value="eq">=</option>
                 </select>
-                <input placeholder="e.g. 10, 95%, $50k" value={form.target || ""} onChange={e => setForm(f => ({ ...f, target: e.target.value }))} style={{ flex: 1 }} />
+                <input placeholder="e.g. 10, 95%, $50k" value={form.target || ""} onChange={e => setForm(f => ({ ...f, target: e.target.value }))} style={{ flex: 1, minWidth: 0 }} />
               </div>
-              <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>When a status is set, this criterion determines green/red highlighting.</div>
-            </div>
-            <div className="field">
-              <label className="label">Assign to Huddle</label>
-              <select value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))}>
-                <option value="">No Huddle</option>
-                {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-              </select>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn-primary" style={{ flex: 1 }} onClick={addTask}>Add Task</button>
-              <button className="btn-secondary" onClick={() => setShowAdd(false)}>Cancel</button>
             </div>
           </div>
-        </div>
+          <div className="mhint">When a status is set, this criterion determines green/orange highlighting.</div>
+        </Sheet>
       )}
     </Layout>
   );
@@ -5921,34 +5944,53 @@ function Scorecard({ company, onSave, onAdd }) {
       )}
 
       {showAdd && (
-        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && closeMeasurableModal()}>
-          <div className="modal">
-            <h3 style={{ fontSize: C.fs.title, marginBottom: 20 }}>{editingId ? "Edit Measurable" : "Add Measurable"}</h3>
-            <div className="field">
+        <Sheet title={editingId ? "Edit Measurable" : "Add Measurable"} onClose={closeMeasurableModal}
+          action={<button className="btn-primary" onClick={editingId ? saveMeasurable : addMeasurable}>{editingId ? "Save Changes" : "Add"}</button>}>
+          <div className="mgroup">
+            <div className="field stack">
               <label className="label">Measurable Name</label>
               <input placeholder="e.g. Revenue, Closed Jobs, NPS Score..." value={newM.name} onChange={e => setNewM(m => ({ ...m, name: e.target.value }))} autoFocus />
             </div>
             <div className="field">
-              <label className="label">Weekly Target</label>
-              <div style={{ display: "flex", gap: 8 }}>
-                <select value={newM.operator || "gte"} onChange={e => setNewM(m => ({ ...m, operator: e.target.value }))}
-                  style={{ width: 160, flexShrink: 0 }}>
-                  <option value="gte">≥ (at least)</option>
-                  <option value="lte">≤ (at most)</option>
-                  <option value="gt">&gt; (more than)</option>
-                  <option value="lt">&lt; (less than)</option>
-                  <option value="eq">= (exactly)</option>
-                </select>
-                <input placeholder="e.g. 50000" value={newM.target} onChange={e => setNewM(m => ({ ...m, target: e.target.value }))} style={{ flex: 1 }} />
-                <input placeholder="unit ($, jobs, %)" value={newM.unit} onChange={e => setNewM(m => ({ ...m, unit: e.target.value }))} style={{ width: 110, flexShrink: 0 }} />
-              </div>
-              <div style={{ fontSize: C.fs.xs, color: C.textMuted, marginTop: 4 }}>
-                e.g. <strong>≥ 50000 $</strong> for revenue, <strong>≤ 1000 $</strong> for fuel costs
-              </div>
+              <label className="label">Who's Responsible</label>
+              <select aria-label="Who's Responsible" value={newM.owner} onChange={e => setNewM(m => ({ ...m, owner: e.target.value }))}>
+                <option value="">Unassigned</option>
+                {members.map(mem => <option key={mem.id} value={mem.name}>{mem.name}</option>)}
+              </select>
             </div>
             <div className="field">
+              <label className="label">Assign to Huddle</label>
+              <select aria-label="Assign to Huddle" value={newM.huddleId || ""} onChange={e => setNewM(m => ({ ...m, huddleId: e.target.value }))}>
+                <option value="">No Huddle</option>
+                {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="mgroup">
+            <div className="field">
+              <label className="label">Weekly Target</label>
+              <select aria-label="Weekly target comparison" value={newM.operator || "gte"} onChange={e => setNewM(m => ({ ...m, operator: e.target.value }))}>
+                <option value="gte">≥ (at least)</option>
+                <option value="lte">≤ (at most)</option>
+                <option value="gt">&gt; (more than)</option>
+                <option value="lt">&lt; (less than)</option>
+                <option value="eq">= (exactly)</option>
+              </select>
+            </div>
+            <div className="field">
+              <label className="label">Number</label>
+              <input aria-label="Weekly target" placeholder="e.g. 50000" value={newM.target} onChange={e => setNewM(m => ({ ...m, target: e.target.value }))} />
+            </div>
+            <div className="field">
+              <label className="label">Unit</label>
+              <input aria-label="Unit" placeholder="unit ($, jobs, %)" value={newM.unit} onChange={e => setNewM(m => ({ ...m, unit: e.target.value }))} />
+            </div>
+          </div>
+          <div className="mhint">e.g. <strong>≥ 50000 $</strong> for revenue, <strong>≤ 1000 $</strong> for fuel costs</div>
+          <div className="mgroup">
+            <div className="field">
               <label className="label">Quarter Roll-Up</label>
-              <select value={newM.rollup || "sum"} onChange={e => setNewM(m => ({ ...m, rollup: e.target.value }))}>
+              <select aria-label="Quarter Roll-Up" value={newM.rollup || "sum"} onChange={e => setNewM(m => ({ ...m, rollup: e.target.value }))}>
                 <option value="sum">Sum (add weeks up)</option>
                 <option value="avg">Average</option>
                 <option value="latest">Latest week</option>
@@ -5956,29 +5998,11 @@ function Scorecard({ company, onSave, onAdd }) {
             </div>
             <div className="field">
               <label className="label">Quarterly Goal (optional)</label>
-              <input placeholder="Leave blank to auto-calculate" value={newM.quarterlyGoal || ""} onChange={e => setNewM(m => ({ ...m, quarterlyGoal: e.target.value }))} />
-            </div>
-            <div className="field">
-              <label className="label">Who's Responsible</label>
-              <select value={newM.owner} onChange={e => setNewM(m => ({ ...m, owner: e.target.value }))}>
-                <option value="">Unassigned</option>
-                {members.map(mem => <option key={mem.id} value={mem.name}>{mem.name}</option>)}
-              </select>
-            </div>
-            <div className="field">
-              <label className="label">Assign to Huddle</label>
-              <select value={newM.huddleId || ""} onChange={e => setNewM(m => ({ ...m, huddleId: e.target.value }))}>
-                <option value="">No Huddle</option>
-                {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-              </select>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn-primary" style={{ flex: 1 }} onClick={editingId ? saveMeasurable : addMeasurable}>{editingId ? "Save Changes" : "Add"}</button>
-              {editingId && <button className="btn-danger" onClick={() => { if (window.confirm("Delete this measurable? This cannot be undone.")) { deleteMeasurable(editingId); closeMeasurableModal(); } }}>Delete</button>}
-              <button className="btn-secondary" onClick={closeMeasurableModal}>Cancel</button>
+              <input aria-label="Quarterly Goal" placeholder="Leave blank to auto-calculate" value={newM.quarterlyGoal || ""} onChange={e => setNewM(m => ({ ...m, quarterlyGoal: e.target.value }))} />
             </div>
           </div>
-        </div>
+          {editingId && <button className="btn-danger" onClick={() => { if (window.confirm("Delete this measurable? This cannot be undone.")) { deleteMeasurable(editingId); closeMeasurableModal(); } }}>Delete</button>}
+        </Sheet>
       )}
     </Layout>
   );
@@ -6197,38 +6221,35 @@ function Issues({ company, onSave, onAdd }) {
       </div>
 
       {showAdd && (
-        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setShowAdd(false)}>
-          <div className="modal">
-            <h3 style={{ fontSize: C.fs.title, marginBottom: 20 }}>Add Issue</h3>
-            <div className="field">
+        <Sheet title="Add Issue" onClose={() => setShowAdd(false)} action={<button className="btn-primary" onClick={add} disabled={saving}>{saving ? "Adding…" : "Add Issue"}</button>}>
+          <div className="mgroup">
+            <div className="field stack">
               <label className="label">Issue</label>
               <input placeholder="Describe the issue..." value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} autoFocus />
             </div>
+            <div className="field stack">
+              <label className="label">Notes (optional)</label>
+              <textarea placeholder="Additional context..." value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
+            </div>
+          </div>
+          <div className="mgroup">
             <div className="field">
               <label className="label">Priority</label>
-              <select value={form.priority} onChange={e => setForm(f => ({ ...f, priority: e.target.value }))}>
+              <select aria-label="Priority" value={form.priority} onChange={e => setForm(f => ({ ...f, priority: e.target.value }))}>
                 <option value="1">1 — Critical</option>
                 <option value="2">2 — Important</option>
                 <option value="3">3 — Minor</option>
               </select>
             </div>
             <div className="field">
-              <label className="label">Notes (optional)</label>
-              <textarea placeholder="Additional context..." value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
-            </div>
-            <div className="field">
               <label className="label">Assign to Huddle</label>
-              <select value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))}>
+              <select aria-label="Assign to Huddle" value={form.huddleId || ""} onChange={e => setForm(f => ({ ...f, huddleId: e.target.value }))}>
                 <option value="">No Huddle</option>
                 {huddles.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
               </select>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn-primary" style={{ flex: 1 }} onClick={add} disabled={saving}>{saving ? "Adding…" : "Add Issue"}</button>
-              <button className="btn-secondary" style={{ flex: 1 }} onClick={() => setShowAdd(false)}>Cancel</button>
-            </div>
           </div>
-        </div>
+        </Sheet>
       )}
     </Layout>
   );
@@ -6342,7 +6363,7 @@ function Todos({ company, onSave, onAdd }) {
     return (
       <React.Fragment key={t.id}>
       <div className="lrow keep-order" style={noteOpen[t.id] ? { borderBottom: "none" } : undefined}>
-        <div className={`checkbox ${t.done ? "checked" : ""}`} role="checkbox" aria-checked={!!t.done} aria-label={`Mark done: ${t.title}`} onClick={() => toggle(t.id)}>{t.done && <Icon.check />}</div>
+        <CheckBox checked={t.done} label={`Mark done: ${t.title}`} onToggle={() => toggle(t.id)} />
         <span className="grow" style={{ fontWeight: 500 }}>{t.title}{!noteOpen[t.id] && <NotePreview text={t.notes} />}</span>
         <span className="lmeta lowner" title={getAssignees(t).join(", ")}>{getAssignees(t).join(", ") || "—"}</span>
         <span className="lmeta num ldate wide" style={{ color: isOverdue ? C.behind : undefined, fontWeight: isOverdue ? 600 : 400 }}>{t.dueDate ? <>{isOverdue ? "Overdue " : ""}{dateStr(new Date(t.dueDate))}</> : "—"}</span>
@@ -7220,58 +7241,45 @@ function Settings({ company, onSave, session }) {
         const carryCandidates = (company.quarterlyTasks || []).filter(t => t.status !== "done");
         const statusLabel = (s) => s === "notdone" ? "Not Done" : s === "off" ? "Off Track" : "On Track";
         return (
-          <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setShowNewQuarter(false)}>
-            <div className="modal">
-              <h3 style={{ fontSize: C.fs.title, marginBottom: 12 }}>Start New Quarter</h3>
-              <div style={{ fontSize: C.fs.sm, color: C.textMuted, marginBottom: 20, lineHeight: 1.5 }}>
-                This archives <strong style={{ color: C.text }}>{company.currentQuarter || "the current quarter"}</strong> to Historical Quarters and starts fresh. Checked tasks below are carried into the new quarter; everything else is preserved only in the archive.
-              </div>
+          <Sheet title="Start New Quarter" onClose={() => setShowNewQuarter(false)} action={<button className="btn-primary" disabled={nqSaving || nqDuplicate} onClick={confirmNewQuarter}>Start New Quarter</button>}>
+            <div className="mhint" style={{ marginTop: 0 }}>
+              This archives <strong style={{ color: C.text }}>{company.currentQuarter || "the current quarter"}</strong> to Historical Quarters and starts fresh. Checked tasks below are carried into the new quarter; everything else is preserved only in the archive.
+            </div>
+            <div className="mgroup">
               <div className="field">
                 <label className="label">New Quarter Label</label>
-                <input placeholder="e.g. Q1 2025 or Spring Sprint" value={nqLabel} onChange={e => setNqLabel(e.target.value)} autoFocus />
-                {nqDuplicate && (
-                  <div role="alert" style={{ marginTop: 8, fontSize: C.fs.sm, color: C.red, background: C.redTint1, border: `1px solid ${C.redTint3}`, borderRadius: C.radius.control, padding: "8px 12px" }}>
-                    “{nqLabel.trim()}” is already used — by a quarter in Historical Quarters or by the quarter you're closing now. Choose a different name so that quarter's archive isn't overwritten.
-                  </div>
-                )}
-              </div>
-              <div className="grid2" style={{ marginBottom: 12 }}>
-                <div className="field">
-                  <label className="label">Start Date</label>
-                  <input type="date" value={nqStart} onChange={e => setNqStart(e.target.value)} />
-                </div>
-                <div className="field">
-                  <label className="label">End Date</label>
-                  <input type="date" value={nqEnd} onChange={e => setNqEnd(e.target.value)} />
-                </div>
+                <input aria-label="New Quarter Label" placeholder="e.g. Q1 2025 or Spring Sprint" value={nqLabel} onChange={e => setNqLabel(e.target.value)} autoFocus />
               </div>
               <div className="field">
-                <label className="label">Carry Forward Unfinished Tasks</label>
-                {carryCandidates.length === 0 ? (
-                  <div style={{ fontSize: C.fs.sm, color: C.textMuted, padding: "8px 12px", background: C.surface3, borderRadius: C.radius.control }}>No unfinished tasks to carry forward.</div>
-                ) : (
-                  <div style={{ maxHeight: 240, overflowY: "auto", border: `1px solid ${C.border}`, borderRadius: C.radius.control }}>
-                    {carryCandidates.map(t => (
-                      <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderBottom: `1px solid ${C.border}` }}>
-                        <div className={`checkbox ${nqCarry[t.id] ? "checked" : ""}`} onClick={() => setNqCarry(c => ({ ...c, [t.id]: !c[t.id] }))}>
-                          {nqCarry[t.id] && <Icon.check />}
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: C.fs.base, color: C.text, fontWeight: 600 }}>{t.title}</div>
-                          {t.who && <div style={{ fontSize: C.fs.xs, color: C.textMuted }}>{t.who}</div>}
-                        </div>
-                        <span className={t.status === "notdone" ? "tag-notdone" : t.status === "off" ? "tag-off" : "tag-on"}>{statusLabel(t.status)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <label className="label">Start Date</label>
+                <input type="date" aria-label="Start Date" value={nqStart} onChange={e => setNqStart(e.target.value)} />
               </div>
-              <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-                <button className="btn-primary" style={{ flex: 1 }} disabled={nqSaving || nqDuplicate} onClick={confirmNewQuarter}>Start New Quarter</button>
-                <button className="btn-secondary" onClick={() => setShowNewQuarter(false)}>Cancel</button>
+              <div className="field">
+                <label className="label">End Date</label>
+                <input type="date" aria-label="End Date" value={nqEnd} onChange={e => setNqEnd(e.target.value)} />
               </div>
             </div>
-          </div>
+            {nqDuplicate && (
+              <div role="alert" className="err">
+                “{nqLabel.trim()}” is already used — by a quarter in Historical Quarters or by the quarter you're closing now. Choose a different name so that quarter's archive isn't overwritten.
+              </div>
+            )}
+            <div className="label" style={{ margin: "4px 18px -8px" }}>Carry Forward Unfinished Tasks</div>
+            <div className="mgroup">
+              {carryCandidates.length === 0 ? (
+                <div className="field" style={{ color: C.textMuted }}>No unfinished tasks to carry forward.</div>
+              ) : carryCandidates.map(t => (
+                <div key={t.id} className="field" style={{ flexWrap: "nowrap" }}>
+                  <CheckBox checked={!!nqCarry[t.id]} label={`Carry forward: ${t.title}`} onToggle={() => setNqCarry(c => ({ ...c, [t.id]: !c[t.id] }))} />
+                  <div style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
+                    <div style={{ fontWeight: 600 }}>{t.title}</div>
+                    {t.who && <div className="sub">{t.who}</div>}
+                  </div>
+                  <span className={t.status === "notdone" ? "tag-notdone" : t.status === "off" ? "tag-off" : "tag-on"}>{statusLabel(t.status)}</span>
+                </div>
+              ))}
+            </div>
+          </Sheet>
         );
       })()}
     </Layout>
